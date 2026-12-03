@@ -36,7 +36,12 @@ def package():
         archive = Path(tmp) / dest.name
         with tarfile.open(archive, "w", dereference=True) as tar:
             for name, path in sorted(files.items()):
-                tar.add(path, arcname="bird-atlas-station/" + name, recursive=False)
+                info = tar.gettarinfo(str(path), arcname="bird-atlas-station/" + name)
+                # Installation uses the receiving user's account. Strip the build host's identity.
+                info.uid = info.gid = 0
+                info.uname = info.gname = ""
+                with path.open("rb") as source:
+                    tar.addfile(info, source)
         digest = sha256()
         with archive.open("rb") as stream:
             for block in iter(lambda: stream.read(1024 * 1024), b""):
