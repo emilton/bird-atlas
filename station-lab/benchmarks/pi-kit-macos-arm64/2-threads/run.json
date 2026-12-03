@@ -1,0 +1,33 @@
+{
+  "started_utc": "2026-12-01T17:01:20.419858+00:00",
+  "build": {
+    "source": {
+      "commit": "2185590c83cb21811d57efcdd1ac11d81acc6244",
+      "dirty": true,
+      "changes_sha256": "d3fc8c08f3f67a754278483ad4d4152b403d0d28d03d52fc56289398951b6836"
+    },
+    "target": "darwin-arm64",
+    "go": "1.27.4",
+    "build_tags": "noembed,skipfrontend,notflite",
+    "onnxruntime": "1.32.0",
+    "api_listener": "127.0.0.1",
+    "replay_sha256": "c2cd790b660cac31ce142e786b70b571943f2c01cb4735fc75d800260294e683",
+    "binaries": {
+      "birdnet-go": "d0270b45fd4010fd6bbb76f0a4f656e607aced7df0ad2223df75662d599f49f6",
+      "replay.test": "f233dfa8ea4aed46afeb43bf7ae2d09211703af63e51816757c0c0153c778e8a"
+    }
+  },
+  "requested_seconds": null,
+  "pause_at_s": null,
+  "pause_for_s": null,
+  "boot_id": null,
+  "workload": "replay",
+  "kernel": "27.0.0",
+  "os": "Darwin",
+  "os_release": "macOS-27.0-arm64-arm-64bit",
+  "board": "arm64",
+  "threads": 2,
+  "overlap_s": 1.5,
+  "threshold": 0.7,
+  "fixture_manifest_sha256": "a556439a770f9b711944ea4238822963ba475439480299129a686d2d3fd1653d"
+}

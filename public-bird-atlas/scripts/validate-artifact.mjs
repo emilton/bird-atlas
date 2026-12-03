@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const workerPath = resolve(projectRoot, "dist/server/index.js");
+const manifestPath = resolve(projectRoot, "dist/.openai/hosting.json");
+
+const [source, manifest] = await Promise.all([
+  readFile(workerPath, "utf8"),
+  readFile(manifestPath, "utf8"),
+]);
+JSON.parse(manifest);
+
+// A data URL forces ESM parsing even though the generated output has no package.json.
+const moduleUrl = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
+const workerModule = await import(moduleUrl);
+assert.equal(
+  typeof workerModule.default?.fetch,
+  "function",
+  `${pathToFileURL(workerPath)} must export default.fetch`,
+);
+
+const upstreamFetch = globalThis.fetch;
+let forwarded;
+globalThis.fetch = async (url, options) => {
+  forwarded = { url, ...options };
+  return new Response(null, { status: options.headers.has("Range") ? 206 : 200 });
+};
+const origin = "https://public.example";
+const request = (path, options) => workerModule.default.fetch(new Request(origin + path, options));
+try {
+  for (const path of ["/", "/station-feed.js", "/atlas/guide-0123456789abcdef.css", "/atlas/species/norcar.html",
+                      "/api/activity/day", "/api/activity/register?from=2026-12-01&to=2026-12-01",
+                      "/api/activity/calls?species=Columba+livia", "/api/status", "/api/display/current.png",
+                      "/atlas/settings.html", "/api/detector", "/api/detector/history"]) {
+    assert.equal((await request(path)).status, 200);
+    assert.equal(new URL(forwarded.url).pathname + new URL(forwarded.url).search, "/live" + path);
+  }
+  assert.equal((await request("/api/activity/recordings/42", {
+    headers: { Range: "bytes=0-43", Cookie: "private=example", Authorization: "example" }
+  })).status, 206);
+  assert.equal(forwarded.headers.get("Range"), "bytes=0-43");
+  assert.equal(forwarded.headers.has("Cookie") || forwarded.headers.has("Authorization"), false);
+  forwarded = null;
+  for (const path of ["/api/public/detector", "/settings-save", "/api/v2/settings", "/sample.js", "/live/api/status"]) {
+    assert.equal((await request(path)).status, 404);
+  }
+  assert.equal((await request("/api/activity/day", { method: "POST" })).status, 405);
+  assert.equal((await request("/birds/atlas")).headers.get("Location"), origin + "/atlas/index.html");
+  assert.equal(forwarded, null);
+  assert.equal((await request("/api/detector", {method:"POST",headers:{Origin:"https://elsewhere.example"}})).status, 403);
+  assert.equal((await request("/api/detector", {method:"POST",headers:{Origin:origin,"Content-Type":"application/json","If-Match":"test","X-Bird-Atlas-Password":"test"},body:"{}"})).status, 200);
+  assert.equal(new URL(forwarded.url).pathname, "/live/settings-save");
+  assert.equal(forwarded.headers.get("If-Match"), "test");
+  assert.equal(forwarded.headers.get("X-Bird-Atlas-Password"), "test");
+} finally {
+  globalThis.fetch = upstreamFetch;
+}
+console.log("Verified worker routes, query strings, range requests and private endpoint exclusions.");

@@ -1,0 +1,99 @@
+(footprint "Mic_wire_loops"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "W1"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "77a0092e-f315-44a3-bc9c-23c0e284bd02")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Mic_wire_loops"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e4ddaebc-d4bc-4a0e-a05a-e875d4c2620d")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2bb7e9d6-a70a-4984-a21c-cc4c526d4e00")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0305531d-2b6c-42e0-bcdd-afe754097676")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(pad "" np_thru_hole circle
+		(at -2.3 4.7)
+		(size 1.9 1.9)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(uuid "127968f0-18c0-42f9-a913-dcb333fa5618")
+	)
+	(pad "" np_thru_hole circle
+		(at -2.3 12.2)
+		(size 1.9 1.9)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(uuid "7e40bf03-ce7a-47cf-8e22-660fa889bff8")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 12.2)
+		(size 1.9 1.9)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(uuid "8bdfb116-f635-40a7-acdb-cc74841ead4c")
+	)
+	(pad "" np_thru_hole circle
+		(at 2.3 4.7)
+		(size 1.9 1.9)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(uuid "5baad585-2916-4b65-8d40-2d41b4f21510")
+	)
+	(pad "" np_thru_hole circle
+		(at 2.3 12.2)
+		(size 1.9 1.9)
+		(drill 1.9)
+		(layers "*.Cu" "*.Mask")
+		(uuid "774742b0-5d1e-44c1-9257-c27dd5174eb8")
+	)
+	(pad "G" thru_hole circle
+		(at 0 4.7)
+		(size 1.6 1.6)
+		(drill 0.95)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "0a3d92b8-d353-4a92-bdd8-82d615363816")
+	)
+	(embedded_fonts no)
+)

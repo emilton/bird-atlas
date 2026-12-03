@@ -1,0 +1,342 @@
+/* ========================================================================
+   Extracted styles from legacy custom.css that are used by Svelte UI
+   ======================================================================== */
+
+/* ========================================================================
+   CSS Custom Properties for Settings Floating Bar
+   ======================================================================== */
+
+:root {
+  --floating-bar-clearance: 4rem; /* 64px - equivalent to mb-16 */
+  --spectrogram-aspect-ratio: 2 / 1; /* Standard aspect ratio for spectrogram images (width:height = 2:1) */
+  --spectrogram-min-height: 60px; /* Minimum height to ensure space for loading spinners */
+}
+
+/* Settings page bottom margin for floating bar clearance */
+.settings-page-content {
+  margin-bottom: var(--floating-bar-clearance);
+}
+
+/* ========================================================================
+   Confidence Circle Component
+   ======================================================================== */
+
+.confidence-circle {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--lighter-color, #f3f4f6);
+}
+
+[data-theme='dark'] .confidence-circle {
+  background: var(--darker-color, rgb(17 24 39));
+}
+
+.confidence-circle-track {
+  position: absolute;
+  inset: 5px;
+  background: var(--lighter-color, #f3f4f6);
+  border-radius: 50%;
+  z-index: 2;
+}
+
+[data-theme='dark'] .confidence-circle-track {
+  background: var(--darker-color, rgb(17 24 39));
+}
+
+.confidence-circle-progress {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform-origin: center;
+  transform: rotate(180deg);
+  background: conic-gradient(var(--confidence-ring, currentcolor) var(--progress), transparent 0);
+  transition: all 0.3s ease;
+  z-index: 1;
+}
+
+/* Confidence level color schemes
+   --lighter-color: used by .confidence-circle and .confidence-circle-track
+   in light mode only (dark mode uses --darker-color instead, selected by
+   the [data-theme='dark'] .confidence-circle rules above). */
+.confidence-high {
+  --confidence-ring: var(--color-success);
+
+  color: var(--text-success);
+
+  --lighter-color: color-mix(in srgb, var(--color-success) 8%, white);
+  --darker-color: color-mix(in srgb, var(--color-success) 20%, var(--color-base-100));
+}
+
+.confidence-medium {
+  --confidence-ring: var(--color-warning);
+
+  color: var(--text-warning);
+
+  --lighter-color: color-mix(in srgb, var(--color-warning) 8%, white);
+  --darker-color: color-mix(in srgb, var(--color-warning) 20%, var(--color-base-100));
+}
+
+.confidence-low {
+  --confidence-ring: var(--color-error);
+
+  color: var(--text-error);
+
+  --lighter-color: color-mix(in srgb, var(--color-error) 8%, white);
+  --darker-color: color-mix(in srgb, var(--color-error) 20%, var(--color-base-100));
+}
+
+.confidence-circle-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: currentcolor;
+  z-index: 3;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.confidence-circle-text svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+
+/* Dark theme adjustments: --lighter-color is NOT used in dark mode
+   (the component switches to --darker-color via the [data-theme='dark']
+   .confidence-circle selector). We still override it defensively in case
+   any code path reads it. */
+[data-theme='dark'] .confidence-high {
+  --confidence-ring: color-mix(in srgb, var(--color-success) 80%, white);
+  --lighter-color: color-mix(in srgb, var(--color-success) 15%, black);
+  --darker-color: color-mix(in srgb, var(--color-success) 20%, var(--color-base-100));
+}
+
+[data-theme='dark'] .confidence-medium {
+  --confidence-ring: color-mix(in srgb, var(--color-warning) 80%, white);
+  --lighter-color: color-mix(in srgb, var(--color-warning) 15%, black);
+  --darker-color: color-mix(in srgb, var(--color-warning) 20%, var(--color-base-100));
+}
+
+[data-theme='dark'] .confidence-low {
+  --confidence-ring: color-mix(in srgb, var(--color-error) 80%, white);
+  --lighter-color: color-mix(in srgb, var(--color-error) 15%, black);
+  --darker-color: color-mix(in srgb, var(--color-error) 20%, var(--color-base-100));
+}
+
+/* ========================================================================
+   Species Ball Component
+   ======================================================================== */
+
+.species-ball {
+  min-width: 1rem;
+  height: 1.25rem;
+  display: inline-flex;
+  padding: 0.2rem 0.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+@media (max-width: 1024px) {
+  .species-ball {
+    font-size: 0.65rem;
+  }
+}
+
+/* ========================================================================
+   DaisyUI 5 Compatibility - Removed Form Classes
+   These classes were removed in DaisyUI 5 but are still used in the codebase
+   ======================================================================== */
+
+/* form-control: wrapper for form fields */
+.form-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* label: form label wrapper with flex layout */
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  user-select: none;
+}
+
+/* label-text: primary label text styling */
+.label-text {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-base-content, currentColor);
+}
+
+/* label-text-alt: secondary/helper text styling */
+.label-text-alt {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-base-content, currentColor);
+  opacity: 0.7;
+}
+
+/* ========================================================================
+   Form Field Helpers
+   ======================================================================== */
+
+/* Settings form grid alignment - ensures consistent field heights.
+   Plain CSS rather than Tailwind @apply: this file is imported via
+   @import url('./custom.css') layer(base) which puts it in its own CSS
+   processing context, so @apply directives are not resolved by Tailwind
+   and previously leaked through to the browser as literal at-rules. */
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .settings-form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Add next to .settings-form-grid for a row of two fields, so they fill the row. */
+  .settings-form-grid.settings-form-grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Ensure labels have consistent height to align input fields.
+   min-height: 2rem (32px) provides enough space for label text while
+   preventing vertical misalignment when labels wrap or have different
+   heights, so all input fields in the same row start at the same
+   vertical position. */
+.settings-form-grid .form-control > label:first-child,
+.settings-form-grid .form-control > .label:first-child {
+  min-height: 2rem;
+  align-items: flex-start;
+}
+
+/* ========================================================================
+   Miscellaneous Utilities
+   ======================================================================== */
+
+/* Progress minimum height */
+.progress {
+  min-height: 14px;
+}
+
+/* Notification bell animation */
+@keyframes wiggle {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-15deg);
+  }
+
+  50% {
+    transform: rotate(15deg);
+  }
+
+  75% {
+    transform: rotate(-10deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-wiggle {
+  transform-origin: top center;
+  animation: wiggle 0.5s ease-in-out 2;
+}
+
+/* Theme toggle rotation */
+.swap-rotate {
+  transition: transform 0.2s ease-in-out;
+}
+
+/* Star wiggle animation for new species detection */
+@keyframes star-wiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 2px currentcolor);
+  }
+
+  20% {
+    transform: rotate(-15deg) scale(1.3);
+    filter: drop-shadow(0 0 6px currentcolor);
+  }
+
+  40% {
+    transform: rotate(10deg) scale(1.1);
+    filter: drop-shadow(0 0 4px currentcolor);
+  }
+
+  60% {
+    transform: rotate(-8deg) scale(1.25);
+    filter: drop-shadow(0 0 8px currentcolor);
+  }
+
+  80% {
+    transform: rotate(12deg) scale(1.15);
+    filter: drop-shadow(0 0 5px currentcolor);
+  }
+
+  100% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 2px currentcolor);
+  }
+}
+
+.star-wiggle {
+  animation: star-wiggle 1.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .star-wiggle {
+    animation: none;
+    filter: drop-shadow(0 0 2px currentcolor);
+  }
+}
+
+/* ========================================================================
+   Moved to DailySummaryCard.svelte component
+   ======================================================================== */
+
+/* Extra small text size */
+.text-2xs {
+  font-size: 0.6rem;
+}
+
+/* ========================================================================
+   Form Help Text
+   Replaces DaisyUI .label for help text which has white-space:nowrap in v5
+   ======================================================================== */
+
+.help-text {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--color-base-content, currentColor);
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Bird Atlas virtual OLED for the home camera recorder
+
+[Service]
+WorkingDirectory=%h/.local/share/bird-atlas-container/current
+ExecStart=/usr/bin/python3 station-oled/station.py --driver virtual --database %h/.local/share/birdnet-go/birdnet.db --clips %h/.local/share/birdnet-go/clips --build build.json --labels labels.txt --audio-level-url http://127.0.0.1:8080/api/v2/streams/audio-level
+RuntimeDirectory=bird-atlas-display
+RuntimeDirectoryMode=0700
+Environment=BIRD_ATLAS_SCREEN_FILE=%t/bird-atlas-display/current
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

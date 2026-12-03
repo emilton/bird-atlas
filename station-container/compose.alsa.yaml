@@ -1,0 +1,7 @@
+services:
+  recorder:
+    devices:
+      - /dev/snd:/dev/snd
+    environment:
+      BIRD_ATLAS_AUDIO_DRIVER: alsa
+      BIRD_ATLAS_ALSA_DEVICE: ${BIRD_ATLAS_ALSA_DEVICE:-RPi Codec Zero}

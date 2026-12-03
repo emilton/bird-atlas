@@ -1,0 +1,9 @@
+[Unit]
+Description=Bird Atlas local Wi-Fi website
+
+[Socket]
+ListenStream=0.0.0.0:80
+BindToDevice=wlan0
+
+[Install]
+WantedBy=sockets.target

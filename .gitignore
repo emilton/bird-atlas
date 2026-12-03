@@ -1,0 +1,25 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.2-AsmwTE
+.env
+.env.*
+!.env.example
+camera-url
+settings-password.scrypt
+observations.db*
+birdnet.db*
+inputs/
+/bird-atlas-station/
+/field-guide/dist/
+/public-bird-atlas/.openai/
+/tmp/
+
+# Station captures, diagnostics, provisioning labels and generated releases live here.
+/output/*
+!/output/pdf/
+!/output/RP1040BFC/
+/output/pdf/*
+!/output/pdf/BirdNET-field-station-build-guide.pdf
+!/output/pdf/BirdNET-enclosure-drill-template.pdf
+!/output/pdf/BirdNET-field-station-horn-and-drill-addendum.pdf

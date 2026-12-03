@@ -1,0 +1,17 @@
+[Unit]
+Description=Serve the Bird Atlas bookmark on the private tailnet
+Requires=bird-atlas-tailscale.service bird-atlas-link.service
+After=bird-atlas-tailscale.service bird-atlas-link.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+ExecStart=/usr/bin/tailscale --socket=%t/bird-atlas-tailscale/tailscaled.sock wait
+ExecStart=/usr/bin/tailscale --socket=%t/bird-atlas-tailscale/tailscaled.sock serve --bg --https=443 http://127.0.0.1:18766
+ExecStart=/usr/bin/tailscale --socket=%t/bird-atlas-tailscale/tailscaled.sock serve --bg --http=80 http://127.0.0.1:18767
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

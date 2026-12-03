@@ -1,0 +1,18 @@
+[Unit]
+Description=Bird Atlas private station website
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/share/bird-atlas-container/current/atlas/server.py
+Environment=BIRD_ATLAS_LISTEN_PORT=18765
+Environment=BIRD_ATLAS_DATABASE=%h/.local/share/birdnet-go/birdnet.db
+Environment=BIRD_ATLAS_CLIPS=%h/.local/share/birdnet-go/clips
+Environment=BIRD_ATLAS_SCREEN_FILE=%t/bird-atlas-display/current
+Environment=BIRD_ATLAS_RECORDER_HEALTH=http://127.0.0.1:8080/health
+Environment="BIRD_ATLAS_STATION_NAME=Home Assistant camera recorder"
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

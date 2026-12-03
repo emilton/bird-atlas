@@ -1,0 +1,67 @@
+# Mockery v2 configuration for BirdNET-Go
+# This file configures automated mock generation for testing
+
+# Global settings
+with-expecter: true  # Generate expecter methods for better test readability
+filename: "mock_{{.InterfaceName}}.go"  # Name mocks clearly
+dir: "{{.InterfaceDir}}/mocks"  # Put mocks in mocks subdirectory
+outpkg: mocks  # Package name for generated mocks
+
+# Package-specific configurations
+packages:
+  github.com/tphakala/birdnet-go/internal/datastore:
+    config:
+      # Mock every exported interface in this package. Do not add "all: true":
+      # mockery v2 ignores include-regex when all is set, and would then also
+      # mock unexported interfaces such as batchLocalizer.
+      include-regex: "^[A-Z]"
+    interfaces:
+      # Main datastore interface - this is the critical one
+      Interface:
+        config:
+          filename: "mock_Interface.go"
+          mockname: "MockInterface"
+
+  github.com/tphakala/birdnet-go/internal/notification:
+    interfaces:
+      # Provider interface for push notification providers
+      Provider:
+        config:
+          filename: "mock_Provider.go"
+          mockname: "MockProvider"
+      # NotificationStore interface for storage backends
+      NotificationStore:
+        config:
+          filename: "mock_NotificationStore.go"
+          mockname: "MockNotificationStore"
+      # TelemetryReporter interface for telemetry integration
+      TelemetryReporter:
+        config:
+          filename: "mock_TelemetryReporter.go"
+          mockname: "MockTelemetryReporter"
+      # NoticeService interface used by persistent bell notices
+      NoticeService:
+        config:
+          filename: "mock_NoticeService.go"
+          mockname: "MockNoticeService"
+
+  github.com/tphakala/birdnet-go/internal/events:
+    interfaces:
+      # ErrorEvent interface for error event handling
+      ErrorEvent:
+        config:
+          filename: "mock_ErrorEvent.go"
+          mockname: "MockErrorEvent"
+
+  github.com/tphakala/birdnet-go/internal/datastore/v2/repository:
+    interfaces:
+      # Alert rule CRUD and history repository - used by the api/v2 alerts domain tests
+      AlertRuleRepository:
+        config:
+          filename: "mock_AlertRuleRepository.go"
+          mockname: "MockAlertRuleRepository"
+      # Model repository - used by the api/v2 imports migration worker tests
+      ModelRepository:
+        config:
+          filename: "mock_ModelRepository.go"
+          mockname: "MockModelRepository"

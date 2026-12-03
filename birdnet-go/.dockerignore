@@ -1,0 +1,10 @@
+Dockerfile
+.dockerignore
+.gitignore
+.git
+.github
+.task
+.claude
+node_modules
+frontend/dist
+.cache/onnxruntime

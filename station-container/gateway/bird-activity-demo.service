@@ -1,0 +1,12 @@
+[Unit]
+Description=Bird Atlas public origin
+[Service]
+Type=simple
+ExecStart=/usr/sbin/nginx -c %h/.config/bird-activity-demo/nginx.conf
+RuntimeDirectory=bird-activity-demo
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=default.target

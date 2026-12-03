@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183c34">
+  <title>Bird activity · Bird Atlas</title>
+  <link rel="icon" href="assets/norcar.png">
+  <link rel="stylesheet" href="../field-guide/assets/mast.css">
+  <link rel="stylesheet" href="activity.css">
+  <script defer src="sample.js"></script>
+  <script defer src="booper.js"></script>
+  <script defer src="activity.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to activity</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20V13h3v7zm6 0V4h3v16zm6 0V9h3v11z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C8.5 4 5 4 2.5 5v14c3-1.2 6.5-.9 9.5 1.4 3-2.3 6.5-2.6 9.5-1.4V5c-2.5-1-6-.9-9.5 1.5zm0 0v13"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".7"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5.2-7 11-7 11S5 15.2 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4.5 12 7.5L8 19.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></symbol>
+</defs></svg>
+<header class="mast"><div class="mast-inner">
+  <a id="brand" class="brand" href="#chicago/day"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-sound"/></svg></span>Bird Atlas</a>
+  <nav aria-label="Main navigation"><a id="activity-nav" class="current" href="#chicago/day" aria-current="page"><svg class="icon"><use href="#i-bars"/></svg>Activity</a><a id="register-nav" href="#chicago/register">Register</a><a id="atlas-nav" href="../field-guide/dist/index-chicago.html"><svg class="icon"><use href="#i-book"/></svg>Index</a><a href="status.html">Status</a><a class="settings-nav" href="settings.html">Settings</a><a id="booper-nav" href="#booper">Booper!</a></nav>
+  <span class="local"><svg class="icon"><use href="#i-chip"/></svg>Offline ready</span>
+</div></header>
+<main id="main">
+  <div class="intro">
+    <div class="context"><label class="station"><svg class="icon"><use href="#i-pin"/></svg><select id="station" aria-label="Sample station region"><option value="chicago">Greater Chicago</option><option value="boston">Greater Boston</option></select><svg class="icon down"><use href="#i-down"/></svg></label><span class="sample" id="sample-label">Sample day</span></div>
+    <div><h1 id="page-title" tabindex="-1">Daily detections</h1><p class="date"><span id="date-label"></span> · <span id="zone">Chicago local time</span></p></div>
+    <dl class="metrics"><div><dt>Species detected</dt><dd id="species-total">—</dd></div><div><dt>Peak hour</dt><dd id="peak">—</dd></div></dl>
+  </div>
+  <noscript>Enable JavaScript in this browser to explore the sample observations.</noscript>
+  <section class="card timeline" aria-labelledby="timeline-title">
+    <div class="day-head"><h2 id="timeline-title"><label for="time-slider">Detections by hour</label></h2>
+      <output id="time-readout" for="time-slider">Full day</output></div>
+    <div class="day-bars" role="group" aria-label="Select a time" id="day-bars"></div>
+    <input type="range" id="time-slider" min="-1" max="23" step="1" value="-1" aria-label="Browse the day">
+    <div class="day-axis" aria-hidden="true"><span>Day</span><span>12 AM</span><span>6 AM</span><span>Noon</span><span>6 PM</span><span>11 PM</span></div>
+  </section>
+  <div class="workspace">
+    <section class="card chart-card" aria-labelledby="chart-title">
+      <div class="chart-head"><div><h2 id="chart-title" tabindex="-1">Most detected birds</h2><p id="chart-note"></p></div>
+      </div>
+      <div id="plots" class="plots" role="group" aria-label="Counts by species"></div>
+    </section>
+    <section class="card recording" id="recording" aria-label="Featured bird and reference recording">
+      <div id="no-recording" hidden><svg class="icon"><use href="#i-sound"/></svg><h2>No recording</h2><p>Choose a time with detections to hear a bird.</p></div>
+      <div id="detail">
+        <div class="portrait"><img id="photo" alt=""><div class="portrait-shade"></div>
+          <span class="recording-tag" id="feature-label">Spotted!</span>
+          <div class="portrait-title"><h2><a id="record-name"></a></h2><i id="latin"></i><p id="record-time"></p></div>
+        </div>
+        <div class="sound-body"><p id="record-rarity"></p><div class="sound-head"><h3>Reference recording</h3><span>Spectrogram · 0–8 kHz</span></div>
+          <div class="spectrum" id="spectrum"><img id="spectrum-img" alt=""><div class="playhead" id="playhead"></div></div>
+          <div class="player"><button class="play" id="play" aria-label="Play reference recording"><svg class="icon"><use id="play-icon" href="#i-play"/></svg></button>
+            <input type="range" id="seek" aria-label="Recording position" min="0" max="1" step="0.01" value="0">
+            <span class="duration" id="duration"></span>
+          </div>
+          <audio id="audio" preload="none"></audio><p id="audio-error" role="status" hidden></p>
+          <details><summary>Recording and photo credits</summary><div id="credits"></div></details>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="card log" id="log" aria-labelledby="log-title">
+    <div class="log-head"><div><div class="log-title"><h2 id="log-title" tabindex="-1">Detection log</h2><span id="log-count"></span></div>
+      <p id="log-status" aria-live="polite"></p></div>
+      <div class="log-actions"><label>Sort by<select id="log-sort">
+        <option value="confidence">Highest confidence</option>
+        <option value="most">Most spotted</option><option value="least">Least spotted</option>
+        <option value="last">Last spotted</option><option value="first">First spotted</option>
+        <option value="name">Name (A–Z)</option>
+      </select></label><button type="button" id="log-clear" hidden>Show all species</button>
+      <a id="log-back" href="#chicago/day" hidden>View full day</a></div></div>
+    <table><thead><tr><th scope="col">Time <span id="tz-short">CDT</span></th><th scope="col">Species</th><th scope="col">Recording</th><th scope="col" class="spectrum-column">Spectrogram</th></tr></thead><tbody id="log-body"></tbody></table>
+    <p id="empty-log" class="empty-log" hidden>No detections in this hour.</p>
+    <div class="log-foot"><span id="range" aria-live="polite"></span><button id="more">Show more detections</button></div>
+  </section>
+  <section class="card register-card" id="register" aria-labelledby="register-heading" hidden>
+    <div class="log-head"><div class="log-title"><h2 id="register-heading">All-time register</h2><span id="register-count"></span></div>
+      <div class="register-controls"><label>Date range<select id="register-period">
+        <option value="all">All time</option><option value="day">Day</option><option value="week">Week</option>
+        <option value="month">Month</option><option value="year">Year</option><option value="custom">Custom date range</option>
+      </select></label>
+      <div class="register-dates" id="register-dates" hidden>
+        <label hidden><span id="register-day-label">Date</span><input id="register-day" type="date" required></label>
+        <label hidden>Month<select id="register-month"></select></label>
+        <label hidden>Year<input id="register-year" type="number" min="1" max="9999" step="1" required></label>
+        <label hidden>Start date<input id="register-from" type="date" required></label>
+        <label hidden>End date<input id="register-to" type="date" required></label>
+      </div>
+      <label>Sort by<select id="register-sort">
+        <option value="most">Most spotted</option><option value="least">Least spotted</option>
+        <option value="last">Last spotted</option><option value="first">First spotted</option>
+        <option value="name">Name (A–Z)</option><option value="confidence">Highest confidence</option>
+      </select></label></div></div>
+    <ul id="species-register" aria-label="Recorded species"></ul>
+    <p id="empty-register" class="empty-log" role="status" hidden></p>
+  </section>
+  <footer>Sample observations use credited field recordings from the offline Bird Atlas.</footer>
+</main>
+<main id="booper" aria-label="Booper! Tap a bird to hear its call" tabindex="-1">
+  <div class="booper-glade"></div>
+  <audio id="booper-call" preload="none"></audio>
+</main>
+</body></html>

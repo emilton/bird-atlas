@@ -1,0 +1,6 @@
+{
+  "name": "bird-atlas-offline-tests",
+  "private": true,
+  "scripts": { "test": "node index.cjs" },
+  "devDependencies": { "jsdom": "26.1.0" }
+}

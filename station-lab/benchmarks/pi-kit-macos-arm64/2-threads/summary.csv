@@ -1,0 +1,9 @@
+fixture,kind,expected_species,verdict,threads,seconds,windows,accepted_windows,matching_windows,stored_hits,inference_p95_ms,recent_p95_ms,clip_seek_p95_ms,peak_rss_mib
+amecro,call,Corvus brachyrhynchos,matched,2,22,13,6,6,6,11.687083,0.787125,0.139458,284.578125
+grhowl,call,Bubo virginianus,matched,2,22,13,6,6,6,12.181458,0.438125,0.094709,277.34375
+blujay,call,Cyanocitta cristata,matched,2,22,13,2,2,2,11.142334,0.683459,0.168459,275.625
+norcar,call,Cardinalis cardinalis,matched,2,22,13,11,11,11,13.30425,0.843542,0.214458,286.328125
+houfin,call,Haemorhous mexicanus,matched,2,22,13,6,6,6,12.15,0.615875,0.149542,277
+daejun,call,Junco hyemalis,matched,2,22,13,3,3,3,11.89075,0.646583,0.175584,284.09375
+silence,silence,,quiet,2,22,13,0,0,0,12.190875,1.077292,0.181834,280.5
+soundscape,mixed,,reference_match,2,120.0,79,5,0,5,11.677417,0.592375,0.160792,301

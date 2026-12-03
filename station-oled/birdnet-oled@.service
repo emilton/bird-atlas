@@ -1,0 +1,20 @@
+[Unit]
+Description=BirdNET portrait OLED for %i
+After=local-fs.target systemd-modules-load.service
+
+[Service]
+Type=exec
+User=%i
+SupplementaryGroups=i2c gpio
+Environment=PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+Environment=BIRD_ATLAS_DISPLAY_DRIVER=auto
+EnvironmentFile=/etc/birdnet-oled.conf
+ExecStart=/opt/birdnet-oled/venv/bin/python /opt/birdnet-oled/station-oled/station.py --database ${DATABASE} --clips ${CLIPS} --build ${BUILD_MANIFEST} --labels ${LABELS} --rotation ${ROTATION} --model-version ${MODEL_VERSION}
+Nice=10
+NoNewPrivileges=true
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=30s
+
+[Install]
+WantedBy=multi-user.target

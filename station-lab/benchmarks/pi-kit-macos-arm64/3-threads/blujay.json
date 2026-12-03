@@ -1,0 +1,87 @@
+{
+  "classifier_load_ms": 52.526416,
+  "clip_bytes": 1440044,
+  "first_recent_ms": 0.343375,
+  "full_clip_ms": 0.250875,
+  "history_rows": 10000,
+  "hits": [
+    {
+      "start_s": 1.5,
+      "species": "Cyanocitta cristata",
+      "score": 0.8565564
+    },
+    {
+      "start_s": 4.5,
+      "species": "Cyanocitta cristata",
+      "score": 0.8605885
+    }
+  ],
+  "inference": {
+    "n": 13,
+    "p50_ms": 9.641041,
+    "p95_ms": 10.868458
+  },
+  "offline_family": "Fringillidae",
+  "peak_process_rss_mib": 295.046875,
+  "recent_during_replay": {
+    "n": 12,
+    "p50_ms": 0.307625,
+    "p95_ms": 0.66775
+  },
+  "recording_seconds": 22,
+  "sample_rate_hz": 48000,
+  "samples_ms": {
+    "inference": [
+      10.868458,
+      9.406708,
+      9.138666,
+      9.713125,
+      9.1165,
+      9.143167,
+      9.684583,
+      10.040625,
+      10.091958,
+      9.38625,
+      9.827959,
+      9.638458,
+      9.641041
+    ],
+    "recent_during_replay": [
+      0.213958,
+      0.334208,
+      0.3935,
+      0.307625,
+      0.298792,
+      0.66775,
+      0.294625,
+      0.650875,
+      0.632125,
+      0.286,
+      0.430292,
+      0.27375
+    ],
+    "seek_during_replay": [
+      0.043667,
+      0.077708,
+      0.058125,
+      0.088375,
+      0.065042,
+      0.0855,
+      0.101541,
+      0.190708,
+      0.154209,
+      0.080958,
+      0.096208,
+      0.104333
+    ]
+  },
+  "seek_during_replay": {
+    "n": 12,
+    "p50_ms": 0.0855,
+    "p95_ms": 0.190708
+  },
+  "step_samples": 72000,
+  "stored_replay_hits": 2,
+  "wav_encode_ms": 5.844458,
+  "windows": 13
+}

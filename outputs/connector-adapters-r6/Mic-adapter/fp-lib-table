@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "BirdAtlas")(type "KiCad")(uri "${KIPRJMOD}/BirdAtlas.pretty")(options "")(descr "Bird Atlas adapter footprints")))

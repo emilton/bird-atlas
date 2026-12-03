@@ -1,0 +1,10 @@
+[Unit]
+Description=Retain Bird Atlas field recordings for %i
+ConditionPathExists=/home/%i/.local/share/bird-atlas/observations.db
+ConditionPathIsDirectory=/home/%i/.local/share/bird-atlas/clips
+
+[Service]
+Type=oneshot
+User=%i
+Nice=10
+ExecStart=/usr/bin/python3 /home/%i/birdnet-pi-test/retention.py --database /home/%i/.local/share/bird-atlas/observations.db --clips /home/%i/.local/share/bird-atlas/clips

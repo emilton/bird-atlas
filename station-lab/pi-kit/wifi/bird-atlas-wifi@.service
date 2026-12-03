@@ -1,0 +1,15 @@
+[Unit]
+Description=Bird Atlas Wi-Fi setup and recovery
+After=NetworkManager.service avahi-daemon.service
+Wants=NetworkManager.service avahi-daemon.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/bird-atlas-wifi/manager.py %i
+RuntimeDirectory=bird-atlas-wifi
+RuntimeDirectoryPreserve=restart
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=multi-user.target

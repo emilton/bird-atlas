@@ -1,0 +1,41 @@
+- triggers:
+    - trigger: mqtt
+      topic: birdatlas/YOUR_STATION_ID
+      id: detection
+    - trigger: mqtt
+      topic: birdatlas/YOUR_STATION_ID/status
+      id: status
+  conditions:
+    - condition: template
+      value_template: >-
+        {% if trigger.id == 'status' %}
+          {{ true }}
+        {% else %}
+          {% set d = trigger.payload_json | default({}) %}
+          {{ d is mapping and d.CommonName is string and d.CommonName | trim != ''
+             and d.ScientificName is string and d.Date is string and d.Time is string
+             and is_number(d.Confidence | default(none)) and 0 <= d.Confidence | float <= 1 }}
+        {% endif %}
+  sensor:
+    - name: Bird Atlas last bird
+      unique_id: birdatlas_YOUR_STATION_ID_last_bird_dashboard
+      default_entity_id: sensor.bird_atlas_last_bird
+      icon: mdi:bird
+      state: >-
+        {% if trigger.id == 'detection' %}
+          {{ trigger.payload_json.CommonName }}
+        {% else %}
+          {{ this.state if this is defined and this is not none and this.state not in ['unknown', 'unavailable', ''] else 'Waiting for first bird' }}
+        {% endif %}
+      attributes:
+        sightings: >-
+          {% set prior = this.attributes.get('sightings', []) if this is defined and this is not none else [] %}
+          {% if trigger.id == 'detection' %}
+            {% set d = trigger.payload_json %}
+            {% set row = dict(bird=d.CommonName, scientific=d.ScientificName, date=d.Date,
+                              time=d.Time, confidence=(d.Confidence | float * 100) | round(1),
+                              clip_id=(d.detectionId | default(0) | int(0)) if d.ClipName | default('') else 0) %}
+            {{ ([row] + (prior | reject('equalto', row) | list))[:5] }}
+          {% else %}
+            {{ prior }}
+          {% endif %}

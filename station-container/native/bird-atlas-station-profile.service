@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the saved Bird Atlas detector settings before capture
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/bird-atlas-container/current
+Environment=PYTHONPATH=%h/.local/share/bird-atlas-container/current/atlas
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 recorder.py --sync-native %h/.config/birdnet-go/config.yaml
+NoNewPrivileges=yes

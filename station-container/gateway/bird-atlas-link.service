@@ -1,0 +1,17 @@
+[Unit]
+Description=Bird Atlas private web address
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.config/bird-atlas-link
+RuntimeDirectory=bird-atlas-link
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStartPre=/usr/sbin/nginx -t -p %t/bird-atlas-link -c %h/.config/bird-atlas-link/nginx.conf
+ExecStart=/usr/sbin/nginx -p %t/bird-atlas-link -c %h/.config/bird-atlas-link/nginx.conf -g "daemon off;"
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

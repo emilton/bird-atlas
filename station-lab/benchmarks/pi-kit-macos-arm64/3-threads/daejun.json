@@ -1,0 +1,96 @@
+{
+  "classifier_load_ms": 69.328667,
+  "clip_bytes": 1440044,
+  "first_recent_ms": 0.42675,
+  "full_clip_ms": 0.270083,
+  "history_rows": 10000,
+  "hits": [
+    {
+      "start_s": 1.5,
+      "species": "Junco hyemalis",
+      "score": 0.82026446
+    },
+    {
+      "start_s": 3,
+      "species": "Junco hyemalis",
+      "score": 0.7444662
+    },
+    {
+      "start_s": 7.5,
+      "species": "Junco hyemalis",
+      "score": 0.7793653
+    }
+  ],
+  "inference": {
+    "n": 13,
+    "p50_ms": 11.773833,
+    "p95_ms": 13.313291
+  },
+  "offline_family": "Fringillidae",
+  "peak_process_rss_mib": 305.203125,
+  "recent_during_replay": {
+    "n": 14,
+    "p50_ms": 0.572958,
+    "p95_ms": 2.906666
+  },
+  "recording_seconds": 22,
+  "sample_rate_hz": 48000,
+  "samples_ms": {
+    "inference": [
+      13.003916,
+      11.766792,
+      12.258583,
+      11.591167,
+      11.332417,
+      11.962917,
+      12.004458,
+      11.905917,
+      13.313291,
+      11.773833,
+      9.583333,
+      10.164959,
+      10.016416
+    ],
+    "recent_during_replay": [
+      0.216458,
+      0.564167,
+      0.619083,
+      0.639125,
+      0.53625,
+      0.360125,
+      0.572958,
+      0.237958,
+      0.658167,
+      0.60075,
+      2.906666,
+      0.50025,
+      0.658458,
+      0.638083
+    ],
+    "seek_during_replay": [
+      0.033625,
+      0.087333,
+      0.087417,
+      0.436708,
+      0.147958,
+      0.094916,
+      0.146917,
+      0.05875,
+      0.162209,
+      0.118042,
+      0.07425,
+      0.072917,
+      0.177209,
+      0.152333
+    ]
+  },
+  "seek_during_replay": {
+    "n": 14,
+    "p50_ms": 0.094916,
+    "p95_ms": 0.436708
+  },
+  "step_samples": 72000,
+  "stored_replay_hits": 3,
+  "wav_encode_ms": 6.915625,
+  "windows": 13
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=Bird Atlas local detector settings
+[Service]
+ExecStart=/usr/bin/python3 %h/birdnet-pi-test/detector_settings.py
+Restart=on-failure
+[Install]
+WantedBy=default.target

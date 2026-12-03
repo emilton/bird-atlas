@@ -1,0 +1,8 @@
+[Unit]
+Description=Check Bird Atlas field recordings every five minutes for %i
+
+[Timer]
+OnCalendar=*:0/5
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,111 @@
+{
+  "classifier_load_ms": 56.236083,
+  "clip_bytes": 1440044,
+  "first_recent_ms": 0.359625,
+  "full_clip_ms": 0.25425,
+  "history_rows": 10000,
+  "hits": [
+    {
+      "start_s": 0,
+      "species": "Corvus brachyrhynchos",
+      "score": 0.7960232
+    },
+    {
+      "start_s": 1.5,
+      "species": "Corvus brachyrhynchos",
+      "score": 0.95734906
+    },
+    {
+      "start_s": 3,
+      "species": "Corvus brachyrhynchos",
+      "score": 0.9798624
+    },
+    {
+      "start_s": 4.5,
+      "species": "Corvus brachyrhynchos",
+      "score": 0.9520211
+    },
+    {
+      "start_s": 6,
+      "species": "Corvus brachyrhynchos",
+      "score": 0.92223644
+    },
+    {
+      "start_s": 7.5,
+      "species": "Corvus brachyrhynchos",
+      "score": 0.94960743
+    }
+  ],
+  "inference": {
+    "n": 13,
+    "p50_ms": 9.826292,
+    "p95_ms": 11.687083
+  },
+  "offline_family": "Fringillidae",
+  "peak_process_rss_mib": 284.578125,
+  "recent_during_replay": {
+    "n": 14,
+    "p50_ms": 0.395667,
+    "p95_ms": 0.787125
+  },
+  "recording_seconds": 22,
+  "sample_rate_hz": 48000,
+  "samples_ms": {
+    "inference": [
+      11.687083,
+      10.242875,
+      9.753709,
+      9.826833,
+      9.47225,
+      9.749791,
+      9.529959,
+      9.562083,
+      9.462583,
+      9.826292,
+      10.389125,
+      10.757375,
+      10.889834
+    ],
+    "recent_during_replay": [
+      0.216,
+      0.395667,
+      0.311208,
+      0.438625,
+      0.251541,
+      0.300583,
+      0.286666,
+      0.578292,
+      0.5495,
+      0.487625,
+      0.584,
+      0.590583,
+      0.787125,
+      0.394708
+    ],
+    "seek_during_replay": [
+      0.032791,
+      0.070292,
+      0.075583,
+      0.06675,
+      0.056833,
+      0.045708,
+      0.056541,
+      0.135667,
+      0.120542,
+      0.112292,
+      0.129166,
+      0.130958,
+      0.139458,
+      0.092041
+    ]
+  },
+  "seek_during_replay": {
+    "n": 14,
+    "p50_ms": 0.075583,
+    "p95_ms": 0.139458
+  },
+  "step_samples": 72000,
+  "stored_replay_hits": 6,
+  "wav_encode_ms": 6.357292,
+  "windows": 13
+}

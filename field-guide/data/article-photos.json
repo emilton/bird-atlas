@@ -1,0 +1,13 @@
+{
+  "easblu": {
+    "authorName": "Adam Jackson",
+    "provider": "iNaturalist",
+    "photoURL": "https://inaturalist-open-data.s3.amazonaws.com/photos/339456139/large.jpg",
+    "licenseName": "CC0 1.0",
+    "licenseCode": "CC0 1.0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "width": 1024,
+    "height": 684,
+    "sha256": "cac4ec203e1ec16c5e23c8419d93caa8c2a9ee96023ca520a84f4b30247d9154"
+  }
+}

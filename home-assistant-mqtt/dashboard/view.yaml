@@ -1,0 +1,52 @@
+views:
+  - title: Bird Atlas
+    path: sightings
+    icon: mdi:bird
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Bird Atlas
+            icon: mdi:bird
+            heading_style: title
+          - type: tile
+            entity: binary_sensor.bird_atlas_birdnet_zero_status
+            name: Recorder connection
+            grid_options:
+              columns: full
+          - type: markdown
+            title: Recent sightings
+            entity_id:
+              - sensor.bird_atlas_last_bird
+            content: |-
+              {% set rows = state_attr('sensor.bird_atlas_last_bird', 'sightings') or [] %}
+              {% if rows %}
+              {% set last = rows[0] %}
+              ## {{ last.bird | e }}
+              *{{ last.scientific | e }}* · {{ '%g' | format(last.confidence) }}% confidence
+
+              {{ last.date }} at {{ last.time }}{% if last.clip_id > 0 %} · [Listen to recording](http://birdatlas.local/api/activity/recordings/{{ last.clip_id }}){% endif %}
+
+              {% if rows | length > 1 %}
+              | Earlier sightings | Time | Confidence |
+              | :--- | :--- | ---: |
+              {% for r in rows[1:] -%}
+              | {% if r.clip_id > 0 %}[{{ r.bird | e }}](http://birdatlas.local/api/activity/recordings/{{ r.clip_id }}){% else %}{{ r.bird | e }}{% endif %} | {% if r.date != last.date %}{{ r.date }} {% endif %}{{ r.time }} | {{ '%g' | format(r.confidence) }}% |
+              {% endfor %}
+              {% endif %}
+              {% else %}
+              Waiting for the first bird detection. New sightings will appear here as the recorder identifies them.
+              {% endif %}
+            grid_options:
+              columns: full
+          - type: button
+            name: Open station recordings
+            icon: mdi:play-circle-outline
+            icon_height: 32px
+            tap_action:
+              action: url
+              url_path: http://birdatlas.local/birds/
+            grid_options:
+              columns: full

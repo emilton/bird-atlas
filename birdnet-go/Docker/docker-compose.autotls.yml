@@ -1,0 +1,60 @@
+services:
+  birdnet-go:
+    image: ghcr.io/tphakala/birdnet-go:nightly
+    container_name: birdnet-go
+    restart: unless-stopped
+    ports:
+      - "80:8080"    # ACME HTTP-01 challenges + HTTPS redirect
+      - "443:8443"   # HTTPS/AutoTLS
+    environment:
+      - TZ=${TZ:-UTC}
+      - BIRDNET_UID=${BIRDNET_UID:-1000}
+      - BIRDNET_GID=${BIRDNET_GID:-1000}
+      # Configure AutoTLS
+      - BIRDNET_SECURITY_AUTOTLS=true
+      - BIRDNET_SECURITY_HOST=${BIRDNET_HOST} # Required: Your domain name
+      # Optional: uncomment to configure other settings via environment variables
+      # - BIRDNET_LOCALE=en-us
+      # - BIRDNET_LATITUDE=60.192059
+      # - BIRDNET_LONGITUDE=24.945831
+      # - BIRDNET_SENSITIVITY=1.0
+      # - BIRDNET_OVERLAP=1.5
+    volumes:
+      # AutoTLS (Let's Encrypt) certificates are cached under /config/tls-acme,
+      # so they persist across restarts via this bind mount.
+      - ./config:/config
+      - ./data:/data
+      # Host mounts for .local names and DNS-SD discovery (read-only, never :z or :Z).
+      # Rootless Docker without avahi/D-Bus: remove these lines. Opt out of D-Bus: remove its line.
+      # Remove the D-Bus line when BIRDNET_UID=0: uid 0 on the system bus is host root.
+      # See doc/wiki/rtsp-troubleshooting.md (Using .local (mDNS) hostnames in containers).
+      - /run/avahi-daemon:/run/avahi-daemon:ro
+      - /run/dbus:/run/dbus:ro
+    # For ALSA audio input (sound card)
+    devices:
+      - /dev/snd:/dev/snd
+      # For Intel iGPU OpenVINO acceleration (amd64 hosts with an Intel GPU),
+      # uncomment the next line to pass the render device into the container.
+      # Leave it commented on hosts without /dev/dri or `docker compose up` fails.
+      # - /dev/dri:/dev/dri
+    # Add any host mappings needed
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+ 
+  # Optional: Add Cloudflared for secure internet access through Cloudflare Tunnel
+  # This is an alternative to AutoTLS if you prefer Cloudflare's solution
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   container_name: birdnet-cloudflared
+  #   restart: unless-stopped
+  #   # Two options for running cloudflared:
+  #   # 1. Using a tunnel token (recommended for most users)
+  #   command: tunnel run
+  #   environment:
+  #     - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+  #   # 2. Alternative: Using config file (uncomment these and comment the above)
+  #   # command: tunnel --config /etc/cloudflared/config.yml run
+  #   # volumes:
+  #   #   - ./cloudflared:/etc/cloudflared
+  #   depends_on:
+  #     - birdnet-go

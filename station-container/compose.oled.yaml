@@ -1,0 +1,16 @@
+services:
+  display:
+    image: bird-atlas-oled:local
+    build:
+      context: .
+      target: oled
+    environment:
+      BIRD_ATLAS_DISPLAY_DRIVER: ssd1305
+      BLINKA_FORCEBOARD: RASPBERRY_PI_ZERO_2_W
+      BLINKA_FORCECHIP: BCM2XXX
+    devices:
+      - /dev/i2c-1:/dev/i2c-1
+      - /dev/gpiomem:/dev/gpiomem
+    group_add:
+      - "${I2C_GID:?Set I2C_GID to the Pi i2c group ID}"
+      - "${GPIO_GID:?Set GPIO_GID to the Pi gpio group ID}"

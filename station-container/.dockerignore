@@ -1,0 +1,12 @@
+**
+!site.pyz
+!recorder.py
+!recorder_config.py
+!station-oled/
+!station-oled/*.py
+!bird-emoji/
+!bird-emoji/**
+!regional-packs/
+!regional-packs/**
+!labels.txt
+!build.json

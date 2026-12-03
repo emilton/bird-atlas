@@ -1,0 +1,479 @@
+package inference
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+
+	ort "github.com/tphakala/birdnet-go/internal/inference/onnx"
+	"github.com/tphakala/birdnet-go/internal/logger"
+	ortlib "github.com/yalue/onnxruntime_go"
+)
+
+var (
+	ortInitMu      sync.Mutex
+	ortInitialized bool
+)
+
+// IsORTInitialized reports whether the ONNX Runtime has been successfully initialized. Thread-safe.
+func IsORTInitialized() bool {
+	ortInitMu.Lock()
+	defer ortInitMu.Unlock()
+	return ortInitialized
+}
+
+// ONNXClassifierOptions configures the ONNX species classifier.
+type ONNXClassifierOptions struct {
+	// Labels is the species label list. Required unless SkipLabelValidation is true.
+	Labels []string
+	// Threads is the number of CPU threads for ONNX inference. 0 = use ONNX defaults.
+	Threads int
+	// SkipLabelValidation disables the label-presence and label-count-vs-model-output
+	// checks. Use when the model is loaded only for embedding extraction and the
+	// caller has no label list or its label list does not match the model's logits dimension.
+	SkipLabelValidation bool
+}
+
+// onnxClassifier implements Classifier using an ONNX Runtime session.
+type onnxClassifier struct {
+	classifier *ort.Classifier
+	numSpecies int
+}
+
+// NewONNXClassifier creates a Classifier backed by an ONNX Runtime model.
+// The ONNX Runtime must be initialized via InitONNXRuntime before calling this.
+func NewONNXClassifier(modelPath string, opts ONNXClassifierOptions) (Classifier, error) {
+	if len(opts.Labels) == 0 && !opts.SkipLabelValidation {
+		return nil, fmt.Errorf("ONNX classifier: %w", ort.ErrLabelsRequired)
+	}
+
+	classifierOpts := []ort.ClassifierOption{
+		ort.WithLabels(opts.Labels),
+		ort.WithTopK(0),          // We handle topK in BirdNET-Go's post-processing
+		ort.WithMinConfidence(0), // No filtering, return all raw scores
+	}
+	if opts.SkipLabelValidation {
+		classifierOpts = append(classifierOpts, ort.WithSkipLabelValidation())
+	}
+	threads := opts.Threads
+	if threads <= 0 {
+		threads = runtime.NumCPU()
+	}
+	var configErr error
+	classifierOpts = append(classifierOpts, ort.WithSessionOptions(func(so *ortlib.SessionOptions) {
+		if err := so.SetIntraOpNumThreads(threads); err != nil && configErr == nil {
+			configErr = fmt.Errorf("failed to set IntraOpNumThreads to %d: %w", threads, err)
+		}
+		if err := so.SetInterOpNumThreads(threads); err != nil && configErr == nil {
+			configErr = fmt.Errorf("failed to set InterOpNumThreads to %d: %w", threads, err)
+		}
+	}))
+	classifier, err := ort.NewClassifier(modelPath, classifierOpts...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create ONNX classifier: %w", err)
+	}
+	if configErr != nil {
+		_ = classifier.Close()
+		return nil, fmt.Errorf("failed to configure ONNX session options: %w", configErr)
+	}
+
+	return &onnxClassifier{
+		classifier: classifier,
+		numSpecies: classifier.Config().LogitsSize,
+	}, nil
+}
+
+// Predict runs ONNX inference, returning raw logits (pre-activation).
+func (c *onnxClassifier) Predict(samples []float32) ([]float32, error) {
+	if c.classifier == nil {
+		return nil, ort.ErrSessionClosed
+	}
+	return c.classifier.PredictRaw(samples)
+}
+
+// PredictWithEmbeddings runs ONNX inference, returning both raw logits and embedding vector.
+func (c *onnxClassifier) PredictWithEmbeddings(samples []float32) (logits, embeddings []float32, err error) {
+	if c.classifier == nil {
+		return nil, nil, ort.ErrSessionClosed
+	}
+	return c.classifier.PredictRawWithEmbeddings(samples)
+}
+
+// NumSpecies returns the number of species in the model output.
+func (c *onnxClassifier) NumSpecies() int {
+	return c.numSpecies
+}
+
+// Close releases the ONNX session resources.
+func (c *onnxClassifier) Close() {
+	if c.classifier != nil {
+		_ = c.classifier.Close()
+		c.classifier = nil
+	}
+}
+
+// DetectEmbeddingOutput returns the output-port index and size of a model's BirdNET
+// v2.4 embedding output ([.,1024]): index 1 for the 2-output backbone (logits@0 +
+// embedding@1), index 0 for the head-pruned, embedding-only model. The bat OpenVINO
+// path uses it to bind the embedding extractor to the correct port before inference.
+// Returns an error when the model has no 1024-dim output. The ONNX Runtime must be
+// initialized via InitONNXRuntime before calling.
+func DetectEmbeddingOutput(modelPath string) (index, size int, err error) {
+	return ort.DetectEmbeddingOutput(modelPath)
+}
+
+// DetectPredictionsOutput returns the output-port index of a model's
+// species-predictions output: the output whose last dimension equals numClasses.
+// BirdNET v3.0 also exposes a 1280-dim embeddings output whose position varies by
+// export, so the OpenVINO path uses this to bind the classifier to the correct
+// port before inference. Returns an error when no output matches numClasses.
+func DetectPredictionsOutput(modelPath string, numClasses int) (index int, err error) {
+	return ort.DetectPredictionsOutput(modelPath, numClasses)
+}
+
+// ONNXCustomClassifierOptions configures the ONNX custom classifier.
+type ONNXCustomClassifierOptions struct {
+	Labels     []string // Provide labels directly (takes priority over LabelsPath)
+	LabelsPath string   // Load labels from file (text, CSV, or JSON)
+	Threads    int
+}
+
+type onnxCustomClassifier struct {
+	classifier *ort.CustomClassifier
+}
+
+// NewONNXCustomClassifier creates a CustomClassifier backed by an ONNX Runtime model.
+func NewONNXCustomClassifier(modelPath string, opts ONNXCustomClassifierOptions) (CustomClassifier, error) {
+	builder := ort.NewCustomClassifierBuilder().
+		ModelPath(modelPath).
+		TopK(0).
+		MinConfidence(0)
+
+	switch {
+	case len(opts.Labels) > 0:
+		builder = builder.Labels(opts.Labels)
+	case opts.LabelsPath != "":
+		builder = builder.LabelsPath(opts.LabelsPath)
+	default:
+		return nil, fmt.Errorf("ONNX custom classifier requires labels or labels path")
+	}
+
+	threads := opts.Threads
+	if threads <= 0 {
+		threads = runtime.NumCPU()
+	}
+	var configErr error
+	builder = builder.SessionOptions(func(so *ortlib.SessionOptions) {
+		if err := so.SetIntraOpNumThreads(threads); err != nil && configErr == nil {
+			configErr = fmt.Errorf("failed to set IntraOpNumThreads to %d: %w", threads, err)
+		}
+		if err := so.SetInterOpNumThreads(threads); err != nil && configErr == nil {
+			configErr = fmt.Errorf("failed to set InterOpNumThreads to %d: %w", threads, err)
+		}
+	})
+
+	cc, err := builder.Build()
+	if err != nil {
+		return nil, fmt.Errorf("failed to create ONNX custom classifier: %w", err)
+	}
+	if configErr != nil {
+		_ = cc.Close()
+		return nil, fmt.Errorf("failed to configure ONNX custom classifier session: %w", configErr)
+	}
+
+	return &onnxCustomClassifier{
+		classifier: cc,
+	}, nil
+}
+
+// PredictEmbedding runs inference on an embedding vector.
+func (c *onnxCustomClassifier) PredictEmbedding(embeddings []float32) ([]float32, error) {
+	if c.classifier == nil {
+		return nil, ort.ErrSessionClosed
+	}
+	return c.classifier.PredictRaw(embeddings)
+}
+
+// NumClasses returns the number of output classes.
+func (c *onnxCustomClassifier) NumClasses() int {
+	if c.classifier == nil {
+		return 0
+	}
+	return c.classifier.NumClasses()
+}
+
+// InputDim returns the embedding vector length the classifier expects as input.
+func (c *onnxCustomClassifier) InputDim() int {
+	if c.classifier == nil {
+		return 0
+	}
+	return c.classifier.InputDim()
+}
+
+// Labels returns the classification labels.
+func (c *onnxCustomClassifier) Labels() []string {
+	if c.classifier == nil {
+		return nil
+	}
+	return c.classifier.Labels()
+}
+
+// Close releases the ONNX custom classifier session.
+func (c *onnxCustomClassifier) Close() {
+	if c.classifier != nil {
+		_ = c.classifier.Close()
+		c.classifier = nil
+	}
+}
+
+// ONNXTensorModelOptions configures the ONNX tensor model.
+type ONNXTensorModelOptions struct {
+	// Threads sets the intra and inter-op thread counts; zero or less uses
+	// runtime.NumCPU().
+	Threads int
+}
+
+type onnxTensorModel struct {
+	model *ort.TensorModel
+}
+
+// NewONNXTensorModel creates a TensorModel backed by an ONNX Runtime model
+// with a single N-D float input. The ONNX Runtime must be initialized first.
+func NewONNXTensorModel(modelPath string, opts ONNXTensorModelOptions) (TensorModel, error) {
+	threads := opts.Threads
+	if threads <= 0 {
+		threads = runtime.NumCPU()
+	}
+	var configErr error
+	model, err := ort.NewTensorModel(modelPath, ort.TensorModelOptions{
+		SessionOptions: func(so *ortlib.SessionOptions) {
+			if err := so.SetIntraOpNumThreads(threads); err != nil && configErr == nil {
+				configErr = fmt.Errorf("failed to set IntraOpNumThreads to %d: %w", threads, err)
+			}
+			if err := so.SetInterOpNumThreads(threads); err != nil && configErr == nil {
+				configErr = fmt.Errorf("failed to set InterOpNumThreads to %d: %w", threads, err)
+			}
+		},
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to create ONNX tensor model: %w", err)
+	}
+	if configErr != nil {
+		_ = model.Close()
+		return nil, fmt.Errorf("failed to configure ONNX tensor model session: %w", configErr)
+	}
+	return &onnxTensorModel{model: model}, nil
+}
+
+// Run feeds input to the model and returns the raw outputs.
+func (m *onnxTensorModel) Run(input []float32) ([][]float32, error) {
+	return m.model.Run(input)
+}
+
+// InputShape returns the resolved input tensor shape.
+func (m *onnxTensorModel) InputShape() []int64 {
+	return m.model.InputShape()
+}
+
+// OutputSizes returns the element count of each output.
+func (m *onnxTensorModel) OutputSizes() []int {
+	return m.model.OutputSizes()
+}
+
+// Close releases the ONNX session. It is safe to call more than once.
+func (m *onnxTensorModel) Close() {
+	_ = m.model.Close()
+}
+
+// ONNXRangeFilterOptions configures the ONNX range filter.
+type ONNXRangeFilterOptions struct {
+	// Labels is the species label list. Required.
+	Labels []string
+}
+
+// onnxRangeFilter implements BatchRangeFilter using an ONNX Runtime session.
+type onnxRangeFilter struct {
+	filter     *ort.RangeFilter
+	numSpecies int
+}
+
+// NewONNXRangeFilter creates a BatchRangeFilter backed by an ONNX Runtime meta model.
+func NewONNXRangeFilter(modelPath string, opts ONNXRangeFilterOptions) (BatchRangeFilter, error) {
+	if len(opts.Labels) == 0 {
+		return nil, fmt.Errorf("ONNX range filter requires labels")
+	}
+
+	filter, err := ort.NewRangeFilter(modelPath,
+		ort.WithRangeFilterLabels(opts.Labels),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create ONNX range filter: %w", err)
+	}
+
+	return &onnxRangeFilter{
+		filter:     filter,
+		numSpecies: len(opts.Labels),
+	}, nil
+}
+
+// Predict returns species occurrence scores for a geographic location and week.
+func (r *onnxRangeFilter) Predict(latitude, longitude, week float32) ([]float32, error) {
+	if r.filter == nil {
+		return nil, ort.ErrSessionClosed
+	}
+	return r.filter.PredictRaw(latitude, longitude, week)
+}
+
+// PredictBatch runs batch inference on multiple location/week inputs.
+// inputs is a flat slice of [lat, lon, week] triples: len(inputs) must equal batchSize * 3.
+// Returns a flat slice of [batchSize * numSpecies] scores in row-major order.
+func (r *onnxRangeFilter) PredictBatch(inputs []float32, batchSize int) ([]float32, error) {
+	if r.filter == nil {
+		return nil, ort.ErrSessionClosed
+	}
+	return r.filter.PredictBatchRaw(inputs, batchSize)
+}
+
+// NumSpecies returns the number of species in the range filter model output.
+func (r *onnxRangeFilter) NumSpecies() int {
+	return r.numSpecies
+}
+
+// Close releases the ONNX range filter session resources.
+func (r *onnxRangeFilter) Close() {
+	if r.filter != nil {
+		_ = r.filter.Close()
+		r.filter = nil
+	}
+}
+
+// InitONNXRuntime initializes the ONNX Runtime with the given shared library path.
+// When libraryPath is empty, searches standard system library paths for
+// libonnxruntime.so (Linux) or onnxruntime.dll (Windows).
+// Safe to call multiple times; skips if already initialized successfully.
+// On failure, allows retry with a corrected path (supports hot-reload recovery).
+func InitONNXRuntime(libraryPath string) (err error) {
+	ortInitMu.Lock()
+	defer ortInitMu.Unlock()
+
+	if ortInitialized {
+		return nil
+	}
+
+	configured := libraryPath != ""
+	if libraryPath == "" {
+		libraryPath = findONNXRuntimeLibrary()
+	}
+
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("failed to initialize ONNX Runtime: %v; install guide: %s", r, ORTInstallGuideURL)
+		}
+	}()
+
+	optOut, initErr := ort.InitORT(libraryPath)
+	if initErr != nil {
+		return describeORTInitError(libraryPath, initErr)
+	}
+	ortInitialized = true
+	publishORTRuntime(libraryPath, configured)
+	logORTInitialized(ortlib.GetVersion(), libraryPath, optOut)
+	return nil
+}
+
+// ortAPIBaseTooOldMarker is the text yalue/onnxruntime_go v1.38.0 returns when
+// the loaded library cannot serve the C API level it requests: code 2 means
+// GetApi(31) returned NULL (setup_env.go:87, setup_env_windows.go:56).
+const ortAPIBaseTooOldMarker = "Error setting ORT API base: 2"
+
+// describeORTInitError turns an InitORT failure into a user-facing error. The
+// cryptic "too old" failure gets a readable message; any other failure keeps
+// the generic wording. It must not call ortlib.GetVersion: after a failed init
+// that points into an unloaded library.
+func describeORTInitError(path string, err error) error {
+	if !strings.Contains(err.Error(), ortAPIBaseTooOldMarker) {
+		return fmt.Errorf("failed to initialize ONNX Runtime: %w; install guide: %s", err, ORTInstallGuideURL)
+	}
+	hint := ""
+	if v := inferVersionFromPath(path); v != "" {
+		if _, known := ortVersionMeetsMinimum(v); known {
+			hint = "; its file name suggests version " + v
+		}
+	}
+	return fmt.Errorf("ONNX Runtime library %q is older than the supported minimum (%s required)%s: %w; install guide: %s",
+		path, ORTRequiredVersion(), hint, err, ORTInstallGuideURL)
+}
+
+// logORTInitialized logs the loaded library and the telemetry opt-out state.
+func logORTInitialized(version, libraryPath string, optOut ort.TelemetryOptOut) {
+	logger.Global().Module("inference").Info("ONNX Runtime initialized",
+		logger.String("version", version),
+		logger.String("library_path", libraryPath),
+		logger.String("ort_disable_telemetry", optOut.Value),
+		logger.Bool("telemetry_disabled", optOut.Disabled),
+		logger.Bool("telemetry_api_disabled", optOut.APIDisabled))
+}
+
+// findONNXRuntimeLibrary searches standard system paths for the ONNX Runtime
+// shared library. Returns the first path found, or "onnxruntime" as a
+// fallback for dlopen's default search.
+func findONNXRuntimeLibrary() string {
+	var candidates []string
+	switch runtime.GOOS {
+	case "windows":
+		candidates = []string{"onnxruntime.dll"}
+		if exePath, err := os.Executable(); err == nil {
+			candidates = append([]string{filepath.Join(filepath.Dir(exePath), "onnxruntime.dll")}, candidates...)
+		}
+		for i, c := range candidates {
+			if abs, err := filepath.Abs(c); err == nil {
+				candidates[i] = abs
+			}
+		}
+	case "darwin":
+		candidates = []string{
+			"/opt/homebrew/lib/libonnxruntime.dylib",
+			"/usr/local/lib/libonnxruntime.dylib",
+			"libonnxruntime.dylib",
+		}
+	default:
+		candidates = []string{
+			"/usr/lib/libonnxruntime.so",
+			"/usr/local/lib/libonnxruntime.so",
+			"/usr/lib/aarch64-linux-gnu/libonnxruntime.so",
+			"/usr/lib/x86_64-linux-gnu/libonnxruntime.so",
+			"libonnxruntime.so",
+		}
+	}
+	for _, path := range candidates {
+		if _, err := os.Stat(path); err == nil {
+			return path
+		}
+	}
+	if runtime.GOOS == "darwin" {
+		return "libonnxruntime.dylib"
+	}
+	return "onnxruntime"
+}
+
+// DestroyONNXRuntime tears down the ONNX Runtime environment.
+// Resets initialization state so InitONNXRuntime can be called again. It is a
+// no-op (returns nil) when the runtime was never initialized, mirroring
+// DestroyOpenVINO, so a shutdown teardown can call it unconditionally without
+// ort.DestroyORT reporting "InitializeRuntime has not been called".
+func DestroyONNXRuntime() error {
+	ortInitMu.Lock()
+	defer ortInitMu.Unlock()
+	if !ortInitialized {
+		return nil
+	}
+	if err := ort.DestroyORT(); err != nil {
+		return err
+	}
+	ortInitialized = false
+	clearORTRuntime()
+	return nil
+}

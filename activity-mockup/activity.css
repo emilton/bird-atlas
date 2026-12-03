@@ -1,0 +1,354 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f6f0; --surface: #fffefa; --ink: #1f322b; --muted: #58685f;
+  --green: #204c3e; --rule: #d9dfd4; --soft: #edf1e8;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+* {box-sizing: border-box}
+body {margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.45 var(--sans)}
+h1,h2,h3,p,dl,dd {margin: 0}
+button,select,input {font: inherit}
+button,select,a,input[type=range],summary {cursor: pointer}
+button {color: inherit}
+button:disabled {cursor: default; opacity: .35}
+a {color: var(--green); text-underline-offset: .2em}
+:focus-visible {outline: 3px solid #ad651b; outline-offset: 3px}
+[hidden],.symbols {display: none !important}
+.icon {width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none}
+.skip {position: fixed; left: 1rem; top: -4rem; background: white; padding: .5rem; z-index: 4}
+.skip:focus {top: .5rem}
+main {max-width: 1264px; margin: auto; padding-inline: clamp(18px,4.3vw,62px)}
+main {padding-bottom: 1.5rem}
+.intro {display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; margin: 2.15rem 0 1.65rem; gap: .55rem 1rem}
+.context {grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:.45rem .75rem}
+.register-view .workspace,.register-view .timeline,.register-view .metrics {display:none}
+.register-view .intro {grid-template-columns:1fr}
+.station {display: inline-flex; align-items: center; position: relative; color: var(--green)}
+.station>.icon:first-child {position: absolute; left: 0; width: .98rem}
+.station .down {position: absolute; right: 0; width: .95rem}
+.station select {appearance: none; color: var(--green); font-weight: 650; background: transparent; border: 0; padding: .2rem 1.2rem .2rem 1.24rem; font-size: .89rem}
+.sample {font-size: .75rem; color: #465b45; background: #e5ecdb; padding: .12rem .55rem; border-radius: 4px; font-weight: 650}
+h1,h2 {font-family: var(--serif); font-weight: 600; letter-spacing: -.04em; line-height: 1.07}
+h1 {font-size: clamp(2.65rem,4.15vw,3.6rem)}
+h2 {font-size: clamp(1.55rem,2.35vw,2rem)}
+.date,.chart-head p,.log-head p {color: var(--muted); font-size: .9rem}
+.date {margin-top: .42rem}
+.metrics {display: flex; align-self: end; margin-bottom: .25rem}
+.metrics div {border-left: 1px solid #cdd5c8; padding-inline: clamp(15px,2.4vw,35px)}
+.metrics div:last-child {padding-right: 0}
+.metrics dt,.sound-head>span,th {font-size: .78rem; color: var(--muted)}
+.metrics dt {font-size: .86rem}
+.metrics dd {font: 600 clamp(1.7rem,2.7vw,2.45rem)/1.2 var(--serif); letter-spacing: -.05em}
+.workspace {display: grid; grid-template-columns: minmax(0,2.35fr) minmax(285px,1fr); align-items: stretch; gap: 1rem}
+.card {background: var(--surface); border: 1px solid var(--rule); border-radius: 13px; overflow: hidden}
+.chart-card {container: species-chart / inline-size; padding: 1.35rem 1.55rem 1rem}
+.chart-head,.log-head,.day-head,.sound-head,.log-foot {display: flex; align-items: center; justify-content: space-between; gap: .65rem}
+.chart-head p,.log-head p {margin-top: .25rem}
+.plot {position: relative; height: 235px; margin-top: .7rem; --labels: 41px; --headroom: 39px}
+.grid {position: absolute; inset: var(--headroom) 0 var(--labels) 26px}
+.grid div {position: absolute; left: 0; right: 0; border-top: 1px dashed #dfe4db}
+.grid div:first-child {border-top: 1px solid #aab6a6}
+.grid span {position: absolute; width: 23px; left: -29px; text-align: right; top: -.65em; font: .75rem/1.2 var(--sans); color: var(--muted)}
+.bars {position: absolute; inset: var(--headroom) 2px var(--labels) 29px; display: grid; grid-template-columns: repeat(var(--columns,5),minmax(0,1fr)); gap: 4px}
+.bar {color:inherit; text-decoration:none; text-align:center; display: flex; flex-direction: column; justify-content: end; position: relative; align-items: center; background: none; padding: 0; border: 0; min-width: 0}
+.pillar {position: relative; width: clamp(20px,55%,75px); height: var(--height); background: var(--bird); border-radius: 3px 3px 0 0; min-height: 2px}
+.bar img {position: absolute; width: 37px; height: 37px; object-fit: contain; bottom: 100%; left: 50%; transform: translateX(-50%)}
+.count {position: absolute; left: 50%; bottom: calc(var(--height) + 5px); margin-left: 18px; color: #263930; font-size: .84rem; font-weight: 700; font-variant-numeric: tabular-nums}
+.bar-name {position: absolute; top: 100%; padding-top: .44rem; max-width: 100%; font-size: .81rem; font-weight: 580; line-height: 1.13; text-wrap: balance}
+.bar:hover .pillar,.bar:focus-visible .pillar {box-shadow: inset 0 0 0 2px #344f45}
+.bar[aria-pressed=true] .bar-name {color:var(--green); text-decoration:underline; font-weight:750}
+.day-bars {display:grid; grid-template-columns:repeat(25,minmax(0,1fr)); margin-top:.6rem}
+.day-bars button {position: relative; border: 0; height: 36px; padding: 0; border-radius: 3px; background: transparent; display: flex; align-items: end; justify-content: center}
+.day-bars span {width: 70%; height: var(--height); border-radius: 2px 2px 0 0; background: #adc1ae; min-height: 2px}
+.day-bars [aria-pressed=true] {background: #e2ebdf}
+.day-bars [aria-pressed=true] span {background: #24563e; outline: 1px solid #24563e}
+.recording #detail {height: 100%; display: flex; flex-direction: column}
+.portrait {isolation: isolate; position: relative; min-height: 167px; flex: 1; overflow: hidden; background: #4f604b; color: #fff}
+.portrait>img {width: 100%; height: 100%; object-fit: cover; object-position: center 12%; position: absolute; z-index: -2}
+.portrait-shade {position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,rgba(9,27,18,.88),rgba(9,27,18,.32) 32%,transparent 68%)}
+.recording-tag {float:right; display: inline-flex; align-items: center; gap: .4rem; margin: .83rem 1.05rem; border-radius: 4px; padding: .2rem .5rem; background: #1c3229e8; color: white; font-size: .73rem; font-weight: 580}
+.portrait-title {position: absolute; left: 1.15rem; bottom: .75rem; right: .7rem}
+.portrait-title h2 {font-size: 1.7rem; text-shadow: 0 1px 5px #26372b}
+.portrait-title i {font: italic .92rem var(--serif)}
+.portrait-title p {font-size:.78rem; margin-top:.2rem; font-variant-numeric:tabular-nums}
+.sound-body {padding: .85rem 1.05rem .75rem}
+.sound-head h3 {font-weight: 650; font-size: .95rem}
+.spectrum {margin-top: .45rem; height: 75px; position: relative; border: 1px solid #d4dacd; background: #f9f9f7; overflow: hidden; border-radius: 4px}
+.spectrum img {width: 100%; height: 100%; display: block}
+.playhead {position: absolute; inset: 0 auto 0 0; width: 2px; background: #2b5c45}
+.player {display: flex; align-items: center; gap: .58rem; margin: .55rem 0}
+.play,.listen {display: inline-grid; place-items: center; border: 1px solid #bccbb8; border-radius: 50%; flex: none; color: var(--green); background: #f3f6ec}
+.play {width: 32px; height: 32px; border: 0; background: var(--green); color: white}
+.player input {flex: 1; width: 10px; accent-color: var(--green); margin: 0}
+.duration,.time {font-variant-numeric: tabular-nums; white-space: nowrap}
+.duration {font-size: .78rem; color: var(--muted)}
+details {border-top: 1px solid var(--rule); padding-top: .48rem; color: var(--muted); font-size: .8rem}
+details p {margin: .35rem 0; line-height: 1.45}
+#no-recording {min-height: 345px; display: grid; align-content: center; justify-items: center; padding: 1.5rem; gap: .7rem; text-align: center}
+#no-recording>.icon {width: 32px; height: 32px; color: #6a866d}
+#no-recording p,#audio-error {color: var(--muted); font-size: .88rem}
+.log {margin-top: 1rem}
+.log-head {padding: 1.12rem 1.55rem}
+.log-title {display: flex; align-items: center; gap: .6rem}
+.log-title>span {border-radius: 12px; padding: .1rem .55rem; font-weight: 650; font-size: .8rem; color: #3e5848; background: #e8eee3}
+table {border-collapse: collapse; width: 100%; text-align: left}
+th,td {padding: .43rem .95rem; border-top: 1px solid #e1e5dc}
+th {background: #f2f5ed; font-weight: 620; text-transform: uppercase; font-size: .73rem; letter-spacing: .055em}
+th:first-child,td:first-child {padding-left: 1.55rem}
+th:last-child,td:last-child {padding-right: 1.2rem}
+th span {color: #647266; font-weight: 450}
+td {font-size: .9rem}
+tr.selected {background: #f1f6ed; box-shadow: inset 3px 0 #5e8063}
+.bird-cell,.row-audio {display: flex; align-items: center; gap: .53rem}
+.bird-cell img {width: 30px; height: 31px; object-fit: contain}
+.bird-cell strong {font-weight: 625}
+.row-audio a {font-size: .84rem}
+.listen {width: 29px; height: 29px}
+.listen:hover,.play:hover {filter: brightness(.92)}
+.bird-cell {width:fit-content; color:var(--green); text-decoration:none}
+.bird-cell:hover strong,.bird-cell:focus-visible strong {text-decoration:underline}
+.spectrum-column {text-align:right}
+.mini-spectrum {display:block; margin-left:auto; width:clamp(66px,13vw,132px); height:auto; border:1px solid #ced6c8; border-radius:4px; background:white}
+.empty-log,.log-foot,footer {font-size: .84rem; color: var(--muted)}
+.empty-log {text-align: center; padding: 1rem}
+.log-foot {border-top: 1px solid var(--rule); padding: .65rem 1.55rem}
+.log-foot button {font-size: .85rem; color: var(--green); background: transparent; border: 0; font-weight: 650; text-decoration: underline; text-underline-offset: .2em}
+footer {padding: .85rem 0}
+@media(max-width: 900px) {
+  .workspace {grid-template-columns: minmax(0,1.6fr) minmax(235px,1fr)}
+  main {padding-inline: 22px}
+  .chart-card {padding-inline: 1rem}
+  .bar-name {font-size: .76rem}
+  .chart-head {align-items:flex-start}
+}
+@media(max-width: 720px) {
+  .workspace {grid-template-columns: minmax(0,1fr)}
+  .chart-card {padding-inline: 1.1rem}
+  .intro {margin: 1.3rem 0; align-items: start}
+  .metrics div {padding-inline: .7rem}
+  .recording #detail {display:grid; height:auto; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+  .portrait {display:flex; flex-direction:column; justify-content:space-between; gap:1.5rem; min-height:12rem; padding:.8rem 1rem}
+  .portrait>img {inset:0}
+  .recording-tag {align-self:flex-end; margin:0}
+  .portrait-title {position:static}
+  .sound-body {min-width:0; padding:.9rem 1rem}
+  .spectrum {height:auto; aspect-ratio:4/1}
+  .play {width:44px; height:44px; padding:0}
+  .player input {min-width:0; height:44px}
+  #no-recording {min-height: 130px}
+  .log-head {padding: 1rem}
+}
+@media(max-width: 520px) {
+  main {padding-inline: 12px}
+  .intro {grid-template-columns:1fr; gap:.9rem}
+  .metrics {align-self: stretch; margin: 0}
+  .metrics div {flex: 1; padding-left: 1rem}
+  .metrics div:first-child {border: 0; padding-left: 0}
+  .metrics dt {font-size: .79rem}
+  .chart-card {padding: .95rem .74rem .7rem}
+  .chart-head p {font-size: .8rem; max-width: 14rem}
+  .plot {height: 190px; --labels: 42px}
+  .bars {left: 19px}
+  .grid {left: 17px}
+  .grid span {left: -24px; width: 20px}
+  .bar img {width: 31px; height: 31px}
+  .bar-name {font-size: .72rem; overflow-wrap: anywhere}
+  .count {margin-left: 12px; bottom: calc(var(--height) + 2px); font-size: .73rem}
+  .log-head {padding: .85rem .65rem; align-items: start}
+  .log-head p {font-size: .79rem}
+  td,th {padding: .5rem .22rem}
+  th:first-child,td:first-child {padding-left: .55rem}
+  th:last-child,td:last-child {padding-right: .45rem}
+  td {font-size: .81rem}
+  th {font-size: .65rem}
+  .time {white-space: normal}
+  .bird-cell,.row-audio {gap: .25rem}
+  .bird-cell img {width:24px; height:24px}
+  .bird-cell {min-height:44px}
+  .mini-spectrum {width:clamp(45px,14vw,70px)}
+  .row-audio a {font-size:.78rem}
+  .log-foot {padding-inline: .65rem}
+}
+@media(max-width: 365px) {
+  .context {gap:.25rem}
+  .sample {font-size:.68rem; padding-inline:.3rem}
+}
+
+#chart-title {scroll-margin-top: 1rem}
+#chart-title:focus,#page-title:focus {outline:none}
+.quiet {text-align:center; color:var(--muted); padding:3.5rem .5rem}
+.time-link {border:0; padding:0; background:transparent; color:var(--green); text-align:left; font:inherit; text-decoration:underline; text-underline-offset:.2em}
+#log-back {font-size:.86rem; white-space:nowrap}
+.log-actions {display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.4rem .9rem}
+#log-clear {font:inherit; font-size:.86rem; color:var(--green); background:none; border:0; padding:0; text-decoration:underline; text-underline-offset:.2em}
+@media(max-width:760px) {
+  .row-audio a {display:inline-flex; align-items:center; min-height:44px; min-width:30px}
+}
+@media(max-width:520px) {
+  h1 {font-size:clamp(2.05rem,8.7vw,2.85rem)}
+  .intro {gap:.55rem}
+  .metrics div {flex:0 1 auto; padding-right:1.15rem}
+  .listen {min-width:35px; min-height:44px; border-radius:8px}
+  .row-audio {gap:.28rem}
+  .log-head {align-items:center}
+  #log-back {font-size:.78rem}
+}
+
+/* A narrow chart uses horizontal bars so species names stay readable. */
+@container species-chart (max-width:650px) {
+  .plots {margin:.65rem 0}
+  .plot {height:auto; margin:0}
+  .plot .grid {display:none}
+  .bars {position:static; display:flex; flex-direction:column; gap:0}
+  .bar {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 1.7rem; column-gap:1rem; min-height:44px; border-top:1px solid #e9ede4; text-align:left}
+  .bar-name {position:static; grid-column:1; grid-row:1; padding:0; font-size:.86rem; line-height:1.16; max-width:none; text-wrap:initial; overflow-wrap:normal}
+  .pillar {grid-column:2; grid-row:1; justify-self:start; align-self:center; width:var(--height); height:5px; border-radius:2px}
+  .bar img {width:28px; height:28px; left:100%; top:50%; bottom:auto; transform:translate(-50%,-50%)}
+  .count {position:static; grid-column:3; grid-row:1; margin:0; font-size:.88rem; text-align:right}
+}
+
+.day-bars button:hover {background:#e3eadc}
+.bar:hover .bar-name,.bar:focus-visible .bar-name,.portrait-title a:hover {text-decoration:underline}
+.portrait-title a {color:inherit; text-decoration:none}
+.sound-head {flex-wrap:wrap}
+.listen,.play {touch-action:manipulation}
+.timeline {margin-bottom:1rem; padding:.95rem 1.55rem .7rem}
+.day-head h2 {font-size:1.35rem}
+#time-readout {color:var(--green); font-size:.88rem; font-weight:650; text-align:right; font-variant-numeric:tabular-nums}
+.day-bars button:first-child {color:var(--green); align-items:center; border-right:1px solid var(--rule)}
+.day-bars button:first-child .icon {width:1rem; height:1rem}
+#time-slider {appearance:none; display:block; width:calc(96% + 20px); height:26px; padding:0; margin:0 auto; background:transparent; accent-color:var(--green); touch-action:pan-y}
+#time-slider::-webkit-slider-runnable-track {height:4px; background:#c9d5c7; border-radius:5px}
+#time-slider::-moz-range-track {height:4px; background:#c9d5c7; border-radius:5px}
+#time-slider::-webkit-slider-thumb {appearance:none; width:20px; height:20px; margin-top:-8px; background:var(--green); border:2px solid var(--surface); border-radius:50%; box-shadow:0 0 0 1px var(--green)}
+#time-slider::-moz-range-thumb {box-sizing:border-box; width:20px; height:20px; background:var(--green); border:2px solid var(--surface); border-radius:50%; box-shadow:0 0 0 1px var(--green)}
+.day-axis {display:grid; grid-template-columns:repeat(25,minmax(0,1fr)); align-items:center; color:var(--muted); font-size:.74rem; text-align:center; white-space:nowrap}
+.day-axis span {justify-self:center}
+.day-axis span:nth-child(3) {grid-column:8}
+.day-axis span:nth-child(4) {grid-column:14}
+.day-axis span:nth-child(5) {grid-column:20}
+.day-axis span:last-child {grid-column:25}
+@container species-chart (min-width:651px) {
+  .plots {overflow-x:auto}
+  .plot {min-width:calc(2rem + var(--columns) * 4.1rem); --labels:54px; --headroom:40px}
+  .bar-name {font-size:.78rem; hyphens:auto}
+  .count {font-size:.8rem; margin-left:14px}
+  .bar img {width:32px; height:32px}
+}
+@media(max-width:720px) {
+  .timeline {padding:.75rem 1rem}
+  .day-axis span:nth-child(2) {visibility:hidden}
+}
+@media(max-width:520px) {
+  .timeline {padding:.65rem .9rem}
+  .day-head h2 {font-size:1.05rem}
+  #time-readout {font-size:.75rem}
+  .day-bars {margin-top:.22rem}
+  .day-bars button {height:25px}
+  #time-slider {height:34px}
+  .day-axis {font-size:.66rem}
+  .listen,.time-link,.station select {min-height:44px}
+}
+@media(max-width:420px) {
+  .day-head {display:grid; gap:.1rem}
+  #time-readout {text-align:left}
+}
+
+.log-head {flex-wrap:wrap}
+.log-actions label,.register-card label,.species-entry small,.call-panel p {font-size:.82rem; color:var(--muted)}
+.register-controls {display:flex; flex-wrap:wrap; align-items:end; gap:.6rem 1rem}
+.log-actions label,.register-controls label,.register-dates label {display:grid; gap:.2rem; font-weight:600; min-width:0}
+.register-dates {display:contents}
+.log-actions select,.register-controls select,.register-dates input,.register-dates select {min-width:0; max-width:100%; box-sizing:border-box; height:2.5rem; font:inherit; color:var(--green); background:var(--surface); border:1px solid #becbbb; border-radius:6px; padding:.35rem .55rem}
+.register-controls select {appearance:none; padding-right:1.8rem; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23204c3e' stroke-width='1.6'/%3E%3C/svg%3E"); background-size:.65rem; background-repeat:no-repeat; background-position:right .6rem center}
+#register-year {width:6rem}
+#record-rarity {margin-bottom:.6rem; font-size:.82rem; color:var(--green)}
+#species-register {list-style:none; margin:0; padding:0}
+.species-entry {display:grid; grid-template-columns:minmax(12rem,2fr) minmax(4.3rem,.65fr) repeat(2,minmax(7rem,1fr)) auto; gap:.8rem; align-items:center; padding:.85rem 1.5rem; border-top:1px solid var(--rule); font-size:.92rem}
+.species-entry .bird-cell img {width:40px; height:40px}
+.species-entry small,.spotted-time span,.sighting-count strong,.saved-calls span {display:block}
+.sighting-count strong {font-size:1.25rem; font-variant-numeric:tabular-nums}
+.spotted-time span:last-child,.saved-calls span {font-size:.8rem; color:var(--muted)}
+.calls-toggle {display:inline-flex; align-items:center; justify-content:center; gap:.3rem; padding:.45rem .55rem; border:1px solid #c2cebe; border-radius:6px; background:var(--surface); color:var(--green); font-size:.84rem; font-weight:600}
+.calls-toggle[aria-expanded=true] .icon {transform:rotate(180deg)}
+.call-panel {grid-column:1/-1; padding:.65rem 1rem; background:var(--soft); border-radius:7px}
+.saved-calls {margin:0; padding:0; list-style:none}
+.saved-calls li {display:flex; flex-wrap:wrap; align-items:center; gap:.35rem 1rem; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--rule)}
+.saved-calls audio {height:38px; width:min(260px,100%)}
+.call-panel p {margin-top:.55rem}
+@media(max-width:760px) {
+  .species-entry {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:.5rem .6rem; padding:.8rem}
+  .species-entry>.bird-cell {grid-column:1/3}
+  .sighting-count {text-align:right}
+  .calls-toggle {min-height:44px; font-size:.78rem}
+  .species-entry .bird-cell img {width:34px; height:34px}
+  .register-card .log-title {flex-wrap:wrap}
+}
+@media(max-width:420px) {
+  .register-card .log-head {align-items:flex-start}
+  .species-entry {font-size:.85rem}
+  .species-entry small {font-size:.73rem}
+}
+@media(max-width:520px) {
+  .register-controls {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; width:100%}
+  .register-controls select,.register-dates input,#register-year {height:44px; width:100%}
+}
+
+/* The woodland is the entire play surface. Keep dashboard controls out of the tab order. */
+#booper {display:none}
+.booper-open, .booper-open body {overflow:hidden; overscroll-behavior:none}
+.booper-open body > :is(.skip,.mast,#main) {display:none}
+#booper:target, .booper-open #booper {
+  display:block; position:fixed; z-index:10; inset:0; max-width:none; margin:0; overflow:hidden;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+          max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:#60794e url("assets/booper-woodland.png") center / cover no-repeat;
+  outline:0; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+}
+.booper-glade {display:grid; width:100%; height:100%; grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr))}
+@media (orientation:portrait) {
+  .booper-glade {grid-template:repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr))}
+}
+.booper-glade > div {position:relative; min-width:0; min-height:0; container-type:size}
+.booper-bird {
+  position:absolute; left:var(--x); top:var(--y); translate:calc(0% - var(--x)) calc(0% - var(--y));
+  display:flex; flex-direction:column; align-items:center; width:clamp(140px,44vmin,232px); max-width:100%; max-height:100%;
+  padding:4px; margin:0; border:0; background:transparent; color:#193d31;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; transform-origin:50% 70%;
+  animation:booper-arrive .48s cubic-bezier(.22,.85,.26,1.16) both;
+}
+.booper-portrait {
+  position:relative; width:100%; aspect-ratio:1; min-height:0; pointer-events:none;
+  /* Reserve the same label space for every species, including a three-line name. */
+  max-height:calc(100cqh - 4.25rem);
+}
+.booper-bird img {
+  position:absolute; inset-inline:0; margin-inline:auto; bottom:8%; width:var(--head-size); height:var(--head-size); object-fit:contain;
+  transform-origin:50% 72%; animation:booper-sway 2.6s ease-in-out infinite;
+  pointer-events:none; filter:drop-shadow(0 1px 1px #fffbe4) drop-shadow(0 3px 4px #18281180);
+}
+.booper-name {
+  flex:none; max-width:100%; padding:.3em .7em .35em; border-radius:1em; background:#fff9e9;
+  box-shadow:0 2px 6px #11231355; font:700 clamp(14px,2.9vmin,20px)/1.14 var(--sans);
+  text-align:center; overflow-wrap:anywhere; text-wrap:balance;
+}
+.booper-bird.singing .booper-name {background:#214737; color:#fffbe9}
+.booper-bird.singing img {animation:booper-song 1.3s ease-in-out infinite}
+.booper-bird.leaving {animation:booper-leave .26s ease-in both; pointer-events:none}
+@keyframes booper-arrive {from {opacity:0; transform:scale(.2)} to {opacity:1; transform:scale(1)}}
+@keyframes booper-leave {to {opacity:0; transform:scale(.15)}}
+@keyframes booper-sway {
+  0%, 100% {transform:rotate(-6deg) scale(.94)}
+  50% {transform:rotate(6deg) scale(1.07)}
+}
+@keyframes booper-song {
+  0%, 100% {transform:rotate(-10deg) scale(.84)}
+  25% {transform:rotate(14deg) scale(1.04)}
+  50% {transform:rotate(2deg) scale(1.26)}
+  75% {transform:rotate(-14deg) scale(1.02)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .booper-bird, .booper-bird img, .booper-bird.singing img, .booper-bird.leaving {animation:none}
+  .booper-bird.leaving {visibility:hidden}
+}

@@ -1,0 +1,18 @@
+<section class="card" aria-labelledby="wifi-heading">
+<h2 id="wifi-heading">Wi-Fi</h2>
+<p id="wifi-state" aria-live="polite">Checking the station’s connection…</p>
+<form id="wifi-form">
+<label for="wifi-ssid">Home network name</label>
+<input id="wifi-ssid" type="text" list="wifi-networks" maxlength="32" required autocomplete="off" autocapitalize="none" spellcheck="false">
+<datalist id="wifi-networks"></datalist>
+<label for="wifi-password">Wi-Fi password</label>
+<input id="wifi-password" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+<small>Use a 2.4 GHz personal Wi-Fi network.</small>
+<label><input type="checkbox" id="wifi-hidden"> Hidden network</label>
+<div id="wifi-owner-row" hidden><label for="wifi-owner">Device setup code</label>
+<input id="wifi-owner" type="password" autocomplete="off"><small>Printed on the station’s QR label.</small></div>
+<button type="submit" id="wifi-join" disabled>Join home Wi-Fi</button>
+</form><p id="wifi-result" role="status"></p>
+</section>
+<style>#wifi-form{display:grid;gap:.55rem;max-width:30rem}#wifi-form input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid #95a69b;border-radius:.35rem}#wifi-form input[type=checkbox]{width:auto}#wifi-form button{justify-self:start}#wifi-form [hidden]{display:none}</style>
+<script defer src="/wifi-setup.js"></script>

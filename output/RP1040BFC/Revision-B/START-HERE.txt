@@ -1,0 +1,45 @@
+BirdNET outdoor recorder | RP1040BFC | Mechanical build guide
+Design revision B, guide edition 2 | 2026-12-01 | Millimetres
+
+Start with BN-100-Drawing-Set.pdf. The standard station uses the rigid ASA
+rain hood outside, the GORE membrane inside the lid, and a foam ring on the mic.
+
+Page  1       Finished station, mounting orientation and build order
+Pages 2-3     Bill of materials for one station, hardware and bench supplies
+Page  4       Step 1. Make and dry-fit the carrier, hood and adhesive.
+Page  5       Step 2. Drill the short wall and install the USB jack.
+Page  6       Step 3. Fit the carrier, Raspberry Pi and OLED bonnet.
+Page  7       Step 4. Mount the microphone and transfer its center to the lid.
+Page  8       Step 5. Drill the lid and install the vent, foam ring and hood.
+Page  9       Step 6. Close, test and mount the recorder.
+Page 10       Optional wind comparison using a matching test lid and Rycote 065546.
+Pages 11-13   Top views, part callouts, stack heights, CAD file index and sources.
+
+Part IDs 01-15 identify components for the standard build. Part 16 appears
+only in the optional wind test. Check the page 4 ruler before using that
+page's actual-size carrier template. Use the millimetre CAD files for machining.
+
+Files and datums
+  BN-100-Assembly.step        Assembled 3D geometry with the rigid hood and adhesive.
+                              The assembly's internal floor is Z0. The midpoint
+                              between the floor bosses is at (43.85, 0, 0).
+  BN-100-Top-Views.dxf        Editable, full-scale reference views and item callouts.
+                              The fourth view is the optional wind test only.
+                              Views are separated in model space by 83 mm.
+                              The first view centers the two bosses at (0, 0).
+  BN-101-Carrier.dxf          1.6 mm FR-4. Origin midway between case floor bosses.
+  BN-102-Lid-Drill.dxf        Lid seen from outside. Origin at center of lid outline.
+                              DRILL is the one new 1.50 mm diameter through-hole.
+  BN-103-USB-Wall-Drill.dxf   Inside end-wall elevation. Y0 at width center, Z0
+                              at inside floor. DRILL contains the one 11.1 mm bore.
+  BN-104-Hood-Detail.dxf      Editable dimensioned part reference with plan and side.
+  BN-104-Rain-Hood.step       One solid in local coordinates. The port is (0, 0).
+  BN-104-Rain-Hood.stl        Millimetre mesh for printing. Size is 12 x 16 x 5.2.
+                              A slicer can place the broad sloping roof on the bed.
+                              Keep the feet flat and smooth for adhesive contact.
+  BN-105-Adhesive-Cut.dxf     One closed U-shaped contour on CUT for 0.13 mm film.
+                              The open end points toward the USB jack, +X.
+ 
+The CAD enclosure represents the maker's nominal dimensions. Confirm fit,
+drainage, water ingress, acoustic response and adhesive performance on the
+physical build. The mechanical guide assumes working recorder electronics.

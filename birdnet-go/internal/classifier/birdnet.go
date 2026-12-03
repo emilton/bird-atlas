@@ -1,0 +1,1357 @@
+// birdnet.go BirdNET model specific code
+package classifier
+
+import (
+	"bufio"
+	"bytes"
+	_ "embed" // Embedding data directly into the binary.
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/getsentry/sentry-go"
+	"github.com/tphakala/birdnet-go/internal/conf"
+	"github.com/tphakala/birdnet-go/internal/cpuspec"
+	"github.com/tphakala/birdnet-go/internal/datastore"
+	"github.com/tphakala/birdnet-go/internal/detection"
+	"github.com/tphakala/birdnet-go/internal/errors"
+	"github.com/tphakala/birdnet-go/internal/inference"
+	"github.com/tphakala/birdnet-go/internal/inference/tflite"
+	"github.com/tphakala/birdnet-go/internal/logger"
+	"github.com/tphakala/birdnet-go/internal/telemetry"
+)
+
+// Default model version for the embedded model
+const DefaultModelVersion = "BirdNET_V2.4"
+
+// defaultModelVersionString is the default human-readable model version.
+const defaultModelVersionString = ModelNameBirdNETv24 + " FP32"
+
+// speciesCacheEntry holds cached species scores for a composite cache key.
+// Scores are immutable once stored - callers must not mutate the returned map.
+type speciesCacheEntry struct {
+	key    string             // Composite cache key: date + rounded lat/lon + model id
+	scores map[string]float64 // Species occurrence scores keyed by scientific name
+	// generation is the rangeFilterState generation the scores were computed under.
+	// A reader serves the entry only while this matches the current generation, so a
+	// backend swap invalidates it without racing clearSpeciesCache.
+	generation uint64
+}
+
+// runtimeInfo is the immutable device/backend/precision triplet describing how a
+// loaded classifier actually executes. It is published as a single value behind
+// an atomic pointer so all three are always read from the same generation (no
+// torn read) without taking bn.mu. device is "CPU" for TFLite/ONNX or the
+// concrete OpenVINO device for the OV path; backend is BackendTFLite/BackendONNX/
+// BackendOpenVINO; precision is "INT8"/"FP16"/"FP32" (empty when unknown).
+type runtimeInfo struct {
+	device    string
+	backend   string
+	precision string
+}
+
+// modelIdentity is the immutable identity snapshot the ModelInstance getters and
+// the inference span expose: model ID, human-readable name, version string, and
+// audio spec. Like runtimeInfo it is published behind an atomic pointer so those
+// reads are lock-free and never race the construction-time write of bn.ModelInfo
+// / bn.modelVersion, nor block on bn.mu (held by inference for the full native
+// call, issue #3336).
+type modelIdentity struct {
+	id      string
+	name    string
+	version string
+	spec    ModelSpec
+	// resolvedPath is the primary classifier model file this instance actually
+	// loaded from (bn.primaryPath.resolved.model), published alongside the identity
+	// so observers on and off the hot path can read the RUNNING file lock-free
+	// rather than settings.BirdNET.ModelPath, which after a stale-path recovery names
+	// a file the instance is not running. Empty means the built-in baseline is
+	// running (no configured path, or a confirmed-absent path with no usable
+	// installed variant).
+	resolvedPath string
+}
+
+// BirdNET struct represents the BirdNET model with interpreters and configuration.
+type BirdNET struct {
+	// classifier is the native species-classification backend (TFLite/ONNX). It is
+	// NOT goroutine-safe and frees native resources in Close(). Per the mu invariant
+	// below, callers read the field and run the native call (Predict) under mu, and
+	// Close() the backend under mu, so a concurrent reload or Delete can never free
+	// an interpreter mid-call (issue #3336). The range filter used to live here too;
+	// since the model de-privilege epic, Phase 2b it is owned by the orchestrator's rangeFilterService.
+	classifier     inference.Classifier // species classification backend
+	Settings       *conf.Settings       // Settings this instance was built from; loadLabels writes its label set here (read under mu). Live tunables: currentSettings().
+	settingsAtomic atomic.Pointer[conf.Settings]
+	ModelInfo      ModelInfo // Information about the current model
+	modelVersion   string    // Human-readable model version string (per-instance to avoid shared global state)
+	// primaryPath is the outcome of resolving settings.BirdNET.ModelPath for this
+	// instance: which primary classifier model file it actually loads from, and
+	// whether that differs from what the user configured. resolved.model differs
+	// from the configured value only when the configured file is confirmed absent
+	// (an installed variant replaces it, or it resolves to empty so the built-in
+	// baseline runs). Every load-path consumer reads it via configuredModelPath()
+	// so identity resolution, backend dispatch and the actual file open can never
+	// disagree about which file is being loaded.
+	//
+	// settings.BirdNET.ModelPath itself is NEVER mutated; the repair goes through
+	// the orchestrator's correction queue, which reads the substituted/repairable
+	// flags kept here. Written by NewBirdNET at construction, like ModelInfo (the
+	// model de-privilege epic Phase 3 build-then-swap reload never mutates it in place).
+	primaryPath pathResolution
+	// resolvePrimary re-resolves primaryPath on a hot reload. Nil outside the
+	// orchestrator path, in which case the configured value is used verbatim.
+	resolvePrimary primaryPathResolver
+	// runtime holds the live device/backend/precision triplet (see runtimeInfo),
+	// published by each initialize*Model path via setRuntimeInfo and restored by the
+	// reload rollback. It is deliberately kept OFF bn.mu: inference holds bn.mu for
+	// the full native call (issue #3336), and routing the read-only status card's
+	// RuntimeInfo() through bn.mu would block the card on an in-flight inference.
+	// The atomic pointer gives a lock-free, always-consistent triplet read instead.
+	runtime atomic.Pointer[runtimeInfo]
+	// identity holds the getter-visible model identity snapshot (ID/Name/Spec and
+	// the version string); see modelIdentity. Like runtime it is published behind an
+	// atomic pointer and kept OFF bn.mu so the ModelInstance getters (ModelID,
+	// ModelName, ModelVersion, Spec) and the inference span read it lock-free without
+	// blocking on an in-flight native call holding bn.mu (issue #3336).
+	identity atomic.Pointer[modelIdentity]
+	// mu guards the classifier inference backend. Inference holds mu for the full
+	// duration of the native call, not just the field read: the backend is not
+	// goroutine-safe and reload/Delete Close() it under mu, so dropping mu before the
+	// native call would reintroduce the issue #3336 use-after-free segfault.
+	// (ModelInfo is written by NewBirdNET at construction; the identity fields the
+	// getters expose are mirrored into the lock-free identity snapshot above, and the
+	// remaining ModelInfo reads run under mu or before the instance is shared.)
+	mu               sync.Mutex
+	resultsBuffer    []datastore.Results // Pre-allocated buffer for results to reduce allocations
+	confidenceBuffer []float32           // Pre-allocated buffer for confidence values to reduce allocations
+}
+
+// currentSettings returns the latest settings snapshot so UI changes to live
+// tunables such as sensitivity and debug logging take effect without restarting
+// the service. It reads the published snapshot and falls back to the instance's own settings.
+func (bn *BirdNET) currentSettings() *conf.Settings {
+	if s := bn.settingsAtomic.Load(); s != nil {
+		return conf.CurrentOrFallback(s)
+	}
+	return conf.CurrentOrFallback(bn.Settings)
+}
+
+// updateSettings updates the settings pointer safely and atomically.
+func (bn *BirdNET) updateSettings(s *conf.Settings) {
+	bn.Settings = s
+	bn.settingsAtomic.Store(s)
+}
+
+// configuredModelPath returns the primary classifier model file this instance
+// actually loads from. Prefer it over reading settings.BirdNET.ModelPath directly
+// anywhere on the load path: after a stale-path recovery the two differ, and a
+// consumer left on the raw value would dispatch a backend, name a model, or open
+// a file that disagrees with the one the instance was built from.
+//
+// settings.BirdNET.ModelPath remains the right thing to read where the question
+// is genuinely "what did the user configure" rather than "what are we running":
+// the settings API's change detection is one such caller.
+func (bn *BirdNET) configuredModelPath() string {
+	return bn.primaryPath.resolved.model
+}
+
+// resolvedModelPath returns the primary classifier model file this instance is
+// running, read LOCK-FREE from the published identity snapshot. Unlike
+// configuredModelPath (which reads bn.primaryPath under bn.mu or before the
+// instance is shared), this is safe to call off bn.mu: it is what the pre-lock
+// inference decoration and the cross-package accessors below use so they report
+// the file the instance is actually running, never the stale configured path,
+// without taking bn.mu (held by inference for the full native call, issue #3336).
+//
+// Before the first publishIdentity (a struct-literal instance in tests that
+// bypassed NewBirdNET, never concurrently reloaded) the pointer is nil and it
+// falls back to reading bn.primaryPath directly, which is race-free in that case,
+// mirroring the ModelID/ModelName/ModelVersion getters.
+func (bn *BirdNET) resolvedModelPath() string {
+	if id := bn.identity.Load(); id != nil {
+		return id.resolvedPath
+	}
+	return bn.primaryPath.resolved.model
+}
+
+// ResolvedModelPath returns the primary classifier model file this instance is
+// running (empty means the built-in baseline). It is the lock-free, RUNNING-file
+// answer that cross-package consumers must prefer over settings.BirdNET.ModelPath,
+// which after a stale-path recovery names a file that is not loaded. Implements
+// ModelInstance.
+func (bn *BirdNET) ResolvedModelPath() string {
+	return bn.resolvedModelPath()
+}
+
+// resolvePrimaryOrConfigured applies a primaryPathResolver, treating a nil
+// resolver as "use the configured path verbatim". Kept as one helper so the
+// construction path and the reload path cannot drift apart on the nil case.
+func resolvePrimaryOrConfigured(resolve primaryPathResolver, configured string) pathResolution {
+	if resolve == nil {
+		return pathResolution{resolved: modelFileSet{model: configured}}
+	}
+	return resolve(configured)
+}
+
+// NewBirdNET initializes a new BirdNET instance with given settings.
+// If modelInfo is non-nil it is used directly; otherwise the function walks a
+// 4-tier resolution chain: config version > filename > default. Every production
+// caller currently passes nil (NewOrchestrator stopped pre-seeding the identity,
+// so that Tier 2 sees the RESOLVED path), leaving Tier 1 unused for now.
+//
+// resolvePrimary supplies the stale-path recovery for the primary model file. A
+// nil resolver means "use the configured path verbatim", which is the behaviour
+// every caller without an orchestrator keeps.
+func NewBirdNET(settings *conf.Settings, modelInfo *ModelInfo, resolvePrimary primaryPathResolver) (*BirdNET, error) {
+	bn := &BirdNET{
+		Settings:       settings,
+		modelVersion:   defaultModelVersionString,
+		resolvePrimary: resolvePrimary,
+	}
+	bn.settingsAtomic.Store(settings)
+
+	// Resolve the configured primary model path BEFORE the identity tier switch,
+	// so a stale path is recovered rather than carried into the identity. Resolving
+	// here (not inside a tier) is what makes the "recovered to empty" case behave
+	// exactly as if no path had ever been configured: Tier 3 stops firing, Tier 4
+	// resolves the default, and remapV24ToONNXOnARM64 (which returns early on a
+	// non-empty CustomPath) is free to remap arm64 to the INT8 ONNX build.
+	bn.primaryPath = resolvePrimaryOrConfigured(resolvePrimary, settings.BirdNET.ModelPath)
+
+	// Resolve model identity via the resolution chain
+	switch {
+	case modelInfo != nil:
+		// Tier 1: caller provided (orchestrator path)
+		bn.ModelInfo = *modelInfo
+	case settings.BirdNET.Version != "":
+		// Tier 2: explicit config version field
+		info, ok := ResolveBirdNETVersion(settings.BirdNET.Version)
+		if !ok {
+			return nil, errors.Newf("unknown BirdNET version: %s", settings.BirdNET.Version).
+				Component("birdnet").
+				Category(errors.CategoryModelInit).
+				Context("version", settings.BirdNET.Version).
+				Build()
+		}
+		bn.ModelInfo = info
+		if p := bn.configuredModelPath(); p != "" {
+			bn.ModelInfo.CustomPath = p
+		}
+	case bn.configuredModelPath() != "":
+		// Tier 3: explicit model path in the birdnet config section. Any model in
+		// the birdnet slot is a BirdNET v2.4-type classifier, so it inherits the
+		// canonical BirdNET_V2.4 identity regardless of filename (BirdNET v3.0 is
+		// selected via birdnet.version, not by a filename here). Keeping the ID
+		// canonical ensures the per-source model-set join matches the loaded model
+		// so the primary classifier gets a buffer monitor and inference starts.
+		bn.ModelInfo = customBirdNETV24ModelInfo(bn.configuredModelPath())
+	default:
+		// Tier 4: default classifier. On arm64 (container images ship the
+		// INT8-ARM ONNX model alongside the binary) this resolves to the
+		// reduced-memory ONNX model when present in the standard model paths;
+		// otherwise it falls back to the embedded BirdNET v2.4 TFLite model.
+		bn.ModelInfo = defaultClassifierModelInfo(runtime.GOARCH, findModelPathInStandardPaths)
+	}
+
+	// On arm64 (container images ship the INT8-ARM ONNX model), transparently remap
+	// a resolved v2.4 TFLite model (from version:"2.4" or the default) to the INT8
+	// ONNX entry so arm64 keeps the reduced-memory ONNX default; the TFLite backend
+	// stays available for custom `.tflite` model paths (CustomPath, left untouched).
+	bn.ModelInfo = remapV24ToONNXOnARM64(&bn.ModelInfo, runtime.GOARCH, tfliteBackendAvailable, findModelPathInStandardPaths)
+
+	// Seed the runtime triplet from the resolved static metadata so a model that
+	// somehow loads without an initialize*Model path still reports a sane value.
+	// Device defaults to CPU; each init path republishes the real load-time device
+	// (the OV path may bind GPU), backend, and effective runtime precision.
+	bn.setRuntimeInfo(deviceCPU, bn.ModelInfo.Backend, string(bn.ModelInfo.Quantization))
+
+	// Normalize and validate the locale before anything reads it. An unsupported
+	// locale is reported as an error but NormalizeLocale still returns
+	// conf.DefaultFallbackLocale, so the fallback is informational and the returned
+	// value is always usable. Treating it as fatal would stop every command from
+	// starting on a config whose locale merely needs normalizing, which is neither
+	// what config validation (conf.ValidateBirdNETSettings) nor label loading does
+	// with the same condition.
+	// Pass the configured value as written: NormalizeLocale lowercases internally
+	// and keeps the original for its error, so lowercasing first would report a
+	// locale the user never typed.
+	requestedLocale := settings.BirdNET.Locale
+	normalizedLocale, err := conf.NormalizeLocale(requestedLocale)
+	if err != nil {
+		GetLogger().Warn("Locale not supported, using fallback",
+			logger.Error(err),
+			logger.String("requested_locale", requestedLocale),
+			logger.String("fallback_locale", normalizedLocale))
+	}
+	settings.BirdNET.Locale = normalizedLocale
+
+	// Check if the locale is supported by the model
+	if !IsLocaleSupported(&bn.ModelInfo, normalizedLocale) {
+		bn.Debug("Warning: Locale '%s' is not officially supported by model '%s'. Using default locale '%s'.",
+			normalizedLocale, bn.ModelInfo.ID, bn.ModelInfo.DefaultLocale)
+		settings.BirdNET.Locale = bn.ModelInfo.DefaultLocale
+	}
+
+	// Load labels before model initialization; ONNX models require labels
+	// at construction time for output dimension validation. The locale is
+	// normalized above so the label file matches the locale reported in settings.
+	if err := bn.loadLabels(); err != nil {
+		return nil, errors.New(err).
+			Component("birdnet").
+			Category(errors.CategoryModelInit).
+			Context("operation", "load_labels").
+			ModelContext(bn.configuredModelPath(), bn.ModelInfo.ID).
+			Context("locale", settings.BirdNET.Locale).
+			Build()
+	}
+
+	if err := bn.initializeModel(); err != nil {
+		return nil, errors.New(err).
+			Component("birdnet").
+			Category(errors.CategoryModelInit).
+			Context("operation", "initialize_model").
+			ModelContext(bn.configuredModelPath(), bn.ModelInfo.ID).
+			Build()
+	}
+
+	// bn now owns native inference backends. If a later construction step fails and
+	// aborts, close them so a partially-built BirdNET does not leak the native
+	// classifier/range filter or leave the OpenVINO active-classifier counter
+	// incremented (which would make diagnostics report OpenVINO as in use for the
+	// rest of the process lifetime).
+	constructed := false
+	defer func() {
+		if !constructed {
+			bn.Delete()
+		}
+	}()
+
+	// The range filter is initialized by the orchestrator's rangeFilterService after
+	// construction (the model de-privilege epic, Phase 2b); NewBirdNET no longer owns it. A standalone
+	// *BirdNET (the rangefilter CLI, tests) has no range filter until the orchestrator
+	// wires one, matching the previous non-fatal init behavior.
+
+	// Validate model and labels, which will also allocate the results buffer
+	if err := bn.validateModelAndLabels(); err != nil {
+		return nil, errors.New(err).
+			Component("birdnet").
+			Category(errors.CategoryModelInit).
+			Context("operation", "validate_model_and_labels").
+			ModelContext(bn.configuredModelPath(), bn.ModelInfo.ID).
+			Build()
+	}
+
+	// Publish the getter-visible identity now that ModelInfo and modelVersion are
+	// finalized, so ModelID/ModelName/ModelVersion/Spec read it lock-free.
+	bn.publishIdentity()
+
+	constructed = true
+	return bn, nil
+}
+
+// isONNXModel returns true if the model path points to an ONNX model file.
+// Expands environment variables before checking the extension.
+func isONNXModel(path string) bool {
+	expanded := os.ExpandEnv(path)
+	return strings.HasSuffix(strings.ToLower(expanded), ".onnx")
+}
+
+// usesONNXBackend reports whether the primary classifier should use the ONNX
+// backend. True when the configured model path is an .onnx file (explicit
+// selection) or when the resolved ModelInfo declares the ONNX backend (the
+// arm64 INT8 default, whose model path is empty and whose file is carried in
+// ModelInfo.CustomPath).
+func (bn *BirdNET) usesONNXBackend() bool {
+	// The RESOLVED path, not the configured one: this drives backend dispatch, so
+	// it must describe the file initializeONNXModel / initializeTFLiteModel will
+	// actually open. After a recovery those differ, and dispatching on the stale
+	// string could send a recovered .onnx file to the TFLite backend.
+	return isONNXModel(bn.configuredModelPath()) || bn.ModelInfo.Backend == BackendONNX
+}
+
+// initializeModel loads and initializes the primary BirdNET model.
+// Dispatches to OpenVINO (gated per host and settings, see openVINOPlanFor), ONNX, or TFLite (see
+// usesONNXBackend / openVINOPlan). A TFLite model never consults OpenVINO, so it loads
+// on TFLite whatever the selection. For an ONNX model, when OpenVINO is declined or
+// fails the selection decides (see openVINONotUsed): auto builds the ONNX Runtime
+// model, an explicit selection returns an *OpenVINORefusalError and loads nothing. The
+// reason is logged unless an auto selection declines on a build without OpenVINO.
+func (bn *BirdNET) initializeModel() error {
+	if !bn.usesONNXBackend() {
+		return bn.initializeTFLiteModel()
+	}
+	backend, devicePref := bn.Settings.BirdNET.Backend, bn.Settings.BirdNET.OpenVINODevice
+	plan, ok, reason := bn.openVINOPlan()
+	if !ok {
+		if err := openVINONotUsed(bn.ModelInfo.ID, backend, devicePref, devicePref, reason, nil); err != nil {
+			return err
+		}
+		return bn.initializeONNXModel()
+	}
+	step, err := bn.initializeOpenVINOModel(plan)
+	if err == nil {
+		return nil
+	}
+	if rerr := openVINOStepFailed(bn.ModelInfo.ID, backend, devicePref, plan.device, step, err); rerr != nil {
+		return rerr
+	}
+	return bn.initializeONNXModel()
+}
+
+// initializeTFLiteModel loads and initializes a TFLite model as the classifier backend.
+func (bn *BirdNET) initializeTFLiteModel() error {
+	start := time.Now()
+
+	modelData, err := bn.loadModel()
+	if err != nil {
+		return errors.New(err).
+			Category(errors.CategoryModelLoad).
+			ModelContext(bn.configuredModelPath(), bn.ModelInfo.ID).
+			Timing("model-load", time.Since(start)).
+			Build()
+	}
+
+	log := GetLogger()
+	classifier, threads, err := tflite.NewTFLiteClassifier(modelData, tflite.TFLiteClassifierOptions{
+		Threads:    bn.Settings.BirdNET.Threads,
+		UseXNNPACK: bn.Settings.BirdNET.UseXNNPACK,
+		ErrorFunc: func(msg string) {
+			log.Error("TFLite error", logger.String("message", msg))
+		},
+		WarnFunc: func(msg string) {
+			log.Warn(msg, logger.String("tflite_download", "https://github.com/tphakala/tflite_c/releases/tag/v2.17.1"))
+		},
+	})
+	if err != nil {
+		return errors.New(err).
+			Category(errors.CategoryModelInit).
+			ModelContext(bn.configuredModelPath(), bn.ModelInfo.ID).
+			Context("model_size_mb", len(modelData)/1024/1024).
+			Context("use_xnnpack", bn.Settings.BirdNET.UseXNNPACK).
+			Timing("model-init", time.Since(start)).
+			Build()
+	}
+
+	bn.classifier = classifier
+	// TFLite runs on CPU (the optional XNNPACK delegate is still CPU execution) and
+	// executes the model file as-is, so the runtime precision is the weight precision
+	// recorded in ModelInfo.Quantization (FP32 for the stock v2.4 model).
+	bn.setRuntimeInfo(deviceCPU, BackendTFLite, string(bn.ModelInfo.Quantization))
+
+	// Update the human-readable model version string for display when a custom
+	// model path is provided. Model identity (ModelInfo.ID) is never modified
+	// here, as it was fully resolved by NewBirdNET's 4-tier resolution chain.
+	if p := bn.configuredModelPath(); p != "" {
+		bn.modelVersion = p
+	}
+
+	// Log model initialization details
+	if bn.Settings.BirdNET.Threads == 0 {
+		spec := cpuspec.GetCPUSpec()
+		if spec.PerformanceCores > 0 {
+			log.Info("BirdNET model initialized",
+				logger.String("model", bn.modelVersion),
+				logger.Int("threads", threads),
+				logger.Int("performance_cores", spec.PerformanceCores),
+				logger.Int("total_cpus", runtime.NumCPU()))
+		} else {
+			log.Info("BirdNET model initialized",
+				logger.String("model", bn.modelVersion),
+				logger.Int("threads", threads),
+				logger.Int("total_cpus", runtime.NumCPU()))
+		}
+	} else {
+		log.Info("BirdNET model initialized",
+			logger.String("model", bn.modelVersion),
+			logger.Int("threads", threads),
+			logger.Int("total_cpus", runtime.NumCPU()),
+			logger.Bool("threads_configured", true))
+	}
+	return nil
+}
+
+// The range-filter model bytes loader, backend init and TFLite/ONNX builders that
+// used to live here moved to internal/classifier/range_filter_service.go in the
+// model de-privilege epic, Phase 2b (getMetaModelData, initializeMetaModel, fallbackToEmbeddedRangeFilter,
+// initializeTFLiteMetaModel and the ONNX builders in model_onnx.go). Only the
+// backend-selection type below stays here, next to resolveRangeFilterBackend.
+
+// rangeFilterBackend identifies which range-filter implementation a config resolves to.
+type rangeFilterBackend int
+
+const (
+	// rangeFilterBackendTFLite uses the classifier's embedded TFLite MData range filter.
+	rangeFilterBackendTFLite rangeFilterBackend = iota
+	// rangeFilterBackendONNXStrict uses an ONNX range filter whose output dimension must
+	// match the classifier label count (no companion labels file).
+	rangeFilterBackendONNXStrict
+	// rangeFilterBackendMappedGeomodel uses the ONNX geomodel with its own labels file and
+	// name-matches its scores onto the classifier labels (mappedRangeFilter).
+	rangeFilterBackendMappedGeomodel
+)
+
+// resolveRangeFilterBackend decides which range-filter backend a config resolves to.
+//
+// A geomodel-shaped ONNX config routes through the name-matching mapped path so a
+// difference between the geomodel's output dimension (e.g. 12,012 species) and the
+// classifier's label count (e.g. ~6,559 for BirdNET v2.4) is resolved by scientific-name
+// matching instead of failing as a fatal LabelCountError. A config is geomodel-shaped
+// when rangefilter.model is "v3" or when an ONNX model path is paired with a companion
+// labels file (rangefilter.labelspath), which is the documented discriminator for "the
+// geomodel differs from the classifier labels". An ONNX model path without a companion
+// labels file keeps the strict path, where the model output must match the classifier
+// labels one-to-one. Everything else uses the classifier's embedded TFLite range filter.
+func resolveRangeFilterBackend(rf *conf.RangeFilterSettings) rangeFilterBackend {
+	if rf.Model == "v3" {
+		return rangeFilterBackendMappedGeomodel
+	}
+	if isONNXModel(rf.ModelPath) {
+		if rf.LabelsPath != "" {
+			return rangeFilterBackendMappedGeomodel
+		}
+		return rangeFilterBackendONNXStrict
+	}
+	return rangeFilterBackendTFLite
+}
+
+// loadLabels extracts and loads labels from either the embedded files or an external file
+func (bn *BirdNET) loadLabels() error {
+	bn.Settings.BirdNET.Labels = []string{} // Reset labels.
+
+	// Use embedded labels if no external label path is set, otherwise use external labels.
+	var err error
+	if bn.Settings.BirdNET.LabelPath == "" {
+		err = bn.loadEmbeddedLabels()
+	} else {
+		err = bn.loadExternalLabels()
+	}
+	if err != nil {
+		return err
+	}
+
+	// Refresh the cached ModelInfo.NumSpecies to the actually-loaded label count.
+	// ModelInfo is seeded from the registry template, whose NumSpecies is the stock
+	// catalog figure (6522 for BirdNET v2.4) and can differ from the real loaded
+	// labels for a custom or regionally-sliced label file. loadLabels is the single
+	// place the label set changes, so refreshing here keeps bn.ModelInfo (and thus
+	// what the orchestrator's ModelInfos()/DefaultTargets() report for v2.4) reporting
+	// the live count. bn.NumSpecies() already reads len(labels) directly.
+	bn.ModelInfo.NumSpecies = len(bn.Settings.BirdNET.Labels)
+	return nil
+}
+
+// loadEmbeddedLabels loads labels from the embedded label files
+func (bn *BirdNET) loadEmbeddedLabels() error {
+	// if locale is not set use english as default
+	if bn.Settings.BirdNET.Locale == "" {
+		GetLogger().Info("BirdNET locale not set, using default",
+			logger.String("default_locale", conf.DefaultFallbackLocale))
+		bn.Settings.BirdNET.Locale = conf.DefaultFallbackLocale
+	}
+
+	// Get the appropriate locale code for the model version
+	localeCode := bn.Settings.BirdNET.Locale
+
+	// Use the new detailed loading function. The unified BirdNET_V2.4 registry ID
+	// is used for all backends (TFLite and ONNX), so no remap shim is needed.
+	result := GetLabelFileDataWithResult(bn.ModelInfo.ID, localeCode, bn)
+	if result.Error != nil {
+		// Create enhanced error for telemetry reporting
+		return errors.New(result.Error).
+			Category(errors.CategoryLabelLoad).
+			Context("requested_locale", localeCode).
+			Context("model_version", bn.ModelInfo.ID).
+			Context("fallback_locale", conf.DefaultFallbackLocale).
+			Build()
+	}
+
+	// Check if fallback occurred and log at debug level
+	// Locale fallback is expected behavior (e.g., "en" -> "en-uk") and not an error
+	if result.FallbackOccurred {
+		bn.Debug("Label file fallback occurred: requested '%s', using '%s'", result.RequestedLocale, result.ActualLocale)
+
+		GetLogger().Debug("Label file locale not available, using fallback",
+			logger.String("requested_locale", result.RequestedLocale),
+			logger.String("actual_locale", result.ActualLocale))
+	}
+
+	data := result.Data
+
+	// Read the labels line by line. Grow the scan buffer past bufio's default
+	// 64 KiB line cap: a label file with an overlong line or no line breaks at
+	// all otherwise fails with "bufio.Scanner: token too long" (Sentry
+	// BIRDNET-GO-2FF).
+	scanner := bufio.NewScanner(bytes.NewReader(data))
+	scanner.Buffer(make([]byte, 0, labelScannerInitialBufBytes), labelScannerMaxLineBytes)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line != "" {
+			bn.Settings.BirdNET.Labels = append(bn.Settings.BirdNET.Labels, line)
+		}
+	}
+
+	if err := scanner.Err(); err != nil {
+		return errors.New(err).
+			Category(errors.CategoryLabelLoad).
+			Context("operation", "scan_labels").
+			Context("locale", localeCode).
+			Context("model_version", bn.ModelInfo.ID).
+			Build()
+	}
+
+	return nil
+}
+
+func (bn *BirdNET) loadExternalLabels() error {
+	start := time.Now()
+
+	// Report external label file usage to telemetry
+	// Use deferred capture since BirdNET initializes before Sentry
+	telemetry.CaptureMessageDeferred(
+		fmt.Sprintf("Using external label file: %s", bn.Settings.BirdNET.LabelPath),
+		sentry.LevelInfo,
+		"birdnet-label-loading",
+	)
+
+	labelPath := os.ExpandEnv(bn.Settings.BirdNET.LabelPath)
+	expandedPath, err := conf.ExpandTildePath(labelPath)
+	if err != nil {
+		return errors.New(err).
+			Category(errors.CategoryFileIO).
+			Context("label_path", bn.Settings.BirdNET.LabelPath).
+			Context("operation", "expand_path").
+			Timing("label-file-open", time.Since(start)).
+			Build()
+	}
+
+	file, err := os.Open(expandedPath)
+	if err != nil {
+		return errors.New(err).
+			Category(errors.CategoryFileIO).
+			Context("label_path", expandedPath).
+			Context("operation", "open").
+			Timing("label-file-open", time.Since(start)).
+			Build()
+	}
+	defer func() {
+		if err := file.Close(); err != nil {
+			GetLogger().Warn("Failed to close label file",
+				logger.Error(err),
+				logger.String("path", expandedPath))
+		}
+	}()
+
+	// Read the file directly as a text file
+	err = bn.loadLabelsFromText(file)
+	if err != nil {
+		return errors.New(err).
+			Category(errors.CategoryLabelLoad).
+			Context("label_path", expandedPath).
+			Context("operation", "parse").
+			Timing("label-file-load", time.Since(start)).
+			Build()
+	}
+
+	return nil
+}
+
+func (bn *BirdNET) loadLabelsFromText(file *os.File) error {
+	scanner := bufio.NewScanner(file)
+	// Grow past bufio's default 64 KiB line cap; see loadLabels for rationale.
+	scanner.Buffer(make([]byte, 0, labelScannerInitialBufBytes), labelScannerMaxLineBytes)
+	for scanner.Scan() {
+		bn.Settings.BirdNET.Labels = append(bn.Settings.BirdNET.Labels, strings.TrimSpace(scanner.Text()))
+	}
+	return scanner.Err()
+}
+
+// rawSpeciesKey reduces a species label to its scientific name, lowercased but NOT
+// resolved through the alias map. It is the exact-match counterpart to
+// canonicalSpeciesKey; see lookupOccurrence for why both are needed.
+func rawSpeciesKey(label string) string {
+	return strings.ToLower(detection.ExtractScientificName(label))
+}
+
+// lookupOccurrence resolves a species label against an occurrence score map built by
+// getCachedSpeciesScores, preferring an exact scientific-name match over a taxonomic
+// alias.
+//
+// The two-step order is load-bearing. OpenFauna's alias map merges some pairs that the
+// classifier ships as separate species: BirdNET v2.4 carries both Dicrurus adsimilis
+// and Dicrurus divaricatus, and both Mirafra javanica and Mirafra cantillans, while
+// OpenFauna maps the second of each pair onto the first. Keying the cache on the
+// canonical name alone would collapse those two distinct species onto one entry and
+// report one bird's occurrence probability for the other. Trying the exact name first
+// keeps each species' own score, and falling back to the canonical name still lets a
+// caller naming a species by a legacy synonym find the geomodel's entry for it.
+func lookupOccurrence(scores map[string]float64, label string) (float64, bool) {
+	if score, ok := scores[rawSpeciesKey(label)]; ok {
+		return score, true
+	}
+	score, ok := scores[canonicalSpeciesKey(label)]
+	return score, ok
+}
+
+// clampOccurrence constrains an occurrence probability to [0.0, 1.0]. A NaN score is
+// returned unchanged, matching the comparison chain this replaced.
+func clampOccurrence(score float64) float64 {
+	switch {
+	case score < 0.0:
+		return 0.0
+	case score > 1.0:
+		return 1.0
+	default:
+		return score
+	}
+}
+
+// buildOccurrenceIndex indexes native species scores for lookupOccurrence: every
+// species under its exact scientific name, plus a canonical-name entry wherever that
+// does not shadow an exact one. Synthetic override sentinels do not represent
+// geomodel probabilities and must not drive detection occurrence values. The cached
+// and uncached paths both build the index through this helper so they cannot disagree
+// about which species a name refers to.
+func buildOccurrenceIndex(speciesScores []SpeciesScore) map[string]float64 {
+	scores := make(map[string]float64, len(speciesScores))
+	for _, s := range speciesScores {
+		if s.IsSyntheticOverride {
+			continue
+		}
+		if key := rawSpeciesKey(s.Label); key != "" {
+			scores[key] = s.Score
+		}
+	}
+	for _, s := range speciesScores {
+		if s.IsSyntheticOverride {
+			continue
+		}
+		if key := canonicalSpeciesKey(s.Label); key != "" {
+			if _, exact := scores[key]; !exact {
+				scores[key] = s.Score
+			}
+		}
+	}
+	return scores
+}
+
+// Delete releases resources used by the classifier inference backend. It is Closed
+// under mu so the native free cannot race with an in-flight inference, which would
+// otherwise be a use-after-free segfault (issue #3336). The range filter is owned by
+// the orchestrator's rangeFilterService since Phase 2b and is closed there.
+func (bn *BirdNET) Delete() {
+	bn.mu.Lock()
+	if bn.classifier != nil {
+		bn.classifier.Close()
+		bn.classifier = nil
+	}
+	bn.mu.Unlock()
+}
+
+// DefaultBirdNETModelName is the expected filesystem basename for the main BirdNET analysis model file.
+// This filename is used when searching standard paths for external model files in noembed builds.
+const DefaultBirdNETModelName = "BirdNET_GLOBAL_6K_V2.4_Model_FP32.tflite"
+
+// DefaultBirdNETINT8ONNXModelName is the expected filesystem basename for the INT8-ARM ONNX
+// classifier model. Shipped only in arm64 container images, where it becomes the default
+// classifier (see defaultClassifierModelInfo) to cut peak RSS versus the FP32 TFLite model.
+const DefaultBirdNETINT8ONNXModelName = "BirdNET_INT8_ARM.onnx"
+
+// DefaultRangeFilterV2ONNXModelName is the expected filesystem basename for the ONNX-converted
+// v2 range filter (MData) model. Shipped only in arm64 container images so the range filter can
+// run on ONNX when the TFLite range filter models are dropped from the image.
+const DefaultRangeFilterV2ONNXModelName = "BirdNET_MData_V2.onnx"
+
+// DefaultRangeFilterV1ModelName is the expected filesystem basename for the legacy (v1) range filter model file.
+// This filename is used when RangeFilter.Model is set to "legacy" in noembed builds.
+const DefaultRangeFilterV1ModelName = "BirdNET_GLOBAL_6K_V2.4_MData_Model_FP16.tflite"
+
+// DefaultRangeFilterV2ModelName is the expected filesystem basename for the default (v2) range filter model file.
+// This filename is used when RangeFilter.Model is set to "latest" or unspecified in noembed builds.
+const DefaultRangeFilterV2ModelName = "BirdNET_GLOBAL_6K_V2.4_MData_Model_V2_FP16.tflite"
+
+// stockMDataRangeFilterNames lists the file names of the stock MData range filter
+// models. A range filter path naming one of them, in any directory, is a stock model
+// that an installed geomodel replaces.
+var stockMDataRangeFilterNames = [...]string{
+	DefaultRangeFilterV2ONNXModelName,
+	DefaultRangeFilterV1ModelName,
+	DefaultRangeFilterV2ModelName,
+}
+
+// isStockMDataRangeFilterPath reports whether modelPath names a stock MData range
+// filter model file. Environment variables are expanded first, as getMetaModelData
+// and buildMappedGeoModel do when they load a path; then only the base name counts,
+// compared case-insensitively because Windows file names are case-insensitive. An
+// empty path is not a stock path.
+func isStockMDataRangeFilterPath(modelPath string) bool {
+	modelPath = os.ExpandEnv(modelPath)
+	if modelPath == "" {
+		return false
+	}
+	base := filepath.Base(modelPath)
+	for _, name := range stockMDataRangeFilterNames {
+		if strings.EqualFold(base, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// rangeFilterYieldsToGeomodel reports whether a range filter config gives way to the
+// shared geomodel when its files are installed: the config does not already select
+// the geomodel, and it names no model path or a stock MData model. This covers the
+// "", "latest" and "legacy" model values; an installed geomodel replaces a legacy
+// pin as well. buildMetaModel Rule 1 and geomodelIssueFor share this test.
+func rangeFilterYieldsToGeomodel(rf *conf.RangeFilterSettings) bool {
+	if rf.Model == conf.RangeFilterModelV3 {
+		return false
+	}
+	return rf.ModelPath == "" || isStockMDataRangeFilterPath(rf.ModelPath)
+}
+
+// DefaultModelDirectory is the default directory name where model files are expected to be found.
+// This is a relative path that will be resolved against various base paths during model discovery.
+// In Docker containers with WORKDIR /data, this resolves to /data/model/.
+// Callers can override model locations by setting explicit ModelPath or RangeFilter.ModelPath in configuration.
+const DefaultModelDirectory = "model"
+
+// getOSSpecificSystemPaths returns OS-appropriate system installation paths.
+func getOSSpecificSystemPaths(modelName string) []string {
+	var paths []string
+
+	// Docker container paths (works on all OS in containers)
+	paths = append(paths,
+		filepath.Join(string(filepath.Separator), "data", DefaultModelDirectory, modelName), // User custom models in /data/model
+		filepath.Join(string(filepath.Separator), "models", modelName))                      // Built-in models in /models
+
+	// OS-specific system paths
+	switch runtime.GOOS {
+	case "windows":
+		// Windows system paths using environment variables
+		// Use PROGRAMFILES env var, fall back to C:\Program Files if not set
+		if programFiles := os.Getenv("PROGRAMFILES"); programFiles != "" {
+			paths = append(paths, filepath.Join(programFiles, "BirdNET-Go", DefaultModelDirectory, modelName))
+		} else {
+			// Fallback to default location if env var not set
+			paths = append(paths, filepath.Join("C:", string(filepath.Separator), "Program Files", "BirdNET-Go", DefaultModelDirectory, modelName))
+		}
+
+		// Use PROGRAMDATA env var, fall back to C:\ProgramData if not set
+		if programData := os.Getenv("PROGRAMDATA"); programData != "" {
+			paths = append(paths, filepath.Join(programData, "BirdNET-Go", DefaultModelDirectory, modelName))
+		} else {
+			// Fallback to default location if env var not set
+			paths = append(paths, filepath.Join("C:", string(filepath.Separator), "ProgramData", "BirdNET-Go", DefaultModelDirectory, modelName))
+		}
+
+		// Windows user-specific path using LOCALAPPDATA
+		if localAppData := os.Getenv("LOCALAPPDATA"); localAppData != "" {
+			paths = append(paths, filepath.Join(localAppData, "BirdNET-Go", DefaultModelDirectory, modelName))
+		} else if userProfile := os.Getenv("USERPROFILE"); userProfile != "" {
+			// Fallback to constructing from USERPROFILE if LOCALAPPDATA not set
+			paths = append(paths, filepath.Join(userProfile, "AppData", "Local", "BirdNET-Go", DefaultModelDirectory, modelName))
+		}
+
+	case "darwin": // macOS
+		// macOS system paths
+		paths = append(paths,
+			filepath.Join(string(filepath.Separator), "usr", "local", "share", "birdnet-go", DefaultModelDirectory, modelName),
+			filepath.Join(string(filepath.Separator), "opt", "birdnet-go", DefaultModelDirectory, modelName),
+			filepath.Join(string(filepath.Separator), "Applications", "BirdNET-Go.app", "Contents", "Resources", DefaultModelDirectory, modelName),
+		)
+
+		// macOS user-specific path
+		if home, err := conf.GetUserHomeDir(); err == nil {
+			paths = append(paths,
+				filepath.Join(home, "Library", "Application Support", "BirdNET-Go", DefaultModelDirectory, modelName),
+			)
+		}
+
+	default: // Linux and other Unix-like systems
+		// Linux/Unix system paths
+		paths = append(paths,
+			filepath.Join(string(filepath.Separator), "usr", "share", "birdnet-go", DefaultModelDirectory, modelName),
+			filepath.Join(string(filepath.Separator), "opt", "birdnet-go", DefaultModelDirectory, modelName),
+		)
+
+		// XDG Base Directory specification for user data
+		if xdgDataHome := os.Getenv("XDG_DATA_HOME"); xdgDataHome != "" {
+			paths = append(paths, filepath.Join(xdgDataHome, "birdnet-go", DefaultModelDirectory, modelName))
+		} else if home, err := conf.GetUserHomeDir(); err == nil {
+			paths = append(paths, filepath.Join(home, ".local", "share", "birdnet-go", DefaultModelDirectory, modelName))
+		}
+	}
+
+	return paths
+}
+
+// tryLoadModelFromStandardPaths attempts to load a model from standard locations.
+// It returns the model data, path, and an error if not found.
+// The error includes all attempted paths for debugging.
+// modelCandidatePaths returns the ordered list of standard locations to search
+// for a model file named modelName: working-directory-relative, OS-specific
+// system paths, and executable-relative paths.
+func modelCandidatePaths(modelName string) []string {
+	var candidatePaths []string
+
+	// Relative paths (resolved against current working directory)
+	candidatePaths = append(candidatePaths,
+		filepath.Join(DefaultModelDirectory, modelName),         // model/<name>
+		filepath.Join("data", DefaultModelDirectory, modelName), // Legacy: data/model/<name>
+	)
+
+	// OS-specific system paths
+	candidatePaths = append(candidatePaths, getOSSpecificSystemPaths(modelName)...)
+
+	// Executable-relative paths
+	if exePath, execErr := os.Executable(); execErr == nil {
+		exeDir := filepath.Dir(exePath)
+		candidatePaths = append(candidatePaths,
+			filepath.Join(exeDir, DefaultModelDirectory, modelName),                              // <exe-dir>/model/<name>
+			filepath.Join(exeDir, "..", DefaultModelDirectory, modelName),                        // <exe-dir>/../model/<name>
+			filepath.Join(exeDir, "..", "share", "birdnet-go", DefaultModelDirectory, modelName), // <exe-dir>/../share/birdnet-go/model/<name>
+		)
+	}
+
+	return candidatePaths
+}
+
+// findModelPathInStandardPaths returns the first standard-search-path location
+// where modelName exists on disk, without reading the file. Used to decide the
+// arm64 ONNX default (defaultClassifierModelInfo / range filter) where only the
+// path is needed and the file may be large.
+func findModelPathInStandardPaths(modelName string) (string, bool) {
+	for _, candidatePath := range modelCandidatePaths(modelName) {
+		if info, statErr := os.Stat(candidatePath); statErr == nil && !info.IsDir() {
+			return candidatePath, true
+		}
+	}
+	return "", false
+}
+
+func tryLoadModelFromStandardPaths(modelName, modelType string) (data []byte, path string, err error) {
+	candidatePaths := modelCandidatePaths(modelName)
+
+	// Attempt to read from each candidate path directly (no os.Stat to avoid TOCTOU)
+	for _, candidatePath := range candidatePaths {
+		fileData, readErr := os.ReadFile(candidatePath) //nolint:gosec // G304: candidatePath built from known safe paths
+		if readErr == nil {
+			// Successfully loaded model
+			return fileData, candidatePath, nil
+		}
+		// Continue trying other paths (collect I/O errors but don't return them individually)
+	}
+
+	// No model found in any standard location - build error with context
+	return nil, "", errors.Newf("%s model '%s' not found in standard paths (built with noembed tag)", modelType, modelName).
+		Category(errors.CategoryModelLoad).
+		Context("embedded_models", hasEmbeddedModels).
+		Context("model_type", modelType).
+		Context("attempted_file", modelName).
+		Context("attempted_paths", candidatePaths).
+		Build()
+}
+
+// loadModel loads either the embedded model or an external model file
+func (bn *BirdNET) loadModel() ([]byte, error) {
+	start := time.Now()
+
+	// If a specific model path is configured, use it. configuredModelPath, not the
+	// raw setting: a configured path that was confirmed missing has already been
+	// resolved to the installed variant, or to empty so the branches below load the
+	// standard-path or embedded baseline instead of failing the whole construction.
+	if configuredPath := bn.configuredModelPath(); configuredPath != "" {
+		modelPath := configuredPath
+		// Expand environment variables and ~ prefix
+		modelPath = os.ExpandEnv(modelPath)
+		modelPath, err := conf.ExpandTildePath(modelPath)
+		if err != nil {
+			return nil, errors.New(err).
+				Category(errors.CategoryFileIO).
+				Context("path", configuredPath).
+				Build()
+		}
+
+		data, err := os.ReadFile(modelPath) //nolint:gosec // G304: modelPath is from application settings
+		if err != nil {
+			return nil, errors.New(err).
+				Category(errors.CategoryFileIO).
+				ModelContext(modelPath, "external").
+				Context("operation", "read").
+				Timing("model-file-read", time.Since(start)).
+				Build()
+		}
+
+		bn.Debug("Loaded external model file: %s (size: %d MB)", modelPath, len(data)/1024/1024)
+		return data, nil
+	}
+
+	// No model path specified, try standard paths first (for noembed builds)
+	if !hasEmbeddedModels {
+		data, path, err := tryLoadModelFromStandardPaths(DefaultBirdNETModelName, "BirdNET")
+		if err != nil {
+			return nil, err
+		}
+		GetLogger().Info("Loaded BirdNET model from standard path", logger.String("path", path))
+		bn.Debug("Loaded model from standard path: %s (size: %d MB)", path, len(data)/1024/1024)
+		return data, nil
+	}
+
+	// Use embedded model if available
+	if modelData != nil {
+		return modelData, nil
+	}
+
+	return nil, errors.Newf("no model available: embedded model is nil").
+		Category(errors.CategoryModelLoad).
+		Context("embedded_models", hasEmbeddedModels).
+		Build()
+}
+
+// validateModelAndLabels checks if the number of labels matches the model's output size
+func (bn *BirdNET) validateModelAndLabels() error {
+	// Get the number of classes from the classifier backend
+	modelOutputSize := bn.classifier.NumSpecies()
+	labelCount := len(bn.Settings.BirdNET.Labels)
+
+	// Compare with the number of labels
+	if labelCount != modelOutputSize {
+		return errors.Newf("label count mismatch: model expects %d classes but label file has %d labels",
+			modelOutputSize, labelCount).
+			Category(errors.CategoryValidation).
+			ModelContext(bn.configuredModelPath(), bn.ModelInfo.ID).
+			Context("expected_labels", modelOutputSize).
+			Context("actual_labels", labelCount).
+			Context("locale", bn.Settings.BirdNET.Locale).
+			Context("label_path_type", func() string {
+				if bn.Settings.BirdNET.LabelPath == "" {
+					return "embedded"
+				}
+				return "external"
+			}()).
+			Build()
+	}
+
+	// Pre-allocate results buffer with the model's output size
+	if bn.resultsBuffer == nil || len(bn.resultsBuffer) != modelOutputSize {
+		bn.resultsBuffer = make([]datastore.Results, modelOutputSize)
+	}
+
+	// Pre-allocate confidence buffer with the model's output size
+	if bn.confidenceBuffer == nil || len(bn.confidenceBuffer) != modelOutputSize {
+		bn.confidenceBuffer = make([]float32, modelOutputSize)
+	}
+
+	bn.Debug("\033[32m✅ Model validation successful: %d labels match model output size\033[0m", modelOutputSize)
+	return nil
+}
+
+// Debug prints debug messages if debug mode is enabled.
+// Uses the centralized logger for structured logging.
+func (bn *BirdNET) Debug(format string, v ...any) {
+	if bn.currentSettings().BirdNET.Debug {
+		GetLogger().Debug(fmt.Sprintf(format, v...))
+	}
+}
+
+// publishIdentity snapshots the current ModelInfo identity and modelVersion into
+// the atomic identity pointer. Call it after every commit point that finalizes
+// those fields: the end of NewBirdNET, a successful reload, and the reload
+// rollback. The caller either holds bn.mu (reload) or runs before the instance is
+// shared (construction), so the bn.ModelInfo / bn.modelVersion reads here are
+// consistent.
+func (bn *BirdNET) publishIdentity() {
+	bn.identity.Store(&modelIdentity{
+		id:           bn.ModelInfo.ID,
+		name:         bn.ModelInfo.Name,
+		version:      bn.modelVersion,
+		spec:         bn.ModelInfo.Spec,
+		resolvedPath: bn.primaryPath.resolved.model,
+	})
+}
+
+// The ModelID/ModelName/ModelVersion/Spec getters read the published identity
+// snapshot lock-free via bn.identity.Load(), reading the wanted field straight off
+// the loaded pointer (no whole-struct copy, matching RuntimeInfo's access
+// pattern). Before the first publish (a struct-literal instance in tests that
+// bypassed NewBirdNET, never concurrently reloaded) the pointer is nil and they
+// fall back to reading the fields directly, which is race-free in that case.
+
+// Spec returns the audio requirements for this BirdNET model.
+// Implements ModelInstance.
+func (bn *BirdNET) Spec() ModelSpec {
+	if id := bn.identity.Load(); id != nil {
+		return id.spec
+	}
+	return bn.ModelInfo.Spec
+}
+
+// ModelID returns the unique model identifier.
+// Implements ModelInstance.
+func (bn *BirdNET) ModelID() string {
+	if id := bn.identity.Load(); id != nil {
+		return id.id
+	}
+	return bn.ModelInfo.ID
+}
+
+// ModelName returns the human-readable model name.
+// Implements ModelInstance.
+func (bn *BirdNET) ModelName() string {
+	if id := bn.identity.Load(); id != nil {
+		return id.name
+	}
+	return bn.ModelInfo.Name
+}
+
+// ModelVersion returns the model version string.
+// Implements ModelInstance.
+func (bn *BirdNET) ModelVersion() string {
+	if id := bn.identity.Load(); id != nil {
+		return id.version
+	}
+	return bn.modelVersion
+}
+
+// NumSpecies returns the number of species this model can classify.
+// Implements ModelInstance.
+func (bn *BirdNET) NumSpecies() int {
+	bn.mu.Lock()
+	defer bn.mu.Unlock()
+	return len(bn.Settings.BirdNET.Labels)
+}
+
+// Labels returns a snapshot of the species labels for this model.
+// The returned slice is a defensive copy safe for concurrent use.
+// Implements ModelInstance.
+func (bn *BirdNET) Labels() []string {
+	bn.mu.Lock()
+	defer bn.mu.Unlock()
+	return slices.Clone(bn.Settings.BirdNET.Labels)
+}
+
+// setRuntimeInfo atomically publishes the live runtime triplet. Called by each
+// initialize*Model path with the real load-time values, by NewBirdNET to seed
+// them, and by the reload rollback to republish the previous (still-serving)
+// triplet. Reload-path writers already hold bn.mu and construction-path writers
+// run before the instance is shared; either way the atomic store is what lets
+// RuntimeInfo() read lock-free.
+func (bn *BirdNET) setRuntimeInfo(device, backend, precision string) {
+	bn.runtime.Store(&runtimeInfo{device: device, backend: backend, precision: precision})
+}
+
+// RuntimeInfo returns this model's device, backend, and effective precision from
+// a single atomic load, so the triplet is always internally consistent (never a
+// torn read mixing two reload generations) and the read never blocks on bn.mu,
+// which inference holds for the full native call (issue #3336). device is "CPU"
+// for TFLite/ONNX or the OpenVINO device for the OV path; backend is
+// BackendTFLite/BackendONNX/BackendOpenVINO; precision is "INT8"/"FP16"/"FP32"
+// (BirdNET v2.4 runs at FP32 on every OpenVINO device). Returns deviceUnknown with
+// empty backend/precision before the first triplet is published. Implements
+// ModelInstance.
+func (bn *BirdNET) RuntimeInfo() (device, backend, precision string) {
+	ri := bn.runtime.Load()
+	if ri == nil {
+		return deviceUnknown, "", ""
+	}
+	return ri.device, ri.backend, ri.precision
+}
+
+// identitySnapshot returns the model's identity and resolved path together under
+// bn.mu. Post-Phase-3 both bn.ModelInfo and bn.primaryPath are written only by
+// NewBirdNET at construction (the in-place reload that mutated them is gone), so the
+// lock is defensive rather than strictly required; it keeps the paired read
+// unambiguous while the instance may still be serving inference. reloadEntry's
+// v24SettingsReloadCheck uses it to compare the serving instance against a freshly
+// built candidate.
+func (bn *BirdNET) identitySnapshot() (ModelInfo, pathResolution) {
+	bn.mu.Lock()
+	defer bn.mu.Unlock()
+	return bn.ModelInfo, bn.primaryPath
+}
+
+// LiveModelInfo returns the instance's live identity snapshot, whose Backend,
+// Quantization and CustomPath are resolved at build time and can differ from the
+// static ModelRegistry template (for example ONNX/INT8 on the arm64 container). It
+// satisfies liveModelInfoProvider so ModelInfos reports the actually-loaded identity
+// without special-casing any registry ID. Reads the identity under bn.mu via
+// identitySnapshot.
+func (bn *BirdNET) LiveModelInfo() ModelInfo { info, _ := bn.identitySnapshot(); return info }
+
+// Close releases resources held by the BirdNET model.
+// Implements ModelInstance (io.Closer compatible).
+func (bn *BirdNET) Close() error {
+	bn.Delete()
+	return nil
+}
+
+// GeomodelStatus holds metadata about the active geomodel.
+type GeomodelStatus struct {
+	Version      string `json:"version"`
+	TotalSpecies int    `json:"totalSpecies"`
+	AutoSelected bool   `json:"autoSelected"`
+}
+
+// ClassifierCoverage holds the geomodel coverage stats for one classifier.
+type ClassifierCoverage struct {
+	ID               string `json:"id"`
+	Name             string `json:"name"`
+	TotalSpecies     int    `json:"totalSpecies"`
+	WithRangeData    int    `json:"withRangeData"`
+	WithoutRangeData int    `json:"withoutRangeData"`
+	// CoveredByBackend reports whether the loaded range-filter backend actually scores
+	// this classifier's species, so the status surface is honest about which classifiers
+	// are really range-filtered. Under the universal geomodel it is true for every
+	// built-over participant (v2.4 loaded or not): the geomodel scores every participant
+	// by canonical scientific name, and the residual for geomodel-unknown species is
+	// governed by the "allow species without range data" toggle, not by coverage. Under
+	// the legacy v2.4-only MData backend (which maps only the 6522 v2.4 labels) it is true
+	// for v2.4 alone, and under no backend it is false for all. A participant absent from
+	// the backend's built-over set is never covered.
+	CoveredByBackend bool `json:"coveredByBackend"`
+}
+
+// GeomodelIssue diagnoses why a loaded model that needs the BirdNET Geomodel (Perch, BirdNET v3.0
+// or BirdNET+ v3.0) is not served by the geomodel range filter backend.
+type GeomodelIssue string
+
+const (
+	// GeomodelIssueNone means no loaded model needs the geomodel, or the geomodel backend
+	// is active.
+	GeomodelIssueNone GeomodelIssue = "none"
+	// GeomodelIssueNotInstalled means the stock geomodel files are missing.
+	GeomodelIssueNotInstalled GeomodelIssue = "not_installed"
+	// GeomodelIssueNotSelected means the geomodel files are installed but the range
+	// filter configuration selects another model.
+	GeomodelIssueNotSelected GeomodelIssue = "not_selected"
+	// GeomodelIssueLoadFailed means the configuration selects the geomodel but no
+	// geomodel backend is serving.
+	GeomodelIssueLoadFailed GeomodelIssue = "load_failed"
+)
+
+// RangeFilterStatusResponse holds the complete range filter status including
+// per-classifier geomodel coverage. Used by the API to expose geomodel state
+// without coupling callers to internal types.
+type RangeFilterStatusResponse struct {
+	Geomodel            *GeomodelStatus      `json:"geomodel"`
+	Classifiers         []ClassifierCoverage `json:"classifiers"`
+	PassUnmappedSpecies bool                 `json:"passUnmappedSpecies"`
+	Threshold           float32              `json:"threshold"`
+	LocationConfigured  bool                 `json:"locationConfigured"`
+	LastUpdated         time.Time            `json:"lastUpdated"`
+	// Active reports whether a range-filter backend is loaded. False means the app runs
+	// fail-open (detections are not filtered by location).
+	Active bool `json:"active"`
+	// FellBack reports that the configured ONNX geomodel could not be loaded and the
+	// classifier fell back to its embedded TFLite range filter.
+	FellBack bool `json:"fellBack"`
+	// MappedSpecies is the number of covered-classifier species matched to the geomodel
+	// (only meaningful when Geomodel is non-nil). Zero means the geomodel filters out all
+	// detections for the covered label space.
+	MappedSpecies int `json:"mappedSpecies"`
+	// Backend names the loaded range-filter backend kind (geomodel_v3, mdata_v2,
+	// mdata_v1, or none), so a mixed classifier set is honest about what is filtering.
+	Backend string `json:"backend"`
+	// ParticipantsLoaded reports whether any loaded acoustic model participates in range
+	// filtering (v2.4, v3.0, BirdNET+ v3.0, Perch). False at N=0 (nothing to filter). Distinct from
+	// Active (whether a range-filter BACKEND is loaded).
+	ParticipantsLoaded bool `json:"participantsLoaded"`
+	// GeomodelIssue explains why a loaded Perch, BirdNET v3.0 or BirdNET+ v3.0 model is not served by the
+	// BirdNET Geomodel (never empty; "none" when there is no such problem).
+	GeomodelIssue GeomodelIssue `json:"geomodelIssue"`
+	// ReloadFailed reports that the last range filter reload failed. When Active is true
+	// the previously loaded backend is still in use.
+	ReloadFailed bool `json:"reloadFailed"`
+}
+
+// shouldAutoSelectV3Geomodel reports whether the v3 geomodel should be
+// auto-selected for the given classifier. Returns true when the classifier
+// is PerchV2 or BirdNET V3.0 and both geomodel files exist under
+// {modelsDir}/shared/.
+func shouldAutoSelectV3Geomodel(modelID, modelsDir string) bool {
+	// Only classifiers whose label space fits the mapped geomodel v3 backend qualify.
+	// Looking up by ID (not a copied ModelInfo) keeps this identical to the previous
+	// explicit {Perch_V2, BirdNET_V3.0} switch, including for Custom and unknown IDs.
+	if rangeFilterCompatFor(modelID) != rangeFilterCompatGeomodel {
+		return false
+	}
+	return geomodelFilesPresent(modelsDir)
+}
+
+// geomodelFilesPresent reports whether the stock v3 geomodel ONNX model and its
+// companion labels file both exist under {modelsDir}/shared/. Split out of
+// shouldAutoSelectV3Geomodel so buildMetaModel can gate auto-selection on the loaded
+// participant set (view.wantsGeomodel) plus file presence, without re-checking a
+// single classifier's compat.
+func geomodelFilesPresent(modelsDir string) bool {
+	if modelsDir == "" {
+		return false
+	}
+	sharedDir := filepath.Join(modelsDir, sharedDirName)
+	if _, err := os.Stat(filepath.Join(sharedDir, conf.GeomodelONNXLocalName)); err != nil {
+		return false
+	}
+	if _, err := os.Stat(filepath.Join(sharedDir, conf.GeomodelLabelsLocalName)); err != nil {
+		return false
+	}
+	return true
+}
+
+// geomodelIssueFor diagnoses why the geomodel backend is not serving a participant set
+// that needs it. The rules apply in order: nothing needs the geomodel or the geomodel
+// backend serves it (none); the config selects a geomodel (load_failed); the stock files
+// are installed (not_selected); otherwise not_installed. The auto-select test is
+// rangeFilterYieldsToGeomodel, shared with buildMetaModel Rule 1.
+func geomodelIssueFor(rf *conf.RangeFilterSettings, wantsGeomodel, geomodelServing, stockFilesPresent bool) GeomodelIssue {
+	if !wantsGeomodel || geomodelServing {
+		return GeomodelIssueNone
+	}
+	selectsGeomodel := resolveRangeFilterBackend(rf) == rangeFilterBackendMappedGeomodel ||
+		(rangeFilterYieldsToGeomodel(rf) && stockFilesPresent)
+	switch {
+	case selectsGeomodel:
+		return GeomodelIssueLoadFailed
+	case stockFilesPresent:
+		return GeomodelIssueNotSelected
+	default:
+		return GeomodelIssueNotInstalled
+	}
+}
+
+// applyAutoSelectedGeomodelPaths configures the range filter settings to
+// use the v3 geomodel from the shared directory. It does not override
+// an existing v3 configuration where both files already point to valid
+// paths on disk.
+func applyAutoSelectedGeomodelPaths(settings *conf.Settings, modelsDir string) {
+	rf := &settings.BirdNET.RangeFilter
+
+	// Do not override if already configured with v3 and paths are valid.
+	if rf.Model == "v3" {
+		onnxOK := false
+		labelsOK := false
+		if rf.ModelPath != "" {
+			if _, err := os.Stat(rf.ModelPath); err == nil {
+				onnxOK = true
+			}
+		}
+		if rf.LabelsPath != "" {
+			if _, err := os.Stat(rf.LabelsPath); err == nil {
+				labelsOK = true
+			}
+		}
+		if onnxOK && labelsOK {
+			return
+		}
+	}
+
+	sharedDir := filepath.Join(modelsDir, sharedDirName)
+	rf.Model = "v3"
+	rf.ModelPath = filepath.Join(sharedDir, conf.GeomodelONNXLocalName)
+	rf.LabelsPath = filepath.Join(sharedDir, conf.GeomodelLabelsLocalName)
+}

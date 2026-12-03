@@ -1,0 +1,15 @@
+[Unit]
+Description=Private Tailscale hostname for Bird Atlas
+
+[Service]
+StateDirectory=bird-atlas-tailscale
+StateDirectoryMode=0700
+RuntimeDirectory=bird-atlas-tailscale
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --port=0 --statedir=%h/.local/state/bird-atlas-tailscale --socket=%t/bird-atlas-tailscale/tailscaled.sock
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

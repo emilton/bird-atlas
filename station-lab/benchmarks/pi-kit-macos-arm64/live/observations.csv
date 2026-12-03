@@ -1,0 +1,9 @@
+id,scientific_name,detected_at,confidence,clip_name,valid_wav,clip_seconds
+1,Bubo virginianus,1796144313,0.99,2026/12/bubo_virginianus_99p_20261201T105835Z.wav,True,15.0
+2,Corvus brachyrhynchos,1796144289,0.98,2026/12/corvus_brachyrhynchos_98p_20261201T105811Z.wav,True,9.018854166666667
+3,Cyanocitta cristata,1796144331,0.8,2026/12/cyanocitta_cristata_80p_20261201T105853Z.wav,True,15.0
+4,Cardinalis cardinalis,1796144360,0.98,2026/12/cardinalis_cardinalis_98p_20261201T105922Z.wav,True,15.0
+5,Haemorhous mexicanus,1796144379,0.95,2026/12/haemorhous_mexicanus_95p_20261201T105941Z.wav,True,15.0
+6,Junco hyemalis,1796144399,0.86,2026/12/junco_hyemalis_86p_20261201T110001Z.wav,True,15.0
+7,Basileuterus melanotis,1796144397,0.74,2026/12/basileuterus_melanotis_74p_20261201T105959Z.wav,True,15.0
+8,Corvus brachyrhynchos,1796144447,0.99,2026/12/corvus_brachyrhynchos_99p_20261201T110049Z.wav,True,15.0

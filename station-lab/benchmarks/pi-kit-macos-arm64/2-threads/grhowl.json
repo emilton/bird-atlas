@@ -1,0 +1,113 @@
+{
+  "classifier_load_ms": 55.414166,
+  "clip_bytes": 1440044,
+  "first_recent_ms": 0.337541,
+  "full_clip_ms": 0.253417,
+  "history_rows": 10000,
+  "hits": [
+    {
+      "start_s": 3,
+      "species": "Bubo virginianus",
+      "score": 0.9743762
+    },
+    {
+      "start_s": 4.5,
+      "species": "Bubo virginianus",
+      "score": 0.9814519
+    },
+    {
+      "start_s": 6,
+      "species": "Bubo virginianus",
+      "score": 0.98699397
+    },
+    {
+      "start_s": 10.5,
+      "species": "Bubo virginianus",
+      "score": 0.95355105
+    },
+    {
+      "start_s": 12,
+      "species": "Bubo virginianus",
+      "score": 0.9846386
+    },
+    {
+      "start_s": 13.5,
+      "species": "Bubo virginianus",
+      "score": 0.9952819
+    }
+  ],
+  "inference": {
+    "n": 13,
+    "p50_ms": 9.906416,
+    "p95_ms": 12.181458
+  },
+  "offline_family": "Fringillidae",
+  "peak_process_rss_mib": 277.34375,
+  "recent_during_replay": {
+    "n": 15,
+    "p50_ms": 0.32775,
+    "p95_ms": 0.438125
+  },
+  "recording_seconds": 22,
+  "sample_rate_hz": 48000,
+  "samples_ms": {
+    "inference": [
+      12.181458,
+      10.12725,
+      9.815667,
+      9.746208,
+      9.828083,
+      9.773791,
+      9.702708,
+      9.912084,
+      10.753209,
+      9.91975,
+      9.773833,
+      9.906416,
+      10.591208
+    ],
+    "recent_during_replay": [
+      0.21575,
+      0.286375,
+      0.32775,
+      0.336917,
+      0.3545,
+      0.316958,
+      0.343583,
+      0.36725,
+      0.27875,
+      0.307625,
+      0.438125,
+      0.26075,
+      0.25575,
+      0.358584,
+      0.337583
+    ],
+    "seek_during_replay": [
+      0.031917,
+      0.08125,
+      0.072625,
+      0.0485,
+      0.052125,
+      0.094209,
+      0.082833,
+      0.07775,
+      0.057917,
+      0.076708,
+      0.055334,
+      0.050542,
+      0.063083,
+      0.094709,
+      0.068667
+    ]
+  },
+  "seek_during_replay": {
+    "n": 15,
+    "p50_ms": 0.068667,
+    "p95_ms": 0.094709
+  },
+  "step_samples": 72000,
+  "stored_replay_hits": 6,
+  "wav_encode_ms": 6.22125,
+  "windows": 13
+}

@@ -1,0 +1,130 @@
+<!doctype html><html lang="en" data-device="preview"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station status · Bird Atlas</title><link rel="stylesheet" href="../field-guide/assets/mast.css"><link rel="stylesheet" href="station.css">
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="mast-inner">
+<a class="brand" href="index.html"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></svg></span>Bird Atlas</a>
+<nav aria-label="Main navigation"><a class="atlas-nav" href="index.html#chicago/day">Activity</a><a class="atlas-nav" href="index.html#chicago/register">Register</a><a class="atlas-nav" href="../field-guide/dist/index-chicago.html">Index</a><a class="current" aria-current="page" href="status.html">Status</a><a href="settings.html">Settings</a><a class="atlas-nav" href="index.html#booper">Booper!</a></nav>
+</div></header>
+<main id="main" class="station-status"><header class="page-heading"><h1>Station status</h1><p id="model">Bird Atlas station</p></header>
+<div class="status-bar"><p id="connection" role="status">Connecting to the station…</p><button type="button" class="secondary" id="refresh">Refresh</button></div>
+<div id="connect" hidden><p>Connect the Pi over USB and open Pi Detector Settings on the Mac.</p><a class="primary-link" href="http://127.0.0.1:8765/status.html">Open USB-connected status</a></div>
+<div class="status-layout"><div><div class="metrics">
+<dl class="metric"><dt>CPU temperature</dt><dd id="temp">—</dd></dl>
+<dl class="metric"><dt>CPU usage</dt><dd id="cpu">—</dd></dl>
+<dl class="metric"><dt>Available RAM</dt><dd id="ram">—</dd></dl>
+<dl class="metric"><dt>Uptime</dt><dd id="uptime">—</dd></dl>
+</div>
+<div class="status-columns">
+<section class="card"><h2>Current workload</h2><dl class="facts"><div><dt>BirdNET-Go detector</dt><dd id="detector">—</dd></div></dl><div id="runs"></div></section>
+<section class="card"><h2>Saved detector settings</h2><p class="note">Used when the next station session starts.</p><dl class="facts" id="saved"></dl><a class="edit-settings" href="settings.html">Edit detector settings</a></section>
+<section class="card"><h2>System resources</h2><dl class="facts" id="resources"></dl></section>
+<section class="card"><h2>Services</h2><dl class="facts" id="services"></dl></section>
+</div></div>
+<aside class="card screen-card" aria-labelledby="screen-heading">
+<h2 id="screen-heading">Current screen</h2>
+<div class="oled-glass"><img id="screen-image" width="32" height="128" alt="OLED screen in portrait orientation" data-example="assets/oled-example.png" hidden></div>
+<p id="screen-state" role="status">Connecting to display…</p>
+</aside></div></main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const local = document.documentElement.dataset.device === "connected";
+  const screen = $("screen-image"), screenState = $("screen-state");
+  if (local) {
+    let timer, pending = false, previousURL;
+    async function refreshScreen() {
+      clearTimeout(timer);
+      if (document.hidden || pending) return;
+      pending = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 4000);
+      try {
+        const r = await fetch("/api/display/current.png", {cache:"no-store", signal:controller.signal});
+        if (!r.ok) throw Error();
+        const asleep = r.status === 204;
+        if (!asleep) {
+          const url = URL.createObjectURL(await r.blob());
+          screen.src = url;
+          if (previousURL) URL.revokeObjectURL(previousURL);
+          previousURL = url;
+        }
+        screen.hidden = asleep;
+        screenState.textContent = asleep ? "Display asleep" : "Live display";
+      } catch {
+        screen.hidden = true;
+        screenState.textContent = "Display unavailable";
+      } finally {
+        clearTimeout(timeout);
+        pending = false;
+        if (!document.hidden) timer = setTimeout(refreshScreen, 1000);
+      }
+    }
+    document.addEventListener("visibilitychange", refreshScreen);
+    refreshScreen();
+  } else {
+    screen.src = screen.dataset.example;
+    screen.hidden = false;
+    screenState.textContent = "Example · Northern Cardinal";
+  }
+  const api = local ? "/api/status" : "http://127.0.0.1:8765/api/status";
+  let timer, request;
+  const fmt = (value,digits,unit) => Number.isFinite(value) ? value.toFixed(digits) + unit : "—";
+  function duration(seconds) {
+    if (!Number.isFinite(seconds)) return "—";
+    const mins = Math.floor(seconds/60), hours = Math.floor(mins/60);
+    return hours >= 24 ? Math.floor(hours/24)+"d "+(hours%24)+"h" : hours+"h "+(mins%60)+"m";
+  }
+  function facts(list, entries) {
+    list.replaceChildren();
+    for (const [key,value] of entries) {
+      const row=document.createElement("div"), term=document.createElement("dt"), detail=document.createElement("dd");
+      term.textContent=key; detail.textContent=value; row.append(term,detail); list.append(row);
+    }
+  }
+  function display(s) {
+    $("model").textContent=s?.model || "Bird Atlas station";
+    $("temp").textContent=fmt(s?.temperature_c,1," °C"); $("cpu").textContent=fmt(s?.cpu_percent,1,"%");
+    $("ram").textContent=Number.isFinite(s?.mem_available_kib) ? fmt(s.mem_available_kib/1024,0," MiB") : "—";
+    $("uptime").textContent=duration(s?.uptime_s); $("detector").textContent=s?.detector || "—";
+    $("runs").replaceChildren();
+    const runs = s?.runs?.length ? s.runs : [{state:s ? "Idle" : "—"}];
+    for (const r of runs) {
+      const rows=[["Benchmark",r.state]];
+      if (r.phase) rows.push(["Phase",r.phase==="replay" ? "Full-speed replay" : "Real-time feed"]);
+      if (r.overlap_s!=null) rows.push(["Run overlap",r.overlap_s+" s"]);
+      if (r.threshold!=null) rows.push(["Run confidence",fmt(r.threshold,2,"")]);
+      if (r.threads!=null) rows.push(["Inference threads",r.threads]);
+      if (r.thermal_target_c!=null) rows.push(["Temperature target",fmt(r.thermal_target_c,0," °C")]);
+      const dl=document.createElement("dl"); dl.className="facts run"; facts(dl,rows); $("runs").append(dl);
+    }
+    const saved=s?.saved;
+    facts($("saved"),[["Window",fmt(saved?.window_s,0," s")],["Overlap",saved ? saved.overlap_s+" s" : "—"],["Global confidence",fmt(saved?.threshold,2,"")],["Per-bird cutoffs",saved?.override_count ?? "—"]]);
+    facts($("resources"),[["Total RAM",fmt(s?.mem_total_kib/1024,0," MiB")],["Free storage",fmt(s?.disk_free_bytes/2**30,1," GiB")],["Total storage",fmt(s?.disk_total_bytes/2**30,1," GiB")]]);
+    facts($("services"),Object.entries(s?.services || {"SSH":"—","USB connection":"—","System journal":"—"}));
+  }
+  async function refresh() {
+    clearTimeout(timer);
+    if (document.hidden || request) return;
+    const controller=new AbortController(); request=controller;
+    const deadline=setTimeout(()=>controller.abort(),6500);
+    $("refresh").disabled=true;
+    try {
+      const r=await fetch(api,{cache:"no-store",credentials:"omit",signal:controller.signal});
+      if (!r.ok) throw Error();
+      const s=await r.json();
+      if (!Array.isArray(s.runs) || !s.saved) throw Error();
+      display(s); $("connect").hidden=true;
+      $("connection").textContent="Live · Updated "+new Date().toLocaleTimeString()+" · Refreshes every 10 seconds";
+    } catch {
+      display(null); $("connect").hidden=local;
+      $("connection").textContent=local ? "Station unavailable. Check the connection." : "Live readings are unavailable in this browser.";
+    } finally {
+      clearTimeout(deadline); request=null; $("refresh").disabled=false;
+      if (!document.hidden) timer=setTimeout(refresh,10000);
+    }
+  }
+  $("refresh").onclick=refresh;
+  document.addEventListener("visibilitychange",()=>{clearTimeout(timer); if (document.hidden) request?.abort(); else refresh();});
+  display(null); refresh();
+})();
+</script></body></html>

@@ -1,0 +1,30 @@
+[Unit]
+Description=Bird Atlas Codec Zero recorder for %i
+After=local-fs.target alsa-restore.service
+RequiresMountsFor=/home/%i/.local/share/bird-atlas
+StartLimitIntervalSec=15min
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=%i
+SupplementaryGroups=audio
+WorkingDirectory=/home/%i/.local/share/bird-atlas
+RuntimeDirectory=bird-atlas-recorder-%i
+RuntimeDirectoryMode=0755
+Environment=BIRDNET_IMAGE_PACKS_ONLY=true GOMEMLIMIT=190MiB
+ExecCondition=/usr/bin/python3 /home/%i/birdnet-pi-test/codec-zero/codec_zero.py check --wait 6
+ExecStartPre=/usr/bin/python3 /home/%i/birdnet-pi-test/codec-zero/codec_zero.py mixer mic --card-file /run/bird-atlas-recorder-%i/card
+ExecStartPre=/usr/bin/python3 /home/%i/birdnet-pi-test/codec-zero/codec_zero.py configure --managed /home/%i/.config/bird-atlas/recorder/field.yaml
+ExecStartPre=/usr/bin/python3 /home/%i/birdnet-pi-test/recorder_lifecycle.py prepare /home/%i/.config/bird-atlas/recorder/field.yaml
+ExecStart=/usr/bin/flock --no-fork /home/%i/.bird-atlas-detector.lock /home/%i/birdnet-pi-test/bin/birdnet-go --config /home/%i/.config/bird-atlas/recorder/field.yaml serve
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=90s
+ExecStopPost=/usr/bin/python3 /home/%i/birdnet-pi-test/recorder_lifecycle.py stopped /home/%i/.config/bird-atlas/recorder/field.yaml
+UMask=0077
+Restart=on-failure
+RestartSec=15s
+
+[Install]
+WantedBy=multi-user.target

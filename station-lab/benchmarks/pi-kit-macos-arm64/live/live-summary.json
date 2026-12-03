@@ -1,0 +1,27 @@
+{
+  "requested_seconds": 175,
+  "reached_duration": true,
+  "exit_code": 0,
+  "feed_connections": 1,
+  "feed_pcm_bytes": 16824000,
+  "detections": 8,
+  "valid_linked_clips": 8,
+  "expected_species_with_clip": [
+    "Bubo virginianus",
+    "Cardinalis cardinalis",
+    "Corvus brachyrhynchos",
+    "Cyanocitta cristata",
+    "Haemorhous mexicanus",
+    "Junco hyemalis"
+  ],
+  "outside_fixture_species": [
+    "Basileuterus melanotis"
+  ],
+  "low_disk_space": false,
+  "seconds_since_last_expected_detection": 13,
+  "maintenance_requested": false,
+  "saved_before_pause": 0,
+  "prior_clips_preserved": true,
+  "expected_reports_after_resume": 0,
+  "passed": true
+}

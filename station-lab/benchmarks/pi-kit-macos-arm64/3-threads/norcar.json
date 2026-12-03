@@ -1,0 +1,142 @@
+{
+  "classifier_load_ms": 56.412,
+  "clip_bytes": 1440044,
+  "first_recent_ms": 0.367625,
+  "full_clip_ms": 0.317791,
+  "history_rows": 10000,
+  "hits": [
+    {
+      "start_s": 0,
+      "species": "Cardinalis cardinalis",
+      "score": 0.8357888
+    },
+    {
+      "start_s": 1.5,
+      "species": "Cardinalis cardinalis",
+      "score": 0.95553064
+    },
+    {
+      "start_s": 3,
+      "species": "Cardinalis cardinalis",
+      "score": 0.9734438
+    },
+    {
+      "start_s": 7.5,
+      "species": "Cardinalis cardinalis",
+      "score": 0.98033994
+    },
+    {
+      "start_s": 9,
+      "species": "Cardinalis cardinalis",
+      "score": 0.9614797
+    },
+    {
+      "start_s": 10.5,
+      "species": "Cardinalis cardinalis",
+      "score": 0.9856978
+    },
+    {
+      "start_s": 12,
+      "species": "Cardinalis cardinalis",
+      "score": 0.9609189
+    },
+    {
+      "start_s": 13.5,
+      "species": "Cardinalis cardinalis",
+      "score": 0.9430835
+    },
+    {
+      "start_s": 15,
+      "species": "Cardinalis cardinalis",
+      "score": 0.97150344
+    },
+    {
+      "start_s": 16.5,
+      "species": "Cardinalis cardinalis",
+      "score": 0.9572722
+    },
+    {
+      "start_s": 18,
+      "species": "Cardinalis cardinalis",
+      "score": 0.7705937
+    }
+  ],
+  "inference": {
+    "n": 13,
+    "p50_ms": 9.806583,
+    "p95_ms": 12.602042
+  },
+  "offline_family": "Fringillidae",
+  "peak_process_rss_mib": 294.265625,
+  "recent_during_replay": {
+    "n": 17,
+    "p50_ms": 0.311125,
+    "p95_ms": 0.596917
+  },
+  "recording_seconds": 22,
+  "sample_rate_hz": 48000,
+  "samples_ms": {
+    "inference": [
+      12.602042,
+      10.85775,
+      9.912834,
+      9.402875,
+      9.4565,
+      9.445334,
+      9.720292,
+      9.482208,
+      9.919667,
+      9.673375,
+      9.852709,
+      9.862458,
+      9.806583
+    ],
+    "recent_during_replay": [
+      0.260375,
+      0.43425,
+      0.521375,
+      0.308542,
+      0.273791,
+      0.456416,
+      0.596917,
+      0.3665,
+      0.311125,
+      0.250333,
+      0.3,
+      0.4625,
+      0.273042,
+      0.263208,
+      0.36625,
+      0.519917,
+      0.268291
+    ],
+    "seek_during_replay": [
+      0.050458,
+      0.090917,
+      0.082167,
+      0.066292,
+      0.050667,
+      0.087292,
+      0.10925,
+      0.048875,
+      0.054834,
+      0.065208,
+      0.063,
+      0.037333,
+      0.052708,
+      0.063459,
+      0.074209,
+      0.048333,
+      0.052834
+    ]
+  },
+  "seek_during_replay": {
+    "n": 17,
+    "p50_ms": 0.063,
+    "p95_ms": 0.10925
+  },
+  "step_samples": 72000,
+  "stored_replay_hits": 11,
+  "wav_encode_ms": 6.40925,
+  "windows": 13
+}

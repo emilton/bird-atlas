@@ -1,0 +1,3370 @@
+{
+  "acafly": {
+    "name": "Acadian Flycatcher",
+    "photographer": "bwood708",
+    "source": "https://static.avicommons.org/acafly-39210578-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "aldfly": {
+    "name": "Alder Flycatcher",
+    "photographer": "Cephas",
+    "source": "https://static.avicommons.org/aldfly-dNYiefeK8iBwttsR-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "ameavo": {
+    "name": "American Avocet",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/ameavo-339540045-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "brnowl": {
+    "name": "American Barn Owl",
+    "photographer": "Alex Bairstow",
+    "source": "https://static.avicommons.org/brnowl-101284734-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "amebit": {
+    "name": "American Bittern",
+    "photographer": "Peggy Romfh",
+    "source": "https://static.avicommons.org/amebit-31093836-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "ambduc": {
+    "name": "American Black Duck",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/ambduc-339609278-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "y00475": {
+    "name": "American Coot",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/y00475-339539856-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "amecro": {
+    "name": "American Crow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/amecro-339534323-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "amgplo": {
+    "name": "American Golden-Plover",
+    "photographer": "doug_clarke",
+    "source": "https://static.avicommons.org/amgplo-68141939-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "amegfi": {
+    "name": "American Goldfinch",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/amegfi-339455469-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "norgos": {
+    "name": "American Goshawk",
+    "photographer": "psweet",
+    "source": "https://static.avicommons.org/norgos-12651287-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "amhgul1": {
+    "name": "American Herring Gull",
+    "photographer": "sfreeman7",
+    "source": "https://static.avicommons.org/amhgul1-268899528-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "amekes": {
+    "name": "American Kestrel",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/amekes-339455397-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "ameoys": {
+    "name": "American Oystercatcher",
+    "photographer": "Álvaro Alemany",
+    "source": "https://static.avicommons.org/ameoys-446076169-320.jpg",
+    "license": "CC BY-NC-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "usedAsArtReference": true
+  },
+  "amepip": {
+    "name": "American Pipit",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/amepip-345313334-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "amered": {
+    "name": "American Redstart",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/amered-339600708-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "amerob": {
+    "name": "American Robin",
+    "photographer": "en:User:Mdf",
+    "source": "https://static.avicommons.org/amerob-QzfAu3WsYCKH7o2k-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "amtspa": {
+    "name": "American Tree Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/amtspa-339619562-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "amwpel": {
+    "name": "American White Pelican",
+    "photographer": "Christian Nunes",
+    "source": "https://static.avicommons.org/amwpel-376527241-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "amewig": {
+    "name": "American Wigeon",
+    "photographer": "cathywall",
+    "source": "https://static.avicommons.org/amewig-374492146-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "amewoo": {
+    "name": "American Woodcock",
+    "photographer": "roy pilcher",
+    "source": "https://static.avicommons.org/amewoo-66954076-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "ancmur": {
+    "name": "Ancient Murrelet",
+    "photographer": "Eric Ellingson",
+    "source": "https://static.avicommons.org/ancmur-qKtMuVWpl0ed808N-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "anhing": {
+    "name": "Anhinga",
+    "photographer": "Karen Szafrajda",
+    "source": "https://static.avicommons.org/anhing-429103050-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "annhum": {
+    "name": "Anna's Hummingbird",
+    "photographer": "Bridget Spencer",
+    "source": "https://static.avicommons.org/annhum-76154878-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "arcter": {
+    "name": "Arctic Tern",
+    "photographer": "Bridget Spencer",
+    "source": "https://static.avicommons.org/arcter-91472207-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "astfly": {
+    "name": "Ash-throated Flycatcher",
+    "photographer": "docentjoyce on Flickr",
+    "source": "https://static.avicommons.org/astfly-BfrIAwRasIVRvxqs-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "baisan": {
+    "name": "Baird's Sandpiper",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/baisan-446142166-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "baleag": {
+    "name": "Bald Eagle",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/baleag-339442930-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "balori": {
+    "name": "Baltimore Oriole",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/balori-339534144-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "batpig1": {
+    "name": "Band-tailed Pigeon",
+    "photographer": "Jon Pleizier",
+    "source": "https://static.avicommons.org/batpig1-358848698-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "banswa": {
+    "name": "Bank Swallow",
+    "photographer": "pierpaolo_pessano",
+    "source": "https://static.avicommons.org/banswa-375211844-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "barswa": {
+    "name": "Barn Swallow",
+    "photographer": "Andrea Carpio",
+    "source": "https://static.avicommons.org/barswa-301375722-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "brdowl": {
+    "name": "Barred Owl",
+    "photographer": "Kevin Chen",
+    "source": "https://static.avicommons.org/brdowl-362185627-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "bargol": {
+    "name": "Barrow's Goldeneye",
+    "photographer": "Oscar Wainwright",
+    "source": "https://static.avicommons.org/bargol-363896187-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "babwar": {
+    "name": "Bay-breasted Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/babwar-339455515-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "belvir": {
+    "name": "Bell's Vireo",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/belvir-339580952-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "belkin1": {
+    "name": "Belted Kingfisher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/belkin1-341912800-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "bewwre": {
+    "name": "Bewick's Wren",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/bewwre-339534489-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "blkgui": {
+    "name": "Black Guillemot",
+    "photographer": "Ken Butler",
+    "source": "https://static.avicommons.org/blkgui-40079632-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "blkrai": {
+    "name": "Black Rail",
+    "photographer": "marcelolemos",
+    "source": "https://static.avicommons.org/blkrai-244648442-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "blksco2": {
+    "name": "Black Scoter",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/blksco2-29388209-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "blkter": {
+    "name": "Black Tern",
+    "photographer": "nancylightfoot",
+    "source": "https://static.avicommons.org/blkter-200142204-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "blkvul": {
+    "name": "Black Vulture",
+    "photographer": "Gustavo Casás",
+    "source": "https://static.avicommons.org/blkvul-335842624-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "bawwar": {
+    "name": "Black-and-white Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/bawwar-339593151-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "bkbwoo": {
+    "name": "Black-backed Woodpecker",
+    "photographer": "Joe Walewski",
+    "source": "https://static.avicommons.org/bkbwoo-205025864-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "bkbplo": {
+    "name": "Black-bellied Plover",
+    "photographer": "Mikhail Ezdakov",
+    "source": "https://static.avicommons.org/bkbplo-394120334-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "bbwduc": {
+    "name": "Black-bellied Whistling-Duck",
+    "photographer": "generallyrightbrained",
+    "source": "https://static.avicommons.org/bbwduc-438409422-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "bkbcuc": {
+    "name": "Black-billed Cuckoo",
+    "photographer": "Nancy L Barrett",
+    "source": "https://static.avicommons.org/bkbcuc-179546890-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "bkbmag1": {
+    "name": "Black-billed Magpie",
+    "photographer": "Isaac Salazar Herrera",
+    "source": "https://static.avicommons.org/bkbmag1-447484583-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "bkcchi": {
+    "name": "Black-capped Chickadee",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/bkcchi-339619545-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": false
+  },
+  "bcnher": {
+    "name": "Black-crowned Night Heron",
+    "photographer": "DickDaniels",
+    "source": "https://static.avicommons.org/bcnher-BWzzZO9DSEFsILjQ-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "bkhgro": {
+    "name": "Black-headed Grosbeak",
+    "photographer": "Andrew Thomas",
+    "source": "https://static.avicommons.org/bkhgro-390443967-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "bkhgul": {
+    "name": "Black-headed Gull",
+    "photographer": "Alexis Lours",
+    "source": "https://static.avicommons.org/bkhgul-372060792-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "bklkit": {
+    "name": "Black-legged Kittiwake",
+    "photographer": "Yathin S Krishnappa",
+    "source": "https://static.avicommons.org/bklkit-3bzLKkYKcTNm0AJh-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "bknsti": {
+    "name": "Black-necked Stilt",
+    "photographer": "Frank Schulenburg",
+    "source": "https://static.avicommons.org/bknsti-IaVkOpzyCI6DFSAn-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "bktgul": {
+    "name": "Black-tailed Gull",
+    "photographer": "Pavel Smirnov",
+    "source": "https://static.avicommons.org/bktgul-397872487-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "btbwar": {
+    "name": "Black-throated Blue Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/btbwar-339608514-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "btywar": {
+    "name": "Black-throated Gray Warbler",
+    "photographer": "Bridget Spencer",
+    "source": "https://static.avicommons.org/btywar-186094643-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "btnwar": {
+    "name": "Black-throated Green Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/btnwar-339455645-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "bktspa": {
+    "name": "Black-throated Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/bktspa-339539479-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "bkbwar": {
+    "name": "Blackburnian Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/bkbwar-339455589-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "bkpwar": {
+    "name": "Blackpoll Warbler",
+    "photographer": "Cephas",
+    "source": "https://static.avicommons.org/bkpwar-abB0p0cexDmdr4da-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "blugrb1": {
+    "name": "Blue Grosbeak",
+    "photographer": "guyincognito",
+    "source": "https://static.avicommons.org/blugrb1-371334319-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "blujay": {
+    "name": "Blue Jay",
+    "photographer": "Heather Pickard",
+    "source": "https://static.avicommons.org/blujay-346243432-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "buggna": {
+    "name": "Blue-gray Gnatcatcher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/buggna-450463461-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "buhvir": {
+    "name": "Blue-headed Vireo",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/buhvir-339593425-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "buwtea": {
+    "name": "Blue-winged Teal",
+    "photographer": "brm85",
+    "source": "https://static.avicommons.org/buwtea-17202655-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "buwwar": {
+    "name": "Blue-winged Warbler",
+    "photographer": "patpatasaur",
+    "source": "https://static.avicommons.org/buwwar-40701990-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "boboli": {
+    "name": "Bobolink",
+    "photographer": "Shirley Zundell",
+    "source": "https://static.avicommons.org/boboli-8092159-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "bohwax": {
+    "name": "Bohemian Waxwing",
+    "photographer": "Steven McGrath",
+    "source": "https://static.avicommons.org/bohwax-107680821-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "bongul": {
+    "name": "Bonaparte's Gull",
+    "photographer": "Larry H Moore",
+    "source": "https://static.avicommons.org/bongul-407642589-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "brant": {
+    "name": "Brant",
+    "photographer": "Christoph Moning",
+    "source": "https://static.avicommons.org/brant-91930571-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "brebla": {
+    "name": "Brewer's Blackbird",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/brebla-208024261-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "brespa": {
+    "name": "Brewer's Sparrow",
+    "photographer": "Joseph Morlan",
+    "source": "https://static.avicommons.org/brespa-441876499-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "brbhum": {
+    "name": "Broad-billed Hummingbird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/brbhum-339581180-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "brwhaw": {
+    "name": "Broad-winged Hawk",
+    "photographer": "jnaffy",
+    "source": "https://static.avicommons.org/brwhaw-423770029-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "brncre": {
+    "name": "Brown Creeper",
+    "photographer": "mannac",
+    "source": "https://static.avicommons.org/brncre-219812163-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "brnpel": {
+    "name": "Brown Pelican",
+    "photographer": "panteonero1973",
+    "source": "https://static.avicommons.org/brnpel-109169965-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "brnthr": {
+    "name": "Brown Thrasher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/brnthr-341448567-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "bnhcow": {
+    "name": "Brown-headed Cowbird",
+    "photographer": "Bear golden retriever",
+    "source": "https://static.avicommons.org/bnhcow-NOLIxVrdAddrV9hr-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "bnhnut": {
+    "name": "Brown-headed Nuthatch",
+    "photographer": "Karen Szafrajda",
+    "source": "https://static.avicommons.org/bnhnut-418960807-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "bubsan": {
+    "name": "Buff-breasted Sandpiper",
+    "photographer": "Ryan Leys",
+    "source": "https://static.avicommons.org/bubsan-319467443-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "buffle": {
+    "name": "Bufflehead",
+    "photographer": "jackbelleghem",
+    "source": "https://static.avicommons.org/buffle-402661663-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "bulori": {
+    "name": "Bullock's Oriole",
+    "photographer": "Mike's Birds",
+    "source": "https://static.avicommons.org/bulori-6XopwXCcp34mYwZz-320.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "usedAsArtReference": true
+  },
+  "burowl": {
+    "name": "Burrowing Owl",
+    "photographer": "Cole Gaerber",
+    "source": "https://static.avicommons.org/burowl-136362132-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "cacgoo1": {
+    "name": "Cackling Goose",
+    "photographer": "michieldewit",
+    "source": "https://static.avicommons.org/cacgoo1-242692534-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "calgul": {
+    "name": "California Gull",
+    "photographer": "Kathlin Simpkins",
+    "source": "https://static.avicommons.org/calgul-395500787-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "cangoo": {
+    "name": "Canada Goose",
+    "photographer": "Artemis De Laere",
+    "source": "https://static.avicommons.org/cangoo-439449638-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "canwar": {
+    "name": "Canada Warbler",
+    "photographer": "cjmatheson",
+    "source": "https://static.avicommons.org/canwar-335546903-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "canvas": {
+    "name": "Canvasback",
+    "photographer": "Frank Schulenburg",
+    "source": "https://static.avicommons.org/canvas-HJ0EYakeTZwjZb5n-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "camwar": {
+    "name": "Cape May Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/camwar-339455383-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "carwre": {
+    "name": "Carolina Wren",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/carwre-339603342-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "caster1": {
+    "name": "Caspian Tern",
+    "photographer": "Frans Vandewalle",
+    "source": "https://static.avicommons.org/caster1-FfF9FARHUMepsfa2-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "casspa": {
+    "name": "Cassin's Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/casspa-339581454-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "cavswa": {
+    "name": "Cave Swallow",
+    "photographer": "ry_bru",
+    "source": "https://static.avicommons.org/cavswa-440184218-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "cedwax": {
+    "name": "Cedar Waxwing",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/cedwax-339610702-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "cerwar": {
+    "name": "Cerulean Warbler",
+    "photographer": "Mdf",
+    "source": "https://static.avicommons.org/cerwar-8IG5LTPelf4jhvfO-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "chclon": {
+    "name": "Chestnut-collared Longspur",
+    "photographer": "Steven Mlodinow",
+    "source": "https://static.avicommons.org/chclon-55766380-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "chswar": {
+    "name": "Chestnut-sided Warbler",
+    "photographer": "jtajax",
+    "source": "https://static.avicommons.org/chswar-309747567-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "chiswi": {
+    "name": "Chimney Swift",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/chiswi-339593191-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "chispa": {
+    "name": "Chipping Sparrow",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/chispa-2883290-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "chwwid": {
+    "name": "Chuck-will's-widow",
+    "photographer": "John Brush",
+    "source": "https://static.avicommons.org/chwwid-16038254-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "cintea": {
+    "name": "Cinnamon Teal",
+    "photographer": "Mariano Fernández Kloster",
+    "source": "https://static.avicommons.org/cintea-169257315-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "clarai11": {
+    "name": "Clapper Rail",
+    "photographer": "Juan Taveras",
+    "source": "https://static.avicommons.org/clarai11-13191438-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "clcspa": {
+    "name": "Clay-colored Sparrow",
+    "photographer": "Sophia Sperduto",
+    "source": "https://static.avicommons.org/clcspa-128677751-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "cliswa": {
+    "name": "Cliff Swallow",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/cliswa-369174157-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "comeid": {
+    "name": "Common Eider",
+    "photographer": "Antti Henttonen",
+    "source": "https://static.avicommons.org/comeid-384460230-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "comgal1": {
+    "name": "Common Gallinule",
+    "photographer": "uzun",
+    "source": "https://static.avicommons.org/comgal1-30905992-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "comgol": {
+    "name": "Common Goldeneye",
+    "photographer": "brian stahls",
+    "source": "https://static.avicommons.org/comgol-248120204-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "comgra": {
+    "name": "Common Grackle",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/comgra-339621130-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "comloo": {
+    "name": "Common Loon",
+    "photographer": "waiken",
+    "source": "https://static.avicommons.org/comloo-133220928-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "commer": {
+    "name": "Common Merganser",
+    "photographer": "Chris Fisher",
+    "source": "https://static.avicommons.org/commer-369390008-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "comnig": {
+    "name": "Common Nighthawk",
+    "photographer": "Ethan U. Wells",
+    "source": "https://static.avicommons.org/comnig-413683724-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "comrav": {
+    "name": "Common Raven",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/comrav-339534100-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "comter": {
+    "name": "Common Tern",
+    "photographer": "Donald Davesne",
+    "source": "https://static.avicommons.org/comter-277408518-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "comyel": {
+    "name": "Common Yellowthroat",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/comyel-339455534-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "conwar": {
+    "name": "Connecticut Warbler",
+    "photographer": "Chrissy McClarren and Andy Reago",
+    "source": "https://static.avicommons.org/conwar-279206116-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "coohaw": {
+    "name": "Cooper's Hawk",
+    "photographer": "Derek Spencer",
+    "source": "https://static.avicommons.org/coohaw-432024135-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "cursan": {
+    "name": "Curlew Sandpiper",
+    "photographer": "Игорь Поспелов",
+    "source": "https://static.avicommons.org/cursan-109855357-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "daejun": {
+    "name": "Dark-eyed Junco",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/daejun-339456305-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "dickci": {
+    "name": "Dickcissel",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/dickci-339600330-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "doccor": {
+    "name": "Double-crested Cormorant",
+    "photographer": "José Antonio Linage Espinosa",
+    "source": "https://static.avicommons.org/doccor-182713821-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "dowwoo": {
+    "name": "Downy Woodpecker",
+    "photographer": "Jon Cefus",
+    "source": "https://static.avicommons.org/dowwoo-30300134-320.jpg",
+    "license": "CC BY-NC-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "dunlin": {
+    "name": "Dunlin",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/dunlin-279003291-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "eargre": {
+    "name": "Eared Grebe",
+    "photographer": "Юрий Носков",
+    "source": "https://static.avicommons.org/eargre-241724727-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "easblu": {
+    "name": "Eastern Bluebird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/easblu-339456139-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "easkin": {
+    "name": "Eastern Kingbird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/easkin-389628703-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "easmea": {
+    "name": "Eastern Meadowlark",
+    "photographer": "Doug Greenberg",
+    "source": "https://static.avicommons.org/easmea-lFEYUMAhGs4CI81C-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "easpho": {
+    "name": "Eastern Phoebe",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/easpho-339602332-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "easowl1": {
+    "name": "Eastern Screech-Owl",
+    "photographer": "Jonathan Irons",
+    "source": "https://static.avicommons.org/easowl1-365574840-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "eastow": {
+    "name": "Eastern Towhee",
+    "photographer": "Tom Murray",
+    "source": "https://static.avicommons.org/eastow-L26a13TefPFfYJqU-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "eawvir1": {
+    "name": "Eastern Warbling Vireo",
+    "photographer": "Steve",
+    "source": "https://static.avicommons.org/eawvir1-39184781-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "easwpw1": {
+    "name": "Eastern Whip-poor-will",
+    "photographer": "Frode Jacobsen",
+    "source": "https://static.avicommons.org/easwpw1-250316384-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "eawpew": {
+    "name": "Eastern Wood-Pewee",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/eawpew-341503545-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "eucdov": {
+    "name": "Eurasian Collared-Dove",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/eucdov-339601708-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "eutspa": {
+    "name": "Eurasian Tree Sparrow",
+    "photographer": "Laitche",
+    "source": "https://static.avicommons.org/eutspa-P2qScYAPDBd9fF8p-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "eurwig": {
+    "name": "Eurasian Wigeon",
+    "photographer": "M. Goff",
+    "source": "https://static.avicommons.org/eurwig-14976030-320.jpg",
+    "license": "CC BY-NC-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+    "usedAsArtReference": true
+  },
+  "eursta": {
+    "name": "European Starling",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/eursta-366405174-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "evegro": {
+    "name": "Evening Grosbeak",
+    "photographer": "Josh Davidson",
+    "source": "https://static.avicommons.org/evegro-4xE7wJmCeIQNIv0s-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "ferhaw": {
+    "name": "Ferruginous Hawk",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/ferhaw-349756544-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "fiespa": {
+    "name": "Field Sparrow",
+    "photographer": "walkingfern",
+    "source": "https://static.avicommons.org/fiespa-190744047-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "fiscro": {
+    "name": "Fish Crow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/fiscro-339593213-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "fotfly": {
+    "name": "Fork-tailed Flycatcher",
+    "photographer": "Rogier Klappe",
+    "source": "https://static.avicommons.org/fotfly-Q1OUV4faV9vQ2GEZ-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "forter": {
+    "name": "Forster's Tern",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/forter-208085206-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "foxspa": {
+    "name": "Fox Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/foxspa-339449075-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "fragul": {
+    "name": "Franklin's Gull",
+    "photographer": "Andrew Newmark",
+    "source": "https://static.avicommons.org/fragul-376806454-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "fuwduc": {
+    "name": "Fulvous Whistling-Duck",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/fuwduc-339539195-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "gadwal": {
+    "name": "Gadwall",
+    "photographer": "Craig Chaddock",
+    "source": "https://static.avicommons.org/gadwal-175540266-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "gargan": {
+    "name": "Garganey",
+    "photographer": "Lorenzo Vinciguerra",
+    "source": "https://static.avicommons.org/gargan-252683216-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "glagul": {
+    "name": "Glaucous Gull",
+    "photographer": "Manuel Ruedi",
+    "source": "https://static.avicommons.org/glagul-254607481-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "glwgul": {
+    "name": "Glaucous-winged Gull",
+    "photographer": "Maryse Neukomm",
+    "source": "https://static.avicommons.org/glwgul-419893847-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "gloibi": {
+    "name": "Glossy Ibis",
+    "photographer": "Marc Henrion",
+    "source": "https://static.avicommons.org/gloibi-247976267-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "goleag": {
+    "name": "Golden Eagle",
+    "photographer": "jnate309",
+    "source": "https://static.avicommons.org/goleag-428150224-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "gockin": {
+    "name": "Golden-crowned Kinglet",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/gockin-339581486-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "gocspa": {
+    "name": "Golden-crowned Sparrow",
+    "photographer": "colocritters",
+    "source": "https://static.avicommons.org/gocspa-417066179-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "gowwar": {
+    "name": "Golden-winged Warbler",
+    "photographer": "Channa Jayasinghe",
+    "source": "https://static.avicommons.org/gowwar-396091103-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "graspa": {
+    "name": "Grasshopper Sparrow",
+    "photographer": "Yinan Li",
+    "source": "https://static.avicommons.org/graspa-349800016-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "grycat": {
+    "name": "Gray Catbird",
+    "photographer": "Logan Baldwin",
+    "source": "https://static.avicommons.org/grycat-30612745-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "grypar": {
+    "name": "Gray Partridge",
+    "photographer": "Liam Hutcheson",
+    "source": "https://static.avicommons.org/grypar-347693916-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "gycthr": {
+    "name": "Gray-cheeked Thrush",
+    "photographer": "Zein et Carlo",
+    "source": "https://static.avicommons.org/gycthr-334582955-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "gcrfin": {
+    "name": "Gray-crowned Rosy-Finch",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/gcrfin-339623740-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "gbbgul": {
+    "name": "Great Black-backed Gull",
+    "photographer": "Alex Shure",
+    "source": "https://static.avicommons.org/gbbgul-179379095-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "grbher3": {
+    "name": "Great Blue Heron",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/grbher3-339448367-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "grecor": {
+    "name": "Great Cormorant",
+    "photographer": "Александр Гончаров",
+    "source": "https://static.avicommons.org/grecor-114436012-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "grcfly": {
+    "name": "Great Crested Flycatcher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/grcfly-339455668-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "greegr": {
+    "name": "Great Egret",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/greegr-339455578-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "grhowl": {
+    "name": "Great Horned Owl",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/grhowl-339581682-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "grekis": {
+    "name": "Great Kiskadee",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/grekis-339601695-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "grtgra": {
+    "name": "Great-tailed Grackle",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/grtgra-339601192-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "gresca": {
+    "name": "Greater Scaup",
+    "photographer": "jackbelleghem",
+    "source": "https://static.avicommons.org/gresca-402676180-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "gwfgoo": {
+    "name": "Greater White-fronted Goose",
+    "photographer": "Claude Lyneis",
+    "source": "https://static.avicommons.org/gwfgoo-365529785-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "greyel": {
+    "name": "Greater Yellowlegs",
+    "photographer": "Michael E Drummond",
+    "source": "https://static.avicommons.org/greyel-173544347-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "grnher": {
+    "name": "Green Heron",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/grnher-339592831-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "gnttow": {
+    "name": "Green-tailed Towhee",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/gnttow-246727236-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "gnwtea": {
+    "name": "Green-winged Teal",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/gnwtea-339618866-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "grbani": {
+    "name": "Groove-billed Ani",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/grbani-177862387-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "gubter2": {
+    "name": "Gull-billed Tern",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/gubter2-35706313-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "gyrfal": {
+    "name": "Gyrfalcon",
+    "photographer": "J Gregory McIntosh ( Greg )",
+    "source": "https://static.avicommons.org/gyrfal-356299920-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "haiwoo": {
+    "name": "Hairy Woodpecker",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/haiwoo-383612779-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "harduc": {
+    "name": "Harlequin Duck",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/harduc-339581431-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "harspa": {
+    "name": "Harris's Sparrow",
+    "photographer": "Chrissy McClarren and Andy Reago",
+    "source": "https://static.avicommons.org/harspa-382799462-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "henspa": {
+    "name": "Henslow's Sparrow",
+    "photographer": "jaredmizanin",
+    "source": "https://static.avicommons.org/henspa-399643013-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "herthr": {
+    "name": "Hermit Thrush",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/herthr-339618371-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "herwar": {
+    "name": "Hermit Warbler",
+    "photographer": "https://www.flickr.com/photos/37699157@N00",
+    "source": "https://static.avicommons.org/herwar-X2oRPrkxxcQFm3fy-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "hoomer": {
+    "name": "Hooded Merganser",
+    "photographer": "Jon McIntyre",
+    "source": "https://static.avicommons.org/hoomer-107024656-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "hoowar": {
+    "name": "Hooded Warbler",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/hoowar-348737812-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "horgre": {
+    "name": "Horned Grebe",
+    "photographer": "brian stahls",
+    "source": "https://static.avicommons.org/horgre-199229290-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "horlar": {
+    "name": "Horned Lark",
+    "photographer": "drifter235",
+    "source": "https://static.avicommons.org/horlar-179163028-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "houfin": {
+    "name": "House Finch",
+    "photographer": "Nigel",
+    "source": "https://static.avicommons.org/houfin-DzFZcHoKwyx9JOmg-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "houspa": {
+    "name": "House Sparrow",
+    "photographer": "Геннадий",
+    "source": "https://static.avicommons.org/houspa-167298004-320.jpg",
+    "license": "CC BY-NC 2.0 DE",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/de/",
+    "usedAsArtReference": true
+  },
+  "hudgod": {
+    "name": "Hudsonian Godwit",
+    "photographer": "Gustavo Masuzzo",
+    "source": "https://static.avicommons.org/hudgod-32324974-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "whimbr3": {
+    "name": "Hudsonian Whimbrel",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/whimbr3-339600754-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "y00478": {
+    "name": "Iceland Gull",
+    "photographer": "David McCorquodale",
+    "source": "https://static.avicommons.org/y00478-182034678-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "indbun": {
+    "name": "Indigo Bunting",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/indbun-339455404-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "ivogul": {
+    "name": "Ivory Gull",
+    "photographer": "jomilo75",
+    "source": "https://static.avicommons.org/ivogul-9729OU6huhf1D54I-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "kenwar": {
+    "name": "Kentucky Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/kenwar-339619159-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "killde": {
+    "name": "Killdeer",
+    "photographer": "Andy Wilson",
+    "source": "https://static.avicommons.org/killde-280146909-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "kineid": {
+    "name": "King Eider",
+    "photographer": "Paul Cools",
+    "source": "https://static.avicommons.org/kineid-1954587-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "kinrai4": {
+    "name": "King Rail",
+    "photographer": "mickeydylan",
+    "source": "https://static.avicommons.org/kinrai4-333790223-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "kirwar": {
+    "name": "Kirtland's Warbler",
+    "photographer": "waiken",
+    "source": "https://static.avicommons.org/kirwar-132847140-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "laplon": {
+    "name": "Lapland Longspur",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/laplon-239778-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "larbun": {
+    "name": "Lark Bunting",
+    "photographer": "David Martin",
+    "source": "https://static.avicommons.org/larbun-133716531-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "larspa": {
+    "name": "Lark Sparrow",
+    "photographer": "guyincognito",
+    "source": "https://static.avicommons.org/larspa-94637053-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "laugul": {
+    "name": "Laughing Gull",
+    "photographer": "Livan",
+    "source": "https://static.avicommons.org/laugul-411772764-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "lazbun": {
+    "name": "Lazuli Bunting",
+    "photographer": "Frank Lin",
+    "source": "https://static.avicommons.org/lazbun-208893185-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "leabit": {
+    "name": "Least Bittern",
+    "photographer": "Mikael Behrens",
+    "source": "https://static.avicommons.org/leabit-5035435-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "leafly": {
+    "name": "Least Flycatcher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/leafly-341999698-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "leasan": {
+    "name": "Least Sandpiper",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/leasan-446142152-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "leater1": {
+    "name": "Least Tern",
+    "photographer": "Steve Lambert",
+    "source": "https://static.avicommons.org/leater1-287230752-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "lecspa": {
+    "name": "LeConte's Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/lecspa-339593504-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "lbbgul": {
+    "name": "Lesser Black-backed Gull",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/lbbgul-226616-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "lessca": {
+    "name": "Lesser Scaup",
+    "photographer": "brian stahls",
+    "source": "https://static.avicommons.org/lessca-264365398-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "lesyel": {
+    "name": "Lesser Yellowlegs",
+    "photographer": "Jonathan Irons",
+    "source": "https://static.avicommons.org/lesyel-260886663-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "limpki": {
+    "name": "Limpkin",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/limpki-339602926-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "linspa": {
+    "name": "Lincoln's Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/linspa-339455606-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "libher": {
+    "name": "Little Blue Heron",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/libher-339534231-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "litgul": {
+    "name": "Little Gull",
+    "photographer": "Andrej Chudý",
+    "source": "https://static.avicommons.org/litgul-0Uu100X2VA0A7Xse-320.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "usedAsArtReference": true
+  },
+  "logshr": {
+    "name": "Loggerhead Shrike",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/logshr-371045755-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "lobcur": {
+    "name": "Long-billed Curlew",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/lobcur-339534140-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "lobdow": {
+    "name": "Long-billed Dowitcher",
+    "photographer": "Blair Dudeck",
+    "source": "https://static.avicommons.org/lobdow-73040184-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "lobmur": {
+    "name": "Long-billed Murrelet",
+    "photographer": "mamu_man",
+    "source": "https://static.avicommons.org/lobmur-14755216-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "loeowl": {
+    "name": "Long-eared Owl",
+    "photographer": "Christian Schwarz",
+    "source": "https://static.avicommons.org/loeowl-11717920-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "lotduc": {
+    "name": "Long-tailed Duck",
+    "photographer": "Wolfgang Wander",
+    "source": "https://static.avicommons.org/lotduc-H2sOgyHDD4tQ47p0-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "lotjae": {
+    "name": "Long-tailed Jaeger",
+    "photographer": "Manuel Ruedi",
+    "source": "https://static.avicommons.org/lotjae-112555464-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "louwat": {
+    "name": "Louisiana Waterthrush",
+    "photographer": "James Davis",
+    "source": "https://static.avicommons.org/louwat-327809009-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "macwar": {
+    "name": "MacGillivray's Warbler",
+    "photographer": "Dona Hilkey",
+    "source": "https://static.avicommons.org/macwar-1UCiehEVvEUWrmZ3-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "magfri": {
+    "name": "Magnificent Frigatebird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/magfri-339543084-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "magwar": {
+    "name": "Magnolia Warbler",
+    "photographer": "David Lang",
+    "source": "https://static.avicommons.org/magwar-76620557-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "mallar3": {
+    "name": "Mallard",
+    "photographer": "David H. Gleit",
+    "source": "https://static.avicommons.org/mallar3-442898452-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "manshe": {
+    "name": "Manx Shearwater",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/manshe-426959388-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "margod": {
+    "name": "Marbled Godwit",
+    "photographer": "fkf2h",
+    "source": "https://static.avicommons.org/margod-362386465-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "marwre": {
+    "name": "Marsh Wren",
+    "photographer": "Sandy Thomas",
+    "source": "https://static.avicommons.org/marwre-323535318-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "merlin": {
+    "name": "Merlin",
+    "photographer": "Max Roberts",
+    "source": "https://static.avicommons.org/merlin-336198952-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "grnvie1": {
+    "name": "Mexican Violetear",
+    "photographer": "jesuscorea16",
+    "source": "https://static.avicommons.org/grnvie1-270251164-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "miskit": {
+    "name": "Mississippi Kite",
+    "photographer": "fiddleman",
+    "source": "https://static.avicommons.org/miskit-17288149-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "monpar": {
+    "name": "Monk Parakeet",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/monpar-339608238-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "moudov": {
+    "name": "Mourning Dove",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/moudov-339534392-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "mouwar": {
+    "name": "Mourning Warbler",
+    "photographer": "oasispanama",
+    "source": "https://static.avicommons.org/mouwar-449678294-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "mutswa": {
+    "name": "Mute Swan",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/mutswa-339456590-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "naswar": {
+    "name": "Nashville Warbler",
+    "photographer": "susanaveloz",
+    "source": "https://static.avicommons.org/naswar-37403566-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "nstspa": {
+    "name": "Nelson's Sparrow",
+    "photographer": "Jacob Collison",
+    "source": "https://static.avicommons.org/nstspa-169290049-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "neocor": {
+    "name": "Neotropic Cormorant",
+    "photographer": "coolbirddude",
+    "source": "https://static.avicommons.org/neocor-443838499-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "norbob": {
+    "name": "Northern Bobwhite",
+    "photographer": "John Serrao",
+    "source": "https://static.avicommons.org/norbob-427955071-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "norcar": {
+    "name": "Northern Cardinal",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/norcar-339455598-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": false
+  },
+  "norfli": {
+    "name": "Northern Flicker",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/norfli-339621615-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "norgan": {
+    "name": "Northern Gannet",
+    "photographer": "Melanie Gaddy",
+    "source": "https://static.avicommons.org/norgan-116959122-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "norhar2": {
+    "name": "Northern Harrier",
+    "photographer": "Stanley Wood",
+    "source": "https://static.avicommons.org/norhar2-416811797-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "houwre": {
+    "name": "Northern House Wren",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/houwre-339534184-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "normoc": {
+    "name": "Northern Mockingbird",
+    "photographer": "Michael E Drummond",
+    "source": "https://static.avicommons.org/normoc-342464660-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "norpar": {
+    "name": "Northern Parula",
+    "photographer": "Frode Jacobsen",
+    "source": "https://static.avicommons.org/norpar-113407360-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "norpin": {
+    "name": "Northern Pintail",
+    "photographer": "Luigi Andena",
+    "source": "https://static.avicommons.org/norpin-43984369-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "nrwswa": {
+    "name": "Northern Rough-winged Swallow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/nrwswa-339603231-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "nswowl": {
+    "name": "Northern Saw-whet Owl",
+    "photographer": "guyincognito",
+    "source": "https://static.avicommons.org/nswowl-52379975-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "norsho": {
+    "name": "Northern Shoveler",
+    "photographer": "Ben Ackerley",
+    "source": "https://static.avicommons.org/norsho-391449647-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "norshr4": {
+    "name": "Northern Shrike",
+    "photographer": "Mick Thompson",
+    "source": "https://static.avicommons.org/norshr4-RTWV5Wp3S8Iq7Ss3-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "norwat": {
+    "name": "Northern Waterthrush",
+    "photographer": "Pedro Genaro Rodriguez",
+    "source": "https://static.avicommons.org/norwat-447390743-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "yelwar1": {
+    "name": "Northern Yellow Warbler",
+    "photographer": "Ian Campbell",
+    "source": "https://static.avicommons.org/yelwar1-481360240-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "olsfly": {
+    "name": "Olive-sided Flycatcher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/olsfly-433088027-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "orcwar": {
+    "name": "Orange-crowned Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/orcwar-339595486-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "orcori": {
+    "name": "Orchard Oriole",
+    "photographer": "Dan Pancamo",
+    "source": "https://static.avicommons.org/orcori-YIKDtIXTLY6GbYKY-320.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "usedAsArtReference": true
+  },
+  "osprey": {
+    "name": "Osprey",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/osprey-339534655-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "ovenbi1": {
+    "name": "Ovenbird",
+    "photographer": "terence zahner",
+    "source": "https://static.avicommons.org/ovenbi1-370494089-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "pacloo": {
+    "name": "Pacific Loon",
+    "photographer": "Yinan Li",
+    "source": "https://static.avicommons.org/pacloo-351531968-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "paibun": {
+    "name": "Painted Bunting",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/paibun-129417423-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "palwar": {
+    "name": "Palm Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/palwar-339621036-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "parjae": {
+    "name": "Parasitic Jaeger",
+    "photographer": "Andreas Trepte",
+    "source": "https://static.avicommons.org/parjae-vc7oUftWxPuBsFDB-320.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "usedAsArtReference": true
+  },
+  "pecsan": {
+    "name": "Pectoral Sandpiper",
+    "photographer": "brian stahls",
+    "source": "https://static.avicommons.org/pecsan-229203014-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "perfal": {
+    "name": "Peregrine Falcon",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/perfal-339583213-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "phivir": {
+    "name": "Philadelphia Vireo",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/phivir-339618663-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "pibgre": {
+    "name": "Pied-billed Grebe",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/pibgre-339534364-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "pilwoo": {
+    "name": "Pileated Woodpecker",
+    "photographer": "Cathy Bester",
+    "source": "https://static.avicommons.org/pilwoo-452234616-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "pingro": {
+    "name": "Pine Grosbeak",
+    "photographer": "edporopat",
+    "source": "https://static.avicommons.org/pingro-173642708-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "pinsis": {
+    "name": "Pine Siskin",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/pinsis-107214108-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "pinwar": {
+    "name": "Pine Warbler",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/pinwar-235937-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "pipplo": {
+    "name": "Piping Plover",
+    "photographer": "Mdf",
+    "source": "https://static.avicommons.org/pipplo-Ecj3M7YfZqQLTBOx-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "pomjae": {
+    "name": "Pomarine Jaeger",
+    "photographer": "Nigel Voaden",
+    "source": "https://static.avicommons.org/pomjae-2950828-320.jpg",
+    "license": "CC BY 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.5/",
+    "usedAsArtReference": true
+  },
+  "prafal": {
+    "name": "Prairie Falcon",
+    "photographer": "James Bailey",
+    "source": "https://static.avicommons.org/prafal-283471532-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "prawar": {
+    "name": "Prairie Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/prawar-339593137-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "prowar": {
+    "name": "Prothonotary Warbler",
+    "photographer": "bwood708",
+    "source": "https://static.avicommons.org/prowar-191080234-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "purfin": {
+    "name": "Purple Finch",
+    "photographer": "Cephas",
+    "source": "https://static.avicommons.org/purfin-cpoHBMM5kkCeDxYv-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "purgal2": {
+    "name": "Purple Gallinule",
+    "photographer": "Jody Shugart",
+    "source": "https://static.avicommons.org/purgal2-72028770-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "purmar": {
+    "name": "Purple Martin",
+    "photographer": "Miguel A Mejias, PhD.",
+    "source": "https://static.avicommons.org/purmar-353076993-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "pursan": {
+    "name": "Purple Sandpiper",
+    "photographer": "Andreas Trepte",
+    "source": "https://static.avicommons.org/pursan-xm45A3VN6zVmNZvf-320.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "usedAsArtReference": true
+  },
+  "razorb": {
+    "name": "Razorbill",
+    "photographer": "David Chernack",
+    "source": "https://static.avicommons.org/razorb-131990657-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "redcro": {
+    "name": "Red Crossbill",
+    "photographer": "Christoph Moning",
+    "source": "https://static.avicommons.org/redcro-92108347-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "redkno": {
+    "name": "Red Knot",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/redkno-339539506-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "redpha1": {
+    "name": "Red Phalarope",
+    "photographer": "Liam Hutcheson",
+    "source": "https://static.avicommons.org/redpha1-351680787-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "rebwoo": {
+    "name": "Red-bellied Woodpecker",
+    "photographer": "Maya",
+    "source": "https://static.avicommons.org/rebwoo-185102017-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "rebmer": {
+    "name": "Red-breasted Merganser",
+    "photographer": "Eric Benson",
+    "source": "https://static.avicommons.org/rebmer-152321064-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "rebnut": {
+    "name": "Red-breasted Nuthatch",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rebnut-339443031-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "recwoo": {
+    "name": "Red-cockaded Woodpecker",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/recwoo-339541223-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "reevir1": {
+    "name": "Red-eyed Vireo",
+    "photographer": "Rhododendrites",
+    "source": "https://static.avicommons.org/reevir1-xLqgVwf2ICMYfUIF-320.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "usedAsArtReference": true
+  },
+  "rehwoo": {
+    "name": "Red-headed Woodpecker",
+    "photographer": "hmcook",
+    "source": "https://static.avicommons.org/rehwoo-379153925-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "rengre": {
+    "name": "Red-necked Grebe",
+    "photographer": "Дима Журавлёв",
+    "source": "https://static.avicommons.org/rengre-268550859-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "renpha": {
+    "name": "Red-necked Phalarope",
+    "photographer": "Laura Keene",
+    "source": "https://static.avicommons.org/renpha-95285409-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "reshaw": {
+    "name": "Red-shouldered Hawk",
+    "photographer": "Tom Murray",
+    "source": "https://static.avicommons.org/reshaw-445856770-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "rethaw": {
+    "name": "Red-tailed Hawk",
+    "photographer": "Bruce Taterka",
+    "source": "https://static.avicommons.org/rethaw-446614530-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "retloo": {
+    "name": "Red-throated Loon",
+    "photographer": "David Karnå",
+    "source": "https://static.avicommons.org/retloo-zGzd7ayjYVCHTXLI-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "rewbla": {
+    "name": "Red-winged Blackbird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rewbla-344575143-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "redegr": {
+    "name": "Reddish Egret",
+    "photographer": "Elias",
+    "source": "https://static.avicommons.org/redegr-343360384-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "redhea": {
+    "name": "Redhead",
+    "photographer": "brian stahls",
+    "source": "https://static.avicommons.org/redhea-180996917-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "redpol1": {
+    "name": "Redpoll",
+    "photographer": "Weston Barker",
+    "source": "https://static.avicommons.org/redpol1-107180210-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "ribgul": {
+    "name": "Ring-billed Gull",
+    "photographer": "natalia1704",
+    "source": "https://static.avicommons.org/ribgul-394305334-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "rinduc": {
+    "name": "Ring-necked Duck",
+    "photographer": "JeffreyGammon",
+    "source": "https://static.avicommons.org/rinduc-431257693-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "rinphe1": {
+    "name": "Ring-necked Pheasant",
+    "photographer": "Jana Behr",
+    "source": "https://static.avicommons.org/rinphe1-184617378-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "rocpig": {
+    "name": "Rock Pigeon",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rocpig-339708078-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "rocwre": {
+    "name": "Rock Wren",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rocwre-339539926-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "robgro": {
+    "name": "Rose-breasted Grosbeak",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/robgro-339609024-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "roster": {
+    "name": "Roseate Tern",
+    "photographer": "Tura_Tribe",
+    "source": "https://static.avicommons.org/roster-426691612-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "rosgoo": {
+    "name": "Ross's Goose",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rosgoo-339604557-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "rosgul": {
+    "name": "Ross's Gull",
+    "photographer": "Vladimir Yu. Arkhipov",
+    "source": "https://static.avicommons.org/rosgul-28544832-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "rolhaw": {
+    "name": "Rough-legged Hawk",
+    "photographer": "Геннадий",
+    "source": "https://static.avicommons.org/rolhaw-261407677-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "royter1": {
+    "name": "Royal Tern",
+    "photographer": "Charles Gates",
+    "source": "https://static.avicommons.org/royter1-r9TSyig8W2V4a7nE-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "ruckin": {
+    "name": "Ruby-crowned Kinglet",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/ruckin-448749998-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "rthhum": {
+    "name": "Ruby-throated Hummingbird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rthhum-339618487-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "rudduc": {
+    "name": "Ruddy Duck",
+    "photographer": "Xiang Gao (zasdfgbnm)",
+    "source": "https://static.avicommons.org/rudduc-384435480-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "rudtur": {
+    "name": "Ruddy Turnstone",
+    "photographer": "Hans Hillewaert",
+    "source": "https://static.avicommons.org/rudtur-IJwX3kC3jF7r8lL0-320.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "usedAsArtReference": true
+  },
+  "ruff": {
+    "name": "Ruff",
+    "photographer": "naturpel",
+    "source": "https://static.avicommons.org/ruff-31660133-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "rufgro": {
+    "name": "Ruffed Grouse",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/rufgro-339539416-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "rufhum": {
+    "name": "Rufous Hummingbird",
+    "photographer": "Scott O'Donnell",
+    "source": "https://static.avicommons.org/rufhum-190172582-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "rusbla": {
+    "name": "Rusty Blackbird",
+    "photographer": "Jing-Yi Lu",
+    "source": "https://static.avicommons.org/rusbla-169948454-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "sabgul": {
+    "name": "Sabine's Gull",
+    "photographer": "Donna Pomeroy",
+    "source": "https://static.avicommons.org/sabgul-19720139-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "sagthr": {
+    "name": "Sage Thrasher",
+    "photographer": "Roberto González",
+    "source": "https://static.avicommons.org/sagthr-28099949-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "sstspa": {
+    "name": "Saltmarsh Sparrow",
+    "photographer": "Steve Mayo",
+    "source": "https://static.avicommons.org/sstspa-217234260-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "sander": {
+    "name": "Sanderling",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/sander-339539369-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "sancra": {
+    "name": "Sandhill Crane",
+    "photographer": "mtart",
+    "source": "https://static.avicommons.org/sancra-434178908-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "santer1": {
+    "name": "Sandwich Tern",
+    "photographer": "Ron Knight",
+    "source": "https://static.avicommons.org/santer1-ckKvJGwvmGzppKO0-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "savspa": {
+    "name": "Savannah Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/savspa-339592798-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "saypho": {
+    "name": "Say's Phoebe",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/saypho-339581509-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "scatan": {
+    "name": "Scarlet Tanager",
+    "photographer": "Bmajoros",
+    "source": "https://static.avicommons.org/scatan-qdFpdPJAJlMUwJtJ-320.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "usedAsArtReference": true
+  },
+  "sctfly": {
+    "name": "Scissor-tailed Flycatcher",
+    "photographer": "Brady Schwab",
+    "source": "https://static.avicommons.org/sctfly-71687977-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "seaspa": {
+    "name": "Seaside Sparrow",
+    "photographer": "Mike Hannisian",
+    "source": "https://static.avicommons.org/seaspa-57774056-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "sedwre1": {
+    "name": "Sedge Wren",
+    "photographer": "Jackie Riley",
+    "source": "https://static.avicommons.org/sedwre1-214895092-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "semplo": {
+    "name": "Semipalmated Plover",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/semplo-339592503-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "semsan": {
+    "name": "Semipalmated Sandpiper",
+    "photographer": "Mdf",
+    "source": "https://static.avicommons.org/semsan-9VChNjoIebIPt9iU-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "shshaw": {
+    "name": "Sharp-shinned Hawk",
+    "photographer": "Troy B",
+    "source": "https://static.avicommons.org/shshaw-112860673-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "shtsan": {
+    "name": "Sharp-tailed Sandpiper",
+    "photographer": "JJ Harrison",
+    "source": "https://static.avicommons.org/shtsan-a2gp0dDNlwNvok0K-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "shbdow": {
+    "name": "Short-billed Dowitcher",
+    "photographer": "canuckamok",
+    "source": "https://static.avicommons.org/shbdow-295197907-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "mewgul2": {
+    "name": "Short-billed Gull",
+    "photographer": "Kim Selbee",
+    "source": "https://static.avicommons.org/mewgul2-212530632-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "sheowl": {
+    "name": "Short-eared Owl",
+    "photographer": "Sumeet Moghe",
+    "source": "https://static.avicommons.org/sheowl-VKr4PZOAcikKOGH6-320.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "usedAsArtReference": true
+  },
+  "slbgul": {
+    "name": "Slaty-backed Gull",
+    "photographer": "Alexander Yakovlev",
+    "source": "https://static.avicommons.org/slbgul-111272257-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "smbela1": {
+    "name": "Small-billed Elaenia",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/smbela1-339600290-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "smilon": {
+    "name": "Smith's Longspur",
+    "photographer": "Eamon Riordan-Short",
+    "source": "https://static.avicommons.org/smilon-383716179-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "snobun": {
+    "name": "Snow Bunting",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/snobun-339592520-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "snogoo": {
+    "name": "Snow Goose",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/snogoo-437389217-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "snoegr": {
+    "name": "Snowy Egret",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/snoegr-339620066-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "snoowl1": {
+    "name": "Snowy Owl",
+    "photographer": "Patrick Randall",
+    "source": "https://static.avicommons.org/snoowl1-7THu9xhIRDy289zO-320.jpg",
+    "license": "CC BY-NC-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc-sa/2.0/",
+    "usedAsArtReference": true
+  },
+  "snoplo5": {
+    "name": "Snowy Plover",
+    "photographer": "Grigory Heaton",
+    "source": "https://static.avicommons.org/snoplo5-411682775-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "solsan": {
+    "name": "Solitary Sandpiper",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/solsan-339602231-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "sonspa": {
+    "name": "Song Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/sonspa-339456170-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "sora": {
+    "name": "Sora",
+    "photographer": "mannac",
+    "source": "https://static.avicommons.org/sora-219812804-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "sposan": {
+    "name": "Spotted Sandpiper",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/sposan-339592775-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "spotow": {
+    "name": "Spotted Towhee",
+    "photographer": "Mick Thompson",
+    "source": "https://static.avicommons.org/spotow-Eo47PkhSAHiZyNOG-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "stisan": {
+    "name": "Stilt Sandpiper",
+    "photographer": "brian stahls",
+    "source": "https://static.avicommons.org/stisan-313991047-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "sumtan": {
+    "name": "Summer Tanager",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/sumtan-339614377-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "sursco": {
+    "name": "Surf Scoter",
+    "photographer": "Alan D. Wilson",
+    "source": "https://static.avicommons.org/sursco-IiiCLjaXD2YaDrvh-320.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "usedAsArtReference": true
+  },
+  "swahaw": {
+    "name": "Swainson's Hawk",
+    "photographer": "Ricardo Arredondo T.",
+    "source": "https://static.avicommons.org/swahaw-13361371-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "swathr": {
+    "name": "Swainson's Thrush",
+    "photographer": "Eric Habisch",
+    "source": "https://static.avicommons.org/swathr-118229344-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "swawar": {
+    "name": "Swainson's Warbler",
+    "photographer": "Karen Szafrajda",
+    "source": "https://static.avicommons.org/swawar-430950506-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "swtkit": {
+    "name": "Swallow-tailed Kite",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/swtkit-21518168-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "swaspa": {
+    "name": "Swamp Sparrow",
+    "photographer": "Steven McGrath",
+    "source": "https://static.avicommons.org/swaspa-38166197-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "tenwar": {
+    "name": "Tennessee Warbler",
+    "photographer": "trisha_s",
+    "source": "https://static.avicommons.org/tenwar-397063705-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "thbmur": {
+    "name": "Thick-billed Murre",
+    "photographer": "Christoph Moning",
+    "source": "https://static.avicommons.org/thbmur-101335840-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "towsol": {
+    "name": "Townsend's Solitaire",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/towsol-339621828-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "towwar": {
+    "name": "Townsend's Warbler",
+    "photographer": "Donna Pomeroy",
+    "source": "https://static.avicommons.org/towwar-2633055-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "treswa": {
+    "name": "Tree Swallow",
+    "photographer": "cjmatheson",
+    "source": "https://static.avicommons.org/treswa-335549357-320.jpg",
+    "license": "CC BY-NC 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "usedAsArtReference": true
+  },
+  "triher": {
+    "name": "Tricolored Heron",
+    "photographer": "Ryan Shaw",
+    "source": "https://static.avicommons.org/triher-260897578-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "trokin": {
+    "name": "Tropical Kingbird",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/trokin-342054300-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "truswa": {
+    "name": "Trumpeter Swan",
+    "photographer": "Luis Trinchan",
+    "source": "https://static.avicommons.org/truswa-320972323-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "tufduc": {
+    "name": "Tufted Duck",
+    "photographer": "Stephen Flynn",
+    "source": "https://static.avicommons.org/tufduc-187419966-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "tuftit": {
+    "name": "Tufted Titmouse",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/tuftit-169894103-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "tunswa": {
+    "name": "Tundra Swan",
+    "photographer": "Maga-chan",
+    "source": "https://static.avicommons.org/tunswa-AKom1aC695IZABRL-320.jpg",
+    "license": "CC BY-SA 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5/",
+    "usedAsArtReference": true
+  },
+  "turvul": {
+    "name": "Turkey Vulture",
+    "photographer": "Knarr Gallery",
+    "source": "https://static.avicommons.org/turvul-244377746-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "uplsan": {
+    "name": "Upland Sandpiper",
+    "photographer": "birder93",
+    "source": "https://static.avicommons.org/uplsan-297249244-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "varthr": {
+    "name": "Varied Thrush",
+    "photographer": "Ken Chamberlain",
+    "source": "https://static.avicommons.org/varthr-112830018-320.jpg",
+    "license": "CC BY-NC 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.5/",
+    "usedAsArtReference": true
+  },
+  "veery": {
+    "name": "Veery",
+    "photographer": "Cephas",
+    "source": "https://static.avicommons.org/veery-66ZuzQIMaBIWbBpH-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "verfly": {
+    "name": "Vermilion Flycatcher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/verfly-344403962-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "vesspa": {
+    "name": "Vesper Sparrow",
+    "photographer": "Jason Headley",
+    "source": "https://static.avicommons.org/vesspa-393498947-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "vigswa": {
+    "name": "Violet-green Swallow",
+    "photographer": "Alan Vernon",
+    "source": "https://static.avicommons.org/vigswa-7s3GbzSIWsWmRath-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "virrai": {
+    "name": "Virginia Rail",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/virrai-339592480-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "wantat1": {
+    "name": "Wandering Tattler",
+    "photographer": "Alex Castelein",
+    "source": "https://static.avicommons.org/wantat1-310913254-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "categr1": {
+    "name": "Western Cattle-Egret",
+    "photographer": "Алексей Сизов",
+    "source": "https://static.avicommons.org/categr1-278764160-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "wesgre": {
+    "name": "Western Grebe",
+    "photographer": "dominic sherony",
+    "source": "https://static.avicommons.org/wesgre-ZHBE2IlxImi19IGU-320.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "usedAsArtReference": true
+  },
+  "weskin": {
+    "name": "Western Kingbird",
+    "photographer": "eslone",
+    "source": "https://static.avicommons.org/weskin-39671647-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "wesmea": {
+    "name": "Western Meadowlark",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/wesmea-339581656-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "wessan": {
+    "name": "Western Sandpiper",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/wessan-3256665-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "westan": {
+    "name": "Western Tanager",
+    "photographer": "Jim Gain",
+    "source": "https://static.avicommons.org/westan-289912656-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "whiibi": {
+    "name": "White Ibis",
+    "photographer": "Terry Foote",
+    "source": "https://static.avicommons.org/whiibi-PilkW2BMBobFbjdC-320.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "usedAsArtReference": true
+  },
+  "whbnut": {
+    "name": "White-breasted Nuthatch",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/whbnut-339456281-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "whcspa": {
+    "name": "White-crowned Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/whcspa-383612839-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "whevir": {
+    "name": "White-eyed Vireo",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/whevir-339593093-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "whfibi": {
+    "name": "White-faced Ibis",
+    "photographer": "Ad Konings",
+    "source": "https://static.avicommons.org/whfibi-129688991-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "whrsan": {
+    "name": "White-rumped Sandpiper",
+    "photographer": "Dario Niz",
+    "source": "https://static.avicommons.org/whrsan-XsZDxXdWDlYWYYZF-320.jpg",
+    "license": "CC BY 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/3.0/",
+    "usedAsArtReference": true
+  },
+  "whtspa": {
+    "name": "White-throated Sparrow",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/whtspa-339455526-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "whwcro": {
+    "name": "White-winged Crossbill",
+    "photographer": "edporopat",
+    "source": "https://static.avicommons.org/whwcro-353039022-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "whwdov": {
+    "name": "White-winged Dove",
+    "photographer": "dnvarga",
+    "source": "https://static.avicommons.org/whwdov-443010201-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "whwsco2": {
+    "name": "White-winged Scoter",
+    "photographer": "jnate309",
+    "source": "https://static.avicommons.org/whwsco2-428820827-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "whwter": {
+    "name": "White-winged Tern",
+    "photographer": "Ренат Рахматуллин",
+    "source": "https://static.avicommons.org/whwter-112900981-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "whocra": {
+    "name": "Whooping Crane",
+    "photographer": "Eric Cameron",
+    "source": "https://static.avicommons.org/whocra-358606871-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "wiltur": {
+    "name": "Wild Turkey",
+    "photographer": "Matt K",
+    "source": "https://static.avicommons.org/wiltur-31353610-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "willet1": {
+    "name": "Willet",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/willet1-348917357-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "wilsap": {
+    "name": "Williamson's Sapsucker",
+    "photographer": "Dario Taraborelli",
+    "source": "https://static.avicommons.org/wilsap-207903479-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "wilfly": {
+    "name": "Willow Flycatcher",
+    "photographer": "Owen Strickland",
+    "source": "https://static.avicommons.org/wilfly-26435499-320.jpg",
+    "license": "CC BY",
+    "licenseURL": "https://creativecommons.org/licenses/by/",
+    "usedAsArtReference": true
+  },
+  "wilpha": {
+    "name": "Wilson's Phalarope",
+    "photographer": "Leo Weiskittel",
+    "source": "https://static.avicommons.org/wilpha-381136722-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "wilplo": {
+    "name": "Wilson's Plover",
+    "photographer": "Greg Lasley",
+    "source": "https://static.avicommons.org/wilplo-13934863-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "wilsni1": {
+    "name": "Wilson's Snipe",
+    "photographer": "Susan Elliott",
+    "source": "https://static.avicommons.org/wilsni1-397384885-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "wlswar": {
+    "name": "Wilson's Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/wlswar-339618557-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "winwre3": {
+    "name": "Winter Wren",
+    "photographer": "Derek Spencer",
+    "source": "https://static.avicommons.org/winwre3-394612352-320.jpg",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "usedAsArtReference": true
+  },
+  "wooduc": {
+    "name": "Wood Duck",
+    "photographer": "Robert Di Massa",
+    "source": "https://static.avicommons.org/wooduc-442702061-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "woothr": {
+    "name": "Wood Thrush",
+    "photographer": "Tim Forrester",
+    "source": "https://static.avicommons.org/woothr-392565012-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "woewar1": {
+    "name": "Worm-eating Warbler",
+    "photographer": "stevewalternature",
+    "source": "https://static.avicommons.org/woewar1-260560024-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "yelrai": {
+    "name": "Yellow Rail",
+    "photographer": "marshallm7",
+    "source": "https://static.avicommons.org/yelrai-444939306-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "yebfly": {
+    "name": "Yellow-bellied Flycatcher",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/yebfly-339597119-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "yebsap": {
+    "name": "Yellow-bellied Sapsucker",
+    "photographer": "bwood708",
+    "source": "https://static.avicommons.org/yebsap-254906437-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "yebcuc": {
+    "name": "Yellow-billed Cuckoo",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/yebcuc-339455760-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "yebcha": {
+    "name": "Yellow-breasted Chat",
+    "photographer": "Jonathan Irons",
+    "source": "https://static.avicommons.org/yebcha-421548126-320.jpg",
+    "license": "CC BY-NC",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/",
+    "usedAsArtReference": true
+  },
+  "ycnher": {
+    "name": "Yellow-crowned Night Heron",
+    "photographer": "JeffreyGammon",
+    "source": "https://static.avicommons.org/ycnher-443032190-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "yehbla": {
+    "name": "Yellow-headed Blackbird",
+    "photographer": "Michael Klotz",
+    "source": "https://static.avicommons.org/yehbla-K26v3TSw05kLwPBm-320.jpg",
+    "license": "CC BY-NC 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/2.0/",
+    "usedAsArtReference": true
+  },
+  "yerwar": {
+    "name": "Yellow-rumped Warbler",
+    "photographer": "Adam Jackson",
+    "source": "https://static.avicommons.org/yerwar-339456053-320.jpg",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedAsArtReference": true
+  },
+  "yetvir": {
+    "name": "Yellow-throated Vireo",
+    "photographer": "edporopat",
+    "source": "https://static.avicommons.org/yetvir-287845633-320.jpg",
+    "license": "CC BY-NC 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-nc/3.0/",
+    "usedAsArtReference": true
+  },
+  "yetwar": {
+    "name": "Yellow-throated Warbler",
+    "photographer": "dominic sherony",
+    "source": "https://static.avicommons.org/yetwar-MxIjWCdSox4YpwRt-320.jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "usedAsArtReference": true
+  }
+}

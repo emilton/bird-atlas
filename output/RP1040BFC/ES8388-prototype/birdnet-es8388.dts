@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "brcm,bcm2837", "brcm,bcm2835";
+
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            audio_xo: birdnet-audio-clock {
+                compatible = "fixed-clock";
+                #clock-cells = <0>;
+                clock-frequency = <12288000>;
+            };
+        };
+    };
+
+    fragment@1 {
+        target = <&i2c1>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            status = "okay";
+
+            es8388: codec@10 {
+                compatible = "everest,es8388", "everest,es8328";
+                reg = <0x10>;
+                #sound-dai-cells = <0>;
+                clocks = <&audio_xo>;
+                AVDD-supply = <&vdd_3v3_reg>;
+                DVDD-supply = <&vdd_3v3_reg>;
+                PVDD-supply = <&vdd_3v3_reg>;
+                HPVDD-supply = <&vdd_3v3_reg>;
+            };
+        };
+    };
+
+    fragment@2 {
+        target = <&i2s>;
+        __overlay__ {
+            status = "okay";
+        };
+    };
+
+    fragment@3 {
+        target = <&sound>;
+        __overlay__ {
+            compatible = "simple-audio-card";
+            status = "okay";
+            simple-audio-card,name = "BirdNET-ES8388";
+            simple-audio-card,format = "i2s";
+            simple-audio-card,bitclock-master = <&codec_endpoint>;
+            simple-audio-card,frame-master = <&codec_endpoint>;
+            simple-audio-card,mclk-fs = <256>;
+            simple-audio-card,widgets = "Microphone", "PUI Mic";
+            simple-audio-card,routing = "LINPUT1", "PUI Mic";
+
+            simple-audio-card,cpu {
+                sound-dai = <&i2s>;
+                dai-tdm-slot-num = <2>;
+                dai-tdm-slot-width = <32>;
+            };
+
+            codec_endpoint: simple-audio-card,codec {
+                sound-dai = <&es8388>;
+                system-clock-frequency = <12288000>;
+            };
+        };
+    };
+
+    __overrides__ {
+        addr = <&es8388>, "reg:0";
+    };
+};

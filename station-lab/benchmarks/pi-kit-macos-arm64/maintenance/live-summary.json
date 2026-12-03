@@ -1,0 +1,27 @@
+{
+  "requested_seconds": 185,
+  "reached_duration": true,
+  "exit_code": 0,
+  "feed_connections": 2,
+  "feed_pcm_bytes": 16135888,
+  "detections": 8,
+  "valid_linked_clips": 8,
+  "expected_species_with_clip": [
+    "Bubo virginianus",
+    "Cardinalis cardinalis",
+    "Corvus brachyrhynchos",
+    "Cyanocitta cristata",
+    "Haemorhous mexicanus",
+    "Junco hyemalis"
+  ],
+  "outside_fixture_species": [
+    "Fringilla montifringilla"
+  ],
+  "low_disk_space": false,
+  "seconds_since_last_expected_detection": 22,
+  "maintenance_requested": true,
+  "saved_before_pause": 3,
+  "prior_clips_preserved": true,
+  "expected_reports_after_resume": 4,
+  "passed": true
+}

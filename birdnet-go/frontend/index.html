@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <title>BirdNET-Go</title>
+    <script>
+      // Immediately set the theme before any content loads to prevent flash.
+      // The resolver is inlined from src/lib/utils/theme-resolver.js by the inline-prepaint-theme
+      // plugin in vite.config.js; the theme store imports the same file.
+      (function () {
+        __PREPAINT_THEME_RESOLVER__;
+        applyThemeAttributes(resolveTheme());
+      })();
+    </script>
+    <script>
+      // Restore color scheme before content loads to prevent FOUC
+      (function () {
+        try {
+          var VALID = ['blue', 'forest', 'amber', 'violet', 'rose', 'custom'];
+          var s = localStorage.getItem('color-scheme');
+          // The app stores the scheme JSON-encoded ("amber"); accept a plain value too
+          try {
+            s = JSON.parse(s);
+          } catch (e) {}
+          if (s && VALID.indexOf(s) !== -1) {
+            document.documentElement.setAttribute('data-scheme', s);
+            if (s === 'custom') {
+              var c = JSON.parse(localStorage.getItem('custom-scheme-colors') || '{}');
+              if (c.primary) {
+                var root = document.documentElement.style;
+                root.setProperty('--custom-primary', c.primary);
+                root.setProperty('--custom-accent', c.accent || c.primary);
+                function contrast(hex) {
+                  var n = parseInt(hex.replace('#', ''), 16);
+                  var r = (n >> 16) & 0xff,
+                    g = (n >> 8) & 0xff,
+                    b = n & 0xff;
+                  function lin(v) {
+                    var sv = v / 255;
+                    return sv <= 0.04045 ? sv / 12.92 : Math.pow((sv + 0.055) / 1.055, 2.4);
+                  }
+                  var L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+                  return L > 0.179 ? '#020617' : '#ffffff';
+                }
+                var pc = contrast(c.primary);
+                var ac = contrast(c.accent || c.primary);
+                root.setProperty('--custom-primary-content', pc);
+                root.setProperty('--custom-accent-content', ac);
+                // Hover and pressed states move away from the content colour
+                root.setProperty('--custom-primary-shade', pc === '#ffffff' ? 'black' : 'white');
+                root.setProperty('--custom-accent-shade', ac === '#ffffff' ? 'black' : 'white');
+              }
+            }
+          } else {
+            document.documentElement.setAttribute('data-scheme', 'blue');
+          }
+        } catch (e) {
+          // localStorage unavailable (private browsing), fall back to blue
+          document.documentElement.setAttribute('data-scheme', 'blue');
+        }
+      })();
+
+      // Detect and set initial locale before content loads.
+      // SUPPORTED_LOCALES is injected at build time by the inject-supported-locales
+      // Vite plugin from static/messages/*.json. Do NOT hardcode locale codes here.
+      (function () {
+        const SUPPORTED_LOCALES = [__SUPPORTED_LOCALES_PLACEHOLDER__];
+        const DEFAULT_LOCALE = 'en';
+
+        function detectBrowserLocale() {
+          if (typeof navigator === 'undefined') {
+            return DEFAULT_LOCALE;
+          }
+          const browserLanguages = navigator.languages || [navigator.language];
+          for (const lang of browserLanguages) {
+            if (lang) {
+              const primaryCode = lang.toLowerCase().split('-')[0];
+              if (SUPPORTED_LOCALES.includes(primaryCode)) {
+                return primaryCode;
+              }
+            }
+          }
+          return DEFAULT_LOCALE;
+        }
+
+        let initialLocale = DEFAULT_LOCALE;
+        let stored = null;
+        try {
+          stored = localStorage.getItem('birdnet-locale');
+        } catch (e) {
+          // localStorage unavailable (blocked site data, private browsing)
+        }
+        if (stored && SUPPORTED_LOCALES.includes(stored)) {
+          initialLocale = stored;
+        } else {
+          initialLocale = detectBrowserLocale();
+          try {
+            localStorage.setItem('birdnet-locale', initialLocale);
+          } catch (e) {
+            // Ignore localStorage errors (e.g., private browsing)
+          }
+        }
+        document.documentElement.setAttribute('lang', initialLocale);
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10b981" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/ui/assets/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function (err) {
+          console.warn('Service worker registration failed:', err);
+        });
+      }
+    </script>
+  </body>
+</html>

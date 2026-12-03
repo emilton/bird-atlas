@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="925" viewBox="0 0 1360 925">
+<title>Centered adapter supports and rounded slots</title><desc>Mechanical proposal, revision two. The support centerlines are 7.25 mm either side of the opening center. All sixteen inside tab corners have a 1.27 mm radius.</desc>
+<rect width="1360" height="925" fill="#fdfefb"/>
+<text x="44" y="35" fill="#185e51" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">BIRD ATLAS  /  MECHANICAL</text>
+<text x="1315" y="35" fill="#47665f" text-anchor="end" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">BASE PLATE   /   REVIEW 02</text>
+<path d="M44 50L1316 50" fill="none" stroke="#c5d7cb" stroke-width="1" />
+<text x="44" y="94" fill="#185e51" text-anchor="start" font-size="39" font-family="Helvetica, Arial, sans-serif" font-weight="700">Centered breakaway supports</text>
+<text x="44" y="126" fill="#47665f" text-anchor="start" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="400">66.00 × 31.00 × 1.60 mm FR-4 carrier   ·   Top view   ·   Dimensions in millimetres</text>
+<text x="65" y="168" fill="#185e51" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">AS FABRICATED</text>
+<text x="955" y="168" fill="#185e51" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">ROUTED CORNERS</text>
+<text x="389.45" y="201" fill="#185e51" text-anchor="middle" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="700">USB</text>
+<text x="572.15" y="201" fill="#185e51" text-anchor="middle" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="700">3.5 mm</text>
+<path d="M389.45 219L480.8 219" fill="none" stroke="#47665f" stroke-width="1" />
+<path d="M389.45 215L389.45 223" fill="none" stroke="#47665f" stroke-width="1" />
+<path d="M480.8 215L480.8 223" fill="none" stroke="#47665f" stroke-width="1" />
+<text x="435.125" y="212" fill="#47665f" text-anchor="middle" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="400">7.25</text>
+<path d="M480.8 219L572.15 219" fill="none" stroke="#47665f" stroke-width="1" />
+<path d="M480.8 215L480.8 223" fill="none" stroke="#47665f" stroke-width="1" />
+<path d="M572.15 215L572.15 223" fill="none" stroke="#47665f" stroke-width="1" />
+<text x="526.475" y="212" fill="#47665f" text-anchor="middle" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="400">7.25</text>
+<path d="M480.8 221L480.8 267" fill="none" stroke="#597e98" stroke-width="0.9" stroke-dasharray="4 3"/>
+<g transform="translate(65 230) scale(12.6)">
+<path d="M0 0H66V31H0Z" fill="#deebe2" stroke="#417564" stroke-width="0.13" />
+<path d="M 3.50000 15.50000 A 4.5 4.5 0 0 1 8.00000 11.00000 A 4.5 4.5 0 0 1 12.50000 15.50000 L 12.50000 19.50000 A 4.5 4.5 0 0 1 8.00000 24.00000 A 4.5 4.5 0 0 1 3.50000 19.50000 Z" fill="none" stroke="#597e98" stroke-width="0.11" stroke-dasharray=".55 .35"/>
+<path d="M 5.35000 15.50000 A 2.65 2.65 0 0 1 8.00000 12.85000 A 2.65 2.65 0 0 1 10.65000 15.50000 L 10.65000 19.50000 A 2.65 2.65 0 0 1 8.00000 22.15000 A 2.65 2.65 0 0 1 5.35000 19.50000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.07" />
+<path d="M 6.35000 15.50000 A 1.65 1.65 0 0 1 8.00000 13.85000 A 1.65 1.65 0 0 1 9.65000 15.50000 L 9.65000 19.50000 A 1.65 1.65 0 0 1 8.00000 21.15000 A 1.65 1.65 0 0 1 6.35000 19.50000 Z" fill="#fff" stroke="#956f42" stroke-width="0.07" />
+<path d="M 53.50000 15.50000 A 4.5 4.5 0 0 1 58.00000 11.00000 A 4.5 4.5 0 0 1 62.50000 15.50000 L 62.50000 19.50000 A 4.5 4.5 0 0 1 58.00000 24.00000 A 4.5 4.5 0 0 1 53.50000 19.50000 Z" fill="none" stroke="#597e98" stroke-width="0.11" stroke-dasharray=".55 .35"/>
+<path d="M 55.35000 15.50000 A 2.65 2.65 0 0 1 58.00000 12.85000 A 2.65 2.65 0 0 1 60.65000 15.50000 L 60.65000 19.50000 A 2.65 2.65 0 0 1 58.00000 22.15000 A 2.65 2.65 0 0 1 55.35000 19.50000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.07" />
+<path d="M 56.35000 15.50000 A 1.65 1.65 0 0 1 58.00000 13.85000 A 1.65 1.65 0 0 1 59.65000 15.50000 L 59.65000 19.50000 A 1.65 1.65 0 0 1 58.00000 21.15000 A 1.65 1.65 0 0 1 56.35000 19.50000 Z" fill="#fff" stroke="#956f42" stroke-width="0.07" />
+<circle cx="4.0" cy="27.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="4.0" cy="27.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="4.0" cy="4.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="4.0" cy="4.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="27.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="27.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="4.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="4.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<path d="M 19.65000 9.25000 A 1.25000 1.25000 0 0 1 20.90000 8.00000 L 30.60000 8.00000 A 1.25000 1.25000 0 0 1 31.85000 9.25000 L 31.85000 21.75000 A 1.25000 1.25000 0 0 1 30.60000 23.00000 L 20.90000 23.00000 A 1.25000 1.25000 0 0 1 19.65000 21.75000 Z" fill="#acd1ba" stroke="none" stroke-width="0" />
+<path d="M 35.10000 7.95000 A 1.25000 1.25000 0 0 1 36.35000 6.70000 L 44.15000 6.70000 A 1.25000 1.25000 0 0 1 45.40000 7.95000 L 45.40000 23.05000 A 1.25000 1.25000 0 0 1 44.15000 24.30000 L 36.35000 24.30000 A 1.25000 1.25000 0 0 1 35.10000 23.05000 Z" fill="#acd1ba" stroke="none" stroke-width="0" />
+<path d="M 17.00000 6.10000 A 2.00000 2.00000 0 0 1 19.00000 4.10000 L 21.98000 4.10000 A 1.27000 1.27000 0 0 1 23.25000 5.37000 L 23.25000 6.73000 A 1.27000 1.27000 0 0 1 21.98000 8.00000 L 20.90000 8.00000 A 1.25000 1.25000 0 0 0 19.65000 9.25000 L 19.65000 21.75000 A 1.25000 1.25000 0 0 0 20.90000 23.00000 L 21.98000 23.00000 A 1.27000 1.27000 0 0 1 23.25000 24.27000 L 23.25000 25.63000 A 1.27000 1.27000 0 0 1 21.98000 26.90000 L 19.00000 26.90000 A 2.00000 2.00000 0 0 1 17.00000 24.90000 Z" fill="#fff" stroke="#417564" stroke-width="0.13" />
+<path d="M 29.52000 4.10000 A 1.27000 1.27000 0 0 0 28.25000 5.37000 L 28.25000 6.73000 A 1.27000 1.27000 0 0 0 29.52000 8.00000 L 30.60000 8.00000 A 1.25000 1.25000 0 0 1 31.85000 9.25000 L 31.85000 21.75000 A 1.25000 1.25000 0 0 1 30.60000 23.00000 L 29.52000 23.00000 A 1.27000 1.27000 0 0 0 28.25000 24.27000 L 28.25000 25.63000 A 1.27000 1.27000 0 0 0 29.52000 26.90000 L 36.48000 26.90000 A 1.27000 1.27000 0 0 0 37.75000 25.63000 L 37.75000 25.57000 A 1.27000 1.27000 0 0 0 36.48000 24.30000 L 36.35000 24.30000 A 1.25000 1.25000 0 0 1 35.10000 23.05000 L 35.10000 7.95000 A 1.25000 1.25000 0 0 1 36.35000 6.70000 L 36.48000 6.70000 A 1.27000 1.27000 0 0 0 37.75000 5.43000 L 37.75000 5.37000 A 1.27000 1.27000 0 0 0 36.48000 4.10000 Z" fill="#fff" stroke="#417564" stroke-width="0.13" />
+<path d="M 49.00000 6.10000 A 2.00000 2.00000 0 0 0 47.00000 4.10000 L 44.02000 4.10000 A 1.27000 1.27000 0 0 0 42.75000 5.37000 L 42.75000 5.43000 A 1.27000 1.27000 0 0 0 44.02000 6.70000 L 44.15000 6.70000 A 1.25000 1.25000 0 0 1 45.40000 7.95000 L 45.40000 23.05000 A 1.25000 1.25000 0 0 1 44.15000 24.30000 L 44.02000 24.30000 A 1.27000 1.27000 0 0 0 42.75000 25.57000 L 42.75000 25.63000 A 1.27000 1.27000 0 0 0 44.02000 26.90000 L 47.00000 26.90000 A 2.00000 2.00000 0 0 0 49.00000 24.90000 Z" fill="#fff" stroke="#417564" stroke-width="0.13" />
+<circle cx="21.624999999999993" cy="19.5" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="23.27499999999999" cy="21.0" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="24.924999999999994" cy="19.5" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="26.574999999999992" cy="21.0" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="28.224999999999994" cy="19.5" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="29.874999999999993" cy="21.0" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="28.224999999999994" cy="10.0" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="28.224999999999994" cy="10.0" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<circle cx="26.574999999999992" cy="11.5" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="26.574999999999992" cy="11.5" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<circle cx="23.27499999999999" cy="11.5" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="23.27499999999999" cy="11.5" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<circle cx="24.924999999999994" cy="10.0" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="24.924999999999994" cy="10.0" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<circle cx="21.624999999999993" cy="10.0" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="21.624999999999993" cy="10.0" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<circle cx="29.874999999999993" cy="11.5" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="29.874999999999993" cy="11.5" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<path d="M 26.63000 13.55000 A 0.42 0.42 0 0 1 27.05000 13.13000 A 0.42 0.42 0 0 1 27.47000 13.55000 L 27.47000 14.05000 A 0.42 0.42 0 0 1 27.05000 14.47000 A 0.42 0.42 0 0 1 26.63000 14.05000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 26.80000 13.55000 A 0.25 0.25 0 0 1 27.05000 13.30000 A 0.25 0.25 0 0 1 27.30000 13.55000 L 27.30000 14.05000 A 0.25 0.25 0 0 1 27.05000 14.30000 A 0.25 0.25 0 0 1 26.80000 14.05000 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M 25.98000 14.95000 A 0.42 0.42 0 0 1 26.40000 14.53000 A 0.42 0.42 0 0 1 26.82000 14.95000 L 26.82000 15.45000 A 0.42 0.42 0 0 1 26.40000 15.87000 A 0.42 0.42 0 0 1 25.98000 15.45000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 26.15000 14.95000 A 0.25 0.25 0 0 1 26.40000 14.70000 A 0.25 0.25 0 0 1 26.65000 14.95000 L 26.65000 15.45000 A 0.25 0.25 0 0 1 26.40000 15.70000 A 0.25 0.25 0 0 1 26.15000 15.45000 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M 25.33000 13.55000 A 0.42 0.42 0 0 1 25.75000 13.13000 A 0.42 0.42 0 0 1 26.17000 13.55000 L 26.17000 14.05000 A 0.42 0.42 0 0 1 25.75000 14.47000 A 0.42 0.42 0 0 1 25.33000 14.05000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 25.50000 13.55000 A 0.25 0.25 0 0 1 25.75000 13.30000 A 0.25 0.25 0 0 1 26.00000 13.55000 L 26.00000 14.05000 A 0.25 0.25 0 0 1 25.75000 14.30000 A 0.25 0.25 0 0 1 25.50000 14.05000 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M 24.68000 14.95000 A 0.42 0.42 0 0 1 25.10000 14.53000 A 0.42 0.42 0 0 1 25.52000 14.95000 L 25.52000 15.45000 A 0.42 0.42 0 0 1 25.10000 15.87000 A 0.42 0.42 0 0 1 24.68000 15.45000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 24.85000 14.95000 A 0.25 0.25 0 0 1 25.10000 14.70000 A 0.25 0.25 0 0 1 25.35000 14.95000 L 25.35000 15.45000 A 0.25 0.25 0 0 1 25.10000 15.70000 A 0.25 0.25 0 0 1 24.85000 15.45000 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M 24.03000 13.55000 A 0.42 0.42 0 0 1 24.45000 13.13000 A 0.42 0.42 0 0 1 24.87000 13.55000 L 24.87000 14.05000 A 0.42 0.42 0 0 1 24.45000 14.47000 A 0.42 0.42 0 0 1 24.03000 14.05000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 24.20000 13.55000 A 0.25 0.25 0 0 1 24.45000 13.30000 A 0.25 0.25 0 0 1 24.70000 13.55000 L 24.70000 14.05000 A 0.25 0.25 0 0 1 24.45000 14.30000 A 0.25 0.25 0 0 1 24.20000 14.05000 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M 21.93000 15.02500 A 0.53 0.53 0 0 1 22.46000 14.49500 A 0.53 0.53 0 0 1 22.99000 15.02500 L 22.99000 15.37500 A 0.53 0.53 0 0 1 22.46000 15.90500 A 0.53 0.53 0 0 1 21.93000 15.37500 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 22.11000 15.02500 A 0.35 0.35 0 0 1 22.46000 14.67500 A 0.35 0.35 0 0 1 22.81000 15.02500 L 22.81000 15.37500 A 0.35 0.35 0 0 1 22.46000 15.72500 A 0.35 0.35 0 0 1 22.11000 15.37500 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M 28.51000 15.02500 A 0.53 0.53 0 0 1 29.04000 14.49500 A 0.53 0.53 0 0 1 29.57000 15.02500 L 29.57000 15.37500 A 0.53 0.53 0 0 1 29.04000 15.90500 A 0.53 0.53 0 0 1 28.51000 15.37500 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.05" />
+<path d="M 28.69000 15.02500 A 0.35 0.35 0 0 1 29.04000 14.67500 A 0.35 0.35 0 0 1 29.39000 15.02500 L 29.39000 15.37500 A 0.35 0.35 0 0 1 29.04000 15.72500 A 0.35 0.35 0 0 1 28.69000 15.37500 Z" fill="#fff" stroke="#956f42" stroke-width="0.06" />
+<path d="M21.98 4.1L29.52 4.1" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="23.95" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="24.85" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="25.75" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="26.65" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="27.55" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M21.98 8.0L29.52 8.0" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="23.95" cy="8.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="24.85" cy="8.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="25.75" cy="8.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="26.65" cy="8.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="27.55" cy="8.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M21.98 23.0L29.52 23.0" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="23.95" cy="23.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="24.85" cy="23.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="25.75" cy="23.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="26.65" cy="23.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="27.55" cy="23.0" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M21.98 26.9L29.52 26.9" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="23.95" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="24.85" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="25.75" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="26.65" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="27.55" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M25.75 0.6L25.75 3.4999999999999996" fill="none" stroke="#597e98" stroke-width="0.065" stroke-dasharray=".45 .18"/>
+<path d="M25.75 27.5L25.75 30.45" fill="none" stroke="#597e98" stroke-width="0.065" stroke-dasharray=".45 .18"/>
+<path d="M25.75 4.66L25.75 7.5" fill="none" stroke="#597e98" stroke-width="0.055" stroke-dasharray=".45 .18"/>
+<path d="M25.75 23.5L25.75 26.34" fill="none" stroke="#597e98" stroke-width="0.055" stroke-dasharray=".45 .18"/>
+<circle cx="37.95000000000001" cy="16.9" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="37.95000000000001" cy="22.4" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="40.25000000000001" cy="22.4" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="42.550000000000004" cy="16.9" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="42.550000000000004" cy="22.4" r="0.95" fill="#fff" stroke="#417564" stroke-width="0.06"/>
+<circle cx="40.25000000000001" cy="16.9" r="0.8" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="40.25000000000001" cy="16.9" r="0.475" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<circle cx="40.25000000000001" cy="10.2" r="2.85" fill="#cd9f61" stroke="#956f42" stroke-width="0.05"/>
+<circle cx="40.25000000000001" cy="10.2" r="1.575" fill="#fff" stroke="#956f42" stroke-width="0.06"/>
+<path d="M36.48 4.1L44.02 4.1" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="38.45" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="39.35" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="40.25" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="41.15" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="42.05" cy="4.1" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M36.48 6.699999999999999L44.02 6.699999999999999" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="38.45" cy="6.699999999999999" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="39.35" cy="6.699999999999999" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="40.25" cy="6.699999999999999" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="41.15" cy="6.699999999999999" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="42.05" cy="6.699999999999999" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M36.48 24.3L44.02 24.3" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="38.45" cy="24.3" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="39.35" cy="24.3" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="40.25" cy="24.3" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="41.15" cy="24.3" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="42.05" cy="24.3" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M36.48 26.9L44.02 26.9" fill="none" stroke="#75938a" stroke-width="0.045" stroke-dasharray=".23 .15"/>
+<circle cx="38.45" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="39.35" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="40.25" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="41.15" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<circle cx="42.05" cy="26.9" r="0.3" fill="#fff" stroke="#35524c" stroke-width="0.055"/>
+<path d="M40.25 0.6L40.25 3.4999999999999996" fill="none" stroke="#597e98" stroke-width="0.065" stroke-dasharray=".45 .18"/>
+<path d="M40.25 27.5L40.25 30.45" fill="none" stroke="#597e98" stroke-width="0.065" stroke-dasharray=".45 .18"/>
+<path d="M40.25 4.66L40.25 6.199999999999999" fill="none" stroke="#597e98" stroke-width="0.055" stroke-dasharray=".45 .18"/>
+<path d="M40.25 24.8L40.25 26.34" fill="none" stroke="#597e98" stroke-width="0.055" stroke-dasharray=".45 .18"/>
+</g>
+<path d="M480.8 232L480.8 267" fill="none" stroke="#597e98" stroke-width="0.9" stroke-dasharray="4 3"/>
+<path d="M279.2 643.5999999999999L682.4 643.5999999999999" fill="none" stroke="#47665f" stroke-width="1" />
+<path d="M279.2 639.5999999999999L279.2 647.5999999999999" fill="none" stroke="#47665f" stroke-width="1" />
+<path d="M682.4 639.5999999999999L682.4 647.5999999999999" fill="none" stroke="#47665f" stroke-width="1" />
+<text x="480.79999999999995" y="636.5999999999999" fill="#47665f" text-anchor="middle" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="400">32.00 opening</text>
+<text x="65" y="652.5999999999999" fill="#47665f" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="400">Connector edge</text>
+<path d="M927 154L927 655" fill="none" stroke="#c5d7cb" stroke-width="1" />
+<text x="955" y="212" fill="#185e51" text-anchor="start" font-size="22" font-family="Helvetica, Arial, sans-serif" font-weight="700">R1.27 at each tab junction</text>
+<text x="955" y="241" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">Tangent arcs join each 5.00 mm tab</text>
+<text x="955" y="265" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">to both the carrier and the adapter.</text>
+<text x="955" y="293" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">The four opening corners have R2.00.</text>
+<text x="955" y="352" fill="#185e51" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">CASE SCREW SLOT</text>
+<g transform="translate(1009 464) scale(16)">
+<path d="M -2.65000 -2.00000 A 2.65 2.65 0 0 1 0.00000 -4.65000 A 2.65 2.65 0 0 1 2.65000 -2.00000 L 2.65000 2.00000 A 2.65 2.65 0 0 1 0.00000 4.65000 A 2.65 2.65 0 0 1 -2.65000 2.00000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.065" />
+<path d="M -1.65000 -2.00000 A 1.65 1.65 0 0 1 0.00000 -3.65000 A 1.65 1.65 0 0 1 1.65000 -2.00000 L 1.65000 2.00000 A 1.65 1.65 0 0 1 0.00000 3.65000 A 1.65 1.65 0 0 1 -1.65000 2.00000 Z" fill="#fff" stroke="#956f42" stroke-width="0.065" />
+<path d="M-1.6 -2L1.6 -2" fill="none" stroke="#597e98" stroke-width="0.055" stroke-dasharray=".23 .14"/>
+<path d="M-0.23 -2L0.23 -2" fill="none" stroke="#597e98" stroke-width="0.07" />
+<path d="M0 -2.23L0 -1.77" fill="none" stroke="#597e98" stroke-width="0.07" />
+<path d="M-1.6 2L1.6 2" fill="none" stroke="#597e98" stroke-width="0.055" stroke-dasharray=".23 .14"/>
+<path d="M-0.23 2L0.23 2" fill="none" stroke="#597e98" stroke-width="0.07" />
+<path d="M0 1.77L0 2.23" fill="none" stroke="#597e98" stroke-width="0.07" />
+</g>
+<text x="1079" y="430" fill="#185e51" text-anchor="start" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700">3.30 × 7.30 plated slot</text>
+<text x="1079" y="460" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">R1.65 semicircular ends</text>
+<text x="1079" y="487" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">4.00 between arc centers</text>
+<text x="955" y="575" fill="#47665f" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">The same slot is used at both M3 bosses.</text>
+<text x="955" y="600" fill="#47665f" text-anchor="start" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400">Blue outlines on the plan show washer travel.</text>
+<path d="M44 678L1316 678" fill="none" stroke="#c5d7cb" stroke-width="1" />
+<text x="65" y="712" fill="#185e51" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">AFTER THE BRIDGES ARE REMOVED</text>
+<g transform="translate(65 735) scale(4.93)">
+<path d="M0 0H66V31H0Z" fill="#deebe2" stroke="#417564" stroke-width="0.13" />
+<path d="M 3.50000 15.50000 A 4.5 4.5 0 0 1 8.00000 11.00000 A 4.5 4.5 0 0 1 12.50000 15.50000 L 12.50000 19.50000 A 4.5 4.5 0 0 1 8.00000 24.00000 A 4.5 4.5 0 0 1 3.50000 19.50000 Z" fill="none" stroke="#597e98" stroke-width="0.11" stroke-dasharray=".55 .35"/>
+<path d="M 5.35000 15.50000 A 2.65 2.65 0 0 1 8.00000 12.85000 A 2.65 2.65 0 0 1 10.65000 15.50000 L 10.65000 19.50000 A 2.65 2.65 0 0 1 8.00000 22.15000 A 2.65 2.65 0 0 1 5.35000 19.50000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.07" />
+<path d="M 6.35000 15.50000 A 1.65 1.65 0 0 1 8.00000 13.85000 A 1.65 1.65 0 0 1 9.65000 15.50000 L 9.65000 19.50000 A 1.65 1.65 0 0 1 8.00000 21.15000 A 1.65 1.65 0 0 1 6.35000 19.50000 Z" fill="#fff" stroke="#956f42" stroke-width="0.07" />
+<path d="M 53.50000 15.50000 A 4.5 4.5 0 0 1 58.00000 11.00000 A 4.5 4.5 0 0 1 62.50000 15.50000 L 62.50000 19.50000 A 4.5 4.5 0 0 1 58.00000 24.00000 A 4.5 4.5 0 0 1 53.50000 19.50000 Z" fill="none" stroke="#597e98" stroke-width="0.11" stroke-dasharray=".55 .35"/>
+<path d="M 55.35000 15.50000 A 2.65 2.65 0 0 1 58.00000 12.85000 A 2.65 2.65 0 0 1 60.65000 15.50000 L 60.65000 19.50000 A 2.65 2.65 0 0 1 58.00000 22.15000 A 2.65 2.65 0 0 1 55.35000 19.50000 Z" fill="#cd9f61" stroke="#956f42" stroke-width="0.07" />
+<path d="M 56.35000 15.50000 A 1.65 1.65 0 0 1 58.00000 13.85000 A 1.65 1.65 0 0 1 59.65000 15.50000 L 59.65000 19.50000 A 1.65 1.65 0 0 1 58.00000 21.15000 A 1.65 1.65 0 0 1 56.35000 19.50000 Z" fill="#fff" stroke="#956f42" stroke-width="0.07" />
+<circle cx="4.0" cy="27.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="4.0" cy="27.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="4.0" cy="4.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="4.0" cy="4.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="27.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="27.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="4.0" r="2.75" fill="#cd9f61" stroke="#956f42" stroke-width="0.07"/>
+<circle cx="62.0" cy="4.0" r="1.125" fill="#fff" stroke="#956f42" stroke-width="0.07"/>
+<path d="M 17.00000 6.10000 A 2.00000 2.00000 0 0 1 19.00000 4.10000 L 47.00000 4.10000 A 2.00000 2.00000 0 0 1 49.00000 6.10000 L 49.00000 24.90000 A 2.00000 2.00000 0 0 1 47.00000 26.90000 L 19.00000 26.90000 A 2.00000 2.00000 0 0 1 17.00000 24.90000 Z" fill="#fff" stroke="#417564" stroke-width="0.13" />
+<path d="M 23.65 4.1 A .3 .3 0 0 1 24.25 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M23.66 4.1L24.24 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 24.55 4.1 A .3 .3 0 0 1 25.150000000000002 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M24.560000000000002 4.1L25.14 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 25.45 4.1 A .3 .3 0 0 1 26.05 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M25.46 4.1L26.04 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 26.349999999999998 4.1 A .3 .3 0 0 1 26.95 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M26.36 4.1L26.939999999999998 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 27.25 4.1 A .3 .3 0 0 1 27.85 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M27.26 4.1L27.84 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 23.65 26.9 A .3 .3 0 0 0 24.25 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M23.66 26.9L24.24 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 24.55 26.9 A .3 .3 0 0 0 25.150000000000002 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M24.560000000000002 26.9L25.14 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 25.45 26.9 A .3 .3 0 0 0 26.05 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M25.46 26.9L26.04 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 26.349999999999998 26.9 A .3 .3 0 0 0 26.95 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M26.36 26.9L26.939999999999998 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 27.25 26.9 A .3 .3 0 0 0 27.85 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M27.26 26.9L27.84 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 38.150000000000006 4.1 A .3 .3 0 0 1 38.75 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M38.160000000000004 4.1L38.74 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 39.050000000000004 4.1 A .3 .3 0 0 1 39.65 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M39.06 4.1L39.64 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 39.95 4.1 A .3 .3 0 0 1 40.55 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M39.96 4.1L40.54 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 40.85 4.1 A .3 .3 0 0 1 41.449999999999996 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M40.86 4.1L41.44 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 41.75 4.1 A .3 .3 0 0 1 42.349999999999994 4.1" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M41.76 4.1L42.339999999999996 4.1" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 38.150000000000006 26.9 A .3 .3 0 0 0 38.75 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M38.160000000000004 26.9L38.74 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 39.050000000000004 26.9 A .3 .3 0 0 0 39.65 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M39.06 26.9L39.64 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 39.95 26.9 A .3 .3 0 0 0 40.55 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M39.96 26.9L40.54 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 40.85 26.9 A .3 .3 0 0 0 41.449999999999996 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M40.86 26.9L41.44 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 41.75 26.9 A .3 .3 0 0 0 42.349999999999994 26.9" fill="#fff" stroke="#417564" stroke-width="0.09" />
+<path d="M41.76 26.9L42.339999999999996 26.9" fill="none" stroke="#fff" stroke-width="0.15" />
+<path d="M 26.00000 15.50000 A 7.0 7.0 0 0 1 33.00000 8.50000 A 7.0 7.0 0 0 1 40.00000 15.50000 L 40.00000 19.50000 A 7.0 7.0 0 0 1 33.00000 26.50000 A 7.0 7.0 0 0 1 26.00000 19.50000 Z" fill="none" stroke="#8d618f" stroke-width="0.15" stroke-dasharray=".65 .35"/>
+<path d="M32.45 19.5L33.55 19.5" fill="none" stroke="#8d618f" stroke-width="0.12" />
+<path d="M33 18.95L33 20.05" fill="none" stroke="#8d618f" stroke-width="0.12" />
+</g>
+<text x="426" y="752" fill="#185e51" text-anchor="start" font-size="22" font-family="Helvetica, Arial, sans-serif" font-weight="700">14.00 × 18.00 mic clearance</text>
+<text x="426" y="782" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">Purple marks the original microphone opening.</text>
+<text x="426" y="807" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">A second break row at the carrier end of each</text>
+<text x="426" y="832" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">bridge lets all four bridges come out.</text>
+<text x="935" y="712" fill="#185e51" text-anchor="start" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="700">MOUSE-BITE ALIGNMENT</text>
+<text x="935" y="752" fill="#185e51" text-anchor="start" font-size="21" font-family="Helvetica, Arial, sans-serif" font-weight="700">14.50 between support axes</text>
+<text x="935" y="784" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">The middle hole of every five-hole row</text>
+<text x="935" y="809" fill="#1b3430" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">lines up with its adapter centerline.</text>
+<text x="935" y="841" fill="#47665f" text-anchor="start" font-size="17" font-family="Helvetica, Arial, sans-serif" font-weight="400">Ø0.60 holes on 0.90 pitch.</text>
+<path d="M44 906L1316 906" fill="none" stroke="#c5d7cb" stroke-width="1" />
+</svg>

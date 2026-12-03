@@ -1,0 +1,10 @@
+[Unit]
+Description=Bird Atlas website on the station WLAN
+After=local-fs.target
+
+[Service]
+User=%i
+ExecStart=/usr/bin/python3 /opt/bird-atlas-wifi/portal.py --wlan
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+Restart=on-failure

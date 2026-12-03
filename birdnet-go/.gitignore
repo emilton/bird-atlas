@@ -1,0 +1,84 @@
+bin/birdnet-go
+bin/birdnet-go.exe
+assets/tailwind.css
+log/
+clips/
+models/
+# The bare models/ pattern above ignores the runtime ML-model download dir, but
+# it also matches the api/v2 models domain package; keep that source tracked.
+!internal/api/v2/models/
+plans/
+superpowers/
+docs/plans/
+docs/specs/
+docs/superpowers/
+docs/research/
+docs/design/
+# Design specs and implementation plans are kept out of the repository.
+SPEC.md
+PLAN.md
+*-spec.md
+*-plan.md
+*-design.md
+db/
+cache/
+spectrograms/
+.cache/
+.task/*
+.vscode/*
+.mcp.json
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+tmp
+*.log
+*.log.*
+*.exe
+*.off
+*.local.md
+/AGENTS.override.md
+model/labels_en.txt
+model/labels_fi.txt
+output/soundscape.wav.txt
+output/soundscape.wav.csv
+birdnet.db
+birdnet.db-shm
+birdnet.db-wal
+/*.db
+/*.db-shm
+/*.db-wal
+birdnet.txt
+custom_confidence_list.txt
+node_modules
+Unraid/SUBMISSION.md
+frontend/node_modules
+frontend/dist/
+frontend/.svelte-kit
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/tests/.auth/
+frontend/coverage/
+frontend/playwright-report*.zip
+frontend/report/
+REFACTOR_CHANGELOG.md
+.worktrees/
+.leann/
+.codegraph/
+.serena/
+
+# Python bytecode caches (db-doctor and other tools/ scripts)
+__pycache__/
+*.pyc
+
+# Release-notes drafts are transient working files (deleted after each release);
+# they must never be committed. See the drafting-release-changelog skill.
+RELEASE_NOTES_DRAFT.md
+
+# Compiled Go test binaries (`go test -c`), which are easy to sweep in with `git add -A`
+*.test
+
+# Binaries built in the repository root by go build ./tools/release-manifest and
+# go build ./scripts/generate-multi-taxa; they must never be committed.
+/release-manifest
+/generate-multi-taxa

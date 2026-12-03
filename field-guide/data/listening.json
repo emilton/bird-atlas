@@ -1,0 +1,60 @@
+{
+  "norcar": {
+    "text": "Listen for a short run of clear whistles, often with the same phrase repeated. Both sexes sing. The much shorter, metallic chip you hear from a hedge is also part of the cardinal’s repertoire.",
+    "url": "https://www.allaboutbirds.org/guide/Northern_Cardinal/sounds/"
+  },
+  "bkcchi": {
+    "text": "The familiar chick-a-dee call and the whistled song sound quite different. Across much of its range, the song has two clear pitches, with the first higher than the next.",
+    "url": "https://www.allaboutbirds.org/guide/Black-capped_Chickadee/sounds"
+  },
+  "sancra": {
+    "text": "Even a distant flying flock can give itself away. The call carries a rolling rattle inside a trumpet-like note. Listen for several birds calling in succession.",
+    "url": "https://www.allaboutbirds.org/guide/Sandhill_Crane/sounds"
+  },
+  "comeid": {
+    "text": "A flock on calm water can sound surprisingly soft. Males give a carrying coo during courtship. Females use lower, repeated notes, and either sex can give a rough alarm call.",
+    "url": "https://www.allaboutbirds.org/guide/Common_Eider/sounds"
+  },
+  "amewoo": {
+    "text": "During the male’s display, listen for the buzzy peent from the ground. The twitter that follows as he climbs is produced by air moving past narrow outer wing feathers.",
+    "url": "https://www.allaboutbirds.org/guide/American_Woodcock/sounds"
+  },
+  "brdowl": {
+    "text": "Listen for the rhythm of the hoots and the longer final note. The familiar phrase “who cooks for you?” is a way to remember just one part of a pair’s vocal repertoire.",
+    "url": "https://www.allaboutbirds.org/guide/Barred_Owl/sounds"
+  },
+  "rewbla": {
+    "text": "The male’s song begins with short notes and finishes in a rough, ringing trill. A bird calling from a flock may give brief contact notes with little resemblance to that perched song.",
+    "url": "https://www.allaboutbirds.org/guide/Red-winged_Blackbird/sounds"
+  },
+  "comloo": {
+    "text": "A drawn-out wail can carry between loons that are trying to locate one another. A male uses a yodel to announce his territory. The wavering tremolo is another distinct call.",
+    "url": "https://www.allaboutbirds.org/guide/Common_Loon/sounds/"
+  },
+  "pipplo": {
+    "text": "Adults can exchange a quiet peep with each other or their young. A displaying male also gives a much more rapidly repeated call.",
+    "url": "https://www.allaboutbirds.org/guide/Piping_Plover/sounds"
+  },
+  "norfli": {
+    "text": "A flicker can announce itself with its bill as well as its voice. Both sexes drum against resonant wood or metal, striking rapidly for about a second at a time.",
+    "url": "https://www.allaboutbirds.org/guide/Northern_Flicker/sounds"
+  },
+  "lobmur": {
+    "text": "Audubon describes a sharp, high keer. Compared with the similar Marbled Murrelet, the note is shorter and pitched higher.",
+    "url": "https://www.audubon.org/field-guide/bird/long-billed-murrelet",
+    "source": "Audubon field guide"
+  },
+  "amerob": {
+    "heading": "Song",
+    "text": "The whistles rise and fall in short phrases. Listen for the brief silence between phrases in the Cape Cod recording. At dawn, robins often sing at a quicker pace.",
+    "source": "Cornell Lab of Ornithology · American Robin sounds",
+    "url": "https://www.allaboutbirds.org/guide/American_Robin/sounds",
+    "quotation": {
+      "text": "A loud cheery carol, “cheerily-cheerup, cheerily-cheerup,” often long continued.",
+      "author": "Chester A. Reed",
+      "title": "Chester A. Reed · Bird Guide: Land Birds East of the Rockies (1919), p. 206",
+      "url": "https://www.gutenberg.org/cache/epub/45630/pg45630-images.html#:~:text=761.%20Planesticus%20migratorius",
+      "credit": "Quoted from the American Robin entry, no. 761."
+    }
+  }
+}

@@ -1,0 +1,664 @@
+# BirdNET-Go configuration
+
+debug: false              # print debug messages, can help with problem solving
+
+# Centralized logging configuration
+logging:
+  default_level: info     # default log level: debug, info, warn, error
+  # Timezone for JSON file timestamps. Console output has no timestamps
+  # (journald/Docker adds them). Use "Local" for system timezone, "UTC",
+  # or IANA timezone name like "Europe/Helsinki", "America/New_York"
+  timezone: "Local"
+
+  # Console output configuration
+  # Note: Console uses human-readable text format without timestamps.
+  # When running as systemd service or Docker container, the execution
+  # environment adds timestamps automatically.
+  console:
+    enabled: true         # enable console output
+    level: info           # log level for console output
+
+  # Default file output configuration
+  # Note: File output uses JSON format with RFC3339 timestamps for
+  # machine parsing and log aggregation (ELK, Loki, etc.)
+  file_output:
+    enabled: true         # enable file output
+    path: logs/birdnet.log # default log file path
+    max_size: 100         # maximum size in MB before rotation
+    max_age: 30           # maximum age in days to keep old logs
+    max_rotated_files: 10 # maximum number of old log files to keep
+    compress: true        # compress rotated logs
+    level: info           # log level for file output
+
+  # Per-module output configuration
+  # Each module can have its own dedicated log file
+  # Sub-modules (e.g., analysis.processor) inherit from parent unless specified
+  modules:
+    # Core processing modules
+    analysis:
+      enabled: true
+      file_path: logs/analysis.log
+      level: info
+    birdnet:
+      enabled: true
+      file_path: logs/birdnet.log
+      level: info
+    audio:
+      enabled: true
+      file_path: logs/audio.log
+      level: info
+    datastore:
+      enabled: true
+      file_path: logs/datastore.log
+      level: info
+    spectrogram:
+      enabled: true
+      file_path: logs/spectrogram.log
+      level: info
+
+    # API and web modules
+    api:
+      enabled: true
+      file_path: logs/api.log
+      level: info
+    access:
+      enabled: true
+      file_path: logs/access.log
+      level: info
+    auth:
+      enabled: true
+      file_path: logs/auth.log
+      level: info
+    security:
+      enabled: true
+      file_path: logs/security.log
+      level: info
+
+    # Integration modules
+    mqtt:
+      enabled: false      # enable if using MQTT
+      file_path: logs/mqtt.log
+      level: info
+    birdweather:
+      enabled: false      # enable if using BirdWeather
+      file_path: logs/birdweather.log
+      level: info
+    weather:
+      enabled: false      # enable if using weather provider
+      file_path: logs/weather.log
+      level: info
+    ebird:
+      enabled: false      # enable if using eBird integration
+      file_path: logs/ebird.log
+      level: info
+
+    # System and support modules
+    backup:
+      enabled: true
+      file_path: logs/backup.log
+      level: info
+    config:
+      enabled: true
+      file_path: logs/config.log
+      level: info
+    diskmanager:
+      enabled: true
+      file_path: logs/diskmanager.log
+      level: info
+    events:
+      enabled: true
+      file_path: logs/events.log
+      level: info
+    imageprovider:
+      enabled: true
+      file_path: logs/imageprovider.log
+      level: info
+    monitor:
+      enabled: true
+      file_path: logs/monitor.log
+      level: info
+    notifications:
+      enabled: true
+      file_path: logs/notifications.log
+      level: info
+    securefs:
+      enabled: true
+      file_path: logs/securefs.log
+      level: info
+    support:
+      enabled: true
+      file_path: logs/support.log
+      level: info
+    telemetry:
+      enabled: true
+      file_path: logs/telemetry.log
+      level: info
+
+  # Per-module log level overrides (without separate files)
+  # Use this to adjust verbosity for specific modules
+  # Sub-modules can be specified with dot notation (e.g., analysis.processor)
+  module_levels:
+    # telemetry: warn     # reduce telemetry verbosity
+    # spectrogram: debug  # increase spectrogram verbosity for debugging
+    # analysis.processor: debug  # debug processor sub-module
+
+# Node specific settings
+main:
+  name: BirdNET-Go        # name of node, can be used to identify source of notes
+  timeas24h: true         # true for 24-hour time format, false for 12-hour time format
+
+# BirdNET model specific settings
+birdnet:
+  sensitivity: 1.0        # sigmoid sensitivity, 0.1 to 1.5
+  threshold: 0.7          # threshold for prediction confidence to report, 0.0 to 1.0
+  overlap: 1.5            # overlap between chunks, 0.0 to 2.9
+  threads: 0              # 0 to use all available CPU threads
+  locale: en-us           # language to use for labels
+  latitude: 00.000        # latitude of recording location for prediction filtering
+  longitude: 00.000       # longitude of recording location for prediction filtering
+  rangefilter:
+      model: latest       # model to use for range filter: "latest" or "legacy" for previous model; an installed BirdNET Geomodel v3.0 replaces the stock models
+      threshold: 0.01     # rangefilter species occurrence threshold
+  modelpath: ""           # path to external model file (empty for embedded)
+  labelpath: ""           # path to external label file (empty for embedded)
+  modelregion: auto       # regional model preference: auto (from coordinates), global (all species), or a region slug (e.g. iberia)
+  usexnnpack: true        # true to use XNNPACK delegate for inference acceleration
+  alternateminconfidence: 0.1 # lowest confidence (0 to 1) at which alternate predictions are stored, 0 stores all
+
+# Global acoustic model configuration. models.enabled is the authoritative, ordered list of
+# acoustic models to load; "birdnet" is the built-in BirdNET v2.4. Entries load in order, so
+# the first one loads first. An empty list means no acoustic model is loaded (a valid state).
+# Gallery-installed models are added here (e.g. perch_v2, birdnet_v3.0).
+models:
+  enabled:
+    - birdnet             # BirdNET v2.4 (built-in)
+
+# Optional taxonomy synonym overrides for image lookups.
+# Built-in mappings are always loaded first; entries below override/add to them.
+# Format: "old scientific name": "new scientific name"
+taxonomySynonyms:
+  # "Accipiter cooperii": "Astur cooperii"
+  # "Corvus monedula": "Coloeus monedula"
+
+# Realtime processing settings
+realtime:
+  interval: 15            # duplicate prediction interval in seconds
+  processingtime: false   # true to report processing time for each prediction
+  
+  audio:
+    sources:              # audio capture devices (multiple supported)
+      - name: "Sound Card 1"
+        device: "sysdefault"  # ALSA device ID (e.g., "sysdefault", "hw:0,0", "Loopback")
+        gain: 0               # input gain in dB (0 = no adjustment)
+        # model: ""           # AI model: "birdnet" (default), "perch_v2", "bat" (future)
+        # equalizer:          # per-source EQ (omit to use global)
+        # quiethours:         # per-source quiet hours
+    soundlevel:
+      enabled: false      # true to enable sound level monitoring
+      interval: 10        # measurement interval in seconds (min 5 recommended, lower values increase CPU load)
+    equalizer:
+      enabled: false
+      filters:
+        - type: HighPass
+          frequency: 100
+          passes: 0 
+        - type: LowPass
+          frequency: 15000
+          passes: 0 
+    quietHours:
+      enabled: false      # true to enable quiet hours (stop capture during specified times)
+      mode: fixed         # "fixed" for clock times, "solar" for sunrise/sunset based
+      startTime: "22:00"  # start of quiet period (HH:MM, fixed mode)
+      endTime: "06:00"    # end of quiet period (HH:MM, fixed mode)
+      startEvent: sunset  # solar event for start (solar mode): "sunrise" or "sunset"
+      startOffset: 0      # minutes offset from start event (solar mode, -180 to 180)
+      endEvent: sunrise   # solar event for end (solar mode): "sunrise" or "sunset"
+      endOffset: 0        # minutes offset from end event (solar mode, -180 to 180)
+    export:
+      enabled: true       # true to export audio clips containing indentified bird calls
+      debug: false        # true to enable audio export debug messages
+      path: clips/        # path to audio clip export directory
+      type: wav           # wav, flac, aac, opus, mp3. All formats are encoded natively; ffmpeg is not required.
+      ultrasonictype: flac # wav or flac only; used for bat/ultrasonic captures above 48 kHz (stored losslessly at full source rate)
+      bitrate: 96k        # bitrate for aac, mp3 and opus exports
+      retention:
+        policy: usage     # retention policy: none, age or usage
+        maxage: 30d       # age policy: maximum age of clips to keep before starting evictions
+        maxusage: 80%     # usage policy: percentage of disk usage to trigger eviction
+        minclips: 10      # minumum number of clips per species to keep before starting evictions
+        keepspectrograms: true # true to keep spectrograms even when clips are deleted
+        checkinterval: 15 # cleanup check interval in minutes (default: 15)
+
+
+  dashboard:
+    thumbnails:
+      debug: false        # true to enable debug mode for image provider
+      summary: true       # show thumbnails on summary table
+      recent: true        # show thumbnails on recent table
+      imageprovider: avicommons # preferred image provider: avicommons, wikimedia, auto
+      fallbackpolicy: none # fallback policy: none (no fallback), all (try all available providers)
+ 
+  dynamicthreshold:
+    enabled: true         # true to enable dynamic confidence threshold
+    trigger: 0.90         # dynamic threshold is activated on detections at this confidence level
+    min: 0.20             # dynamic threshold will not go lower than this
+    validhours: 24        # number of hours to consider for dynamic confidence
+
+  rtsp:
+    streams: []           # Audio streams for analysis
+    # Example stream configurations:
+    # streams:
+    #   - name: Front Yard Camera       # Required: unique name for this stream
+    #     url: rtsp://${RTSP_USER}:${RTSP_PASS}@192.168.1.10:554/stream
+    #     # Note: Use environment variables for credentials instead of hardcoding
+    #     type: rtsp                    # Stream type: rtsp, http, hls, rtmp, udp
+    #     transport: tcp                # Transport protocol: tcp or udp (rtsp/rtmp only)
+    #   - name: Backyard Microphone
+    #     url: http://192.168.1.20:8000/audio
+    #     type: http
+    #   - name: HLS Stream
+    #     url: https://camera.local/live/playlist.m3u8
+    #     type: hls
+    #   - name: RTMP Feed
+    #     url: rtmp://192.168.1.30/live/birdcam
+    #     type: rtmp
+    #     transport: tcp
+    #   - name: UDP Audio
+    #     url: udp://192.168.1.5:1234
+    #     type: udp
+    health:
+      healthydatathreshold: 60  # Seconds of data to consider stream healthy
+      monitoringinterval: 30    # Seconds between health checks
+  
+  log:
+    enabled: false        # true to enable OBS chat log
+    path: birdnet.txt     # path to OBS chat log
+
+  birdweather:
+    enabled: false        # true to enable birdweather uploads
+    locationaccuracy: 500 # accuracy of location in meters
+    debug: false          # true to enable birdweather api debug mode
+    id: ""                # birdweather ID
+    retrysettings:
+      enabled: true       # enable retry for failed submissions
+      maxretries: 3       # maximum number of retry attempts
+      initialdelay: 30    # initial delay before first retry in seconds
+      maxdelay: 600       # maximum delay between retries in seconds
+      backoffmultiplier: 2.0  # multiplier for exponential backoff
+
+  ebird:
+    enabled: false        # true to enable eBird API integration
+    apikey: ""            # eBird API key (get from https://ebird.org/api/keygen)
+    cachettl: 24          # cache time-to-live in hours (default: 24)
+    locale: "en"          # locale for eBird data (e.g., "en", "es", "fr")
+
+  weather:
+    provider: yrno
+    pollinterval: 60
+    debug: false
+    openweather:
+      apikey: ""        # OpenWeather API key
+      endpoint: "https://api.openweathermap.org/data/2.5/weather" # OpenWeather API endpoint
+      units: metric     # metric or imperial
+      language: en      # language code
+    pirateweather:
+      apikey: ""        # Pirate Weather API key
+      endpoint: "https://api.pirateweather.net/forecast" # Pirate Weather API endpoint
+
+  mqtt:
+    enabled: false        # true to enable MQTT
+    debug: false          # true to enable MQTT debug
+    broker: tcp://localhost:1883 # MQTT broker URL (tcp://, ssl://, tls://, or mqtts://)
+    topic: birdnet        # MQTT topic
+    username: birdnet     # MQTT username
+    password: secret      # MQTT password
+    retain: false         # true to retain messages
+    retrysettings:
+      enabled: true       # enable retry for failed publications
+      maxretries: 5       # maximum number of retry attempts
+      initialdelay: 30    # initial delay before first retry in seconds
+      maxdelay: 3600      # maximum delay between retries in seconds
+      backoffmultiplier: 2.0  # multiplier for exponential backoff
+      # retries apply to publish errors; while the broker is down, publishes are skipped, not queued or retried
+    tls:
+      insecureskipverify: false  # skip certificate verification (use with caution)
+      cacert: ""          # path to CA certificate file
+      clientcert: ""      # path to client certificate file
+      clientkey: ""       # path to client key file
+
+  privacyfilter:          # Privacy filter prevents audio clip saving if human voice 
+    enabled: true         # is detected durin audio capture
+    confidence: 0.05      # threshold for human voice detection
+
+  dogbarkfilter:
+    enabled: true
+    confidence: 0.1       # confidence threshold for dog bark detection
+    remember: 5           # number of minutes to remember dog barks
+
+  daylightfilter:
+    enabled: true
+    offset: 0             # hours to adjust daylight window; positive = shrink (lenient), negative = expand (strict)
+    species:              # species, families, orders, or genera to filter during daylight
+      - Strigiformes      # all owls (Strigidae + Tytonidae)
+
+  modelconsensus:
+    debug: false          # true to log each discard at info level, with the failed rule and the agreeing and eligible models
+    rules: []             # consensus rules, none means the filter is off
+    # Example: discard a Perch-only detection of one species when another model could have heard it.
+    # rules:
+    #   - species: [Fulica atra]   # empty list covers every species
+    #     models: [perch_v2]       # config IDs as in models.enabled; empty list means any model
+    #   - species: []              # an every-species rule needing two agreeing models
+    #     minmodels: 2             # 2 to 4, only for a rule without models
+
+  telemetry:
+    enabled: false         # true to enable Prometheus compatible telemetry endpoint
+    listen: "0.0.0.0:8090" # IP address and port to listen on
+
+  # System resource monitoring (thresholds managed by alerting rules)
+  monitoring:
+    enabled: true          # true to enable system resource monitoring
+    checkinterval: 60      # interval in seconds between resource checks
+    cpu:
+      enabled: true        # monitor CPU usage
+    memory:
+      enabled: true        # monitor memory usage
+    disk:
+      enabled: true        # monitor disk usage
+      paths:               # filesystem paths to monitor
+        - "/"              # root filesystem
+        # - "/home"        # add more paths as needed
+        # - "/var"
+
+  # Species-specific configurations
+  species:
+    include: []           # Always include these species regardless of confidence
+    exclude: []           # Always exclude these species regardless of confidence
+    config:
+
+webserver:
+  enabled: true           # true to enable web server
+  port: "8080"            # port for web server
+  allowembedding: false   # true to allow embedding in iframes (e.g., Home Assistant)
+  livestream:
+    debug: false
+    bitrate: 128          # bitrate for live stream in kbps (16-320)
+    samplerate: 48000     # sample rate for live stream in Hz
+    segmentlength: 2      # length of each HLS segment in seconds (1-30)
+    ffmpegloglevel: warning
+security:
+  # host is used for:
+  # - AutoTLS certificate generation (when autotls: true)
+  # - OAuth redirect URLs (when using social authentication)
+  # - Notification URLs in push notifications
+  #
+  # Set this to your public hostname when using a reverse proxy
+  # (e.g., "birdnet.home.arpa", "birdnet.example.com")
+  #
+  # Can also be set via BIRDNET_HOST environment variable
+  # Falls back to "localhost" if not configured (works for direct access only)
+  host: ""
+
+  # Base URL provides a complete external URL for reverse proxy setups
+  # When set, this URL is used as-is for:
+  # - Notification URLs in push notifications
+  # - OAuth redirect URLs (when using social authentication)
+  #
+  # This takes priority over host/autotls settings for URL generation
+  # Use this when your reverse proxy handles SSL termination
+  # (e.g., "https://birdnet.example.com" or "https://birdnet.home.arpa:8443")
+  #
+  # Can also be set via BIRDNET_URL environment variable
+  baseurl: ""
+
+  # AutoTLS enables automatic TLS certificate management via Let's Encrypt
+  # REQUIREMENTS:
+  # - host must be set to a valid domain name
+  # - Ports 80 and 443 must be accessible from the internet
+  # - Domain must point to this server's IP address
+  # - When using Docker, use docker-compose.autotls.yml instead of docker-compose.yml
+  autoTls: false
+  
+  # redirecttohttps forces HTTP connections to redirect to HTTPS
+  # Only works when autotls is enabled or manual TLS certificates are configured
+  redirecttohttps: false
+  sessionduration: 168h      # OAuth handshake cookie lifetime; no longer sets how long a browser stays signed in
+  allowsubnetbypass:
+    enabled: false           # true to disable OAuth in subnet
+    subnet: ""               # comma-separated list of CIDR ranges (e.g., "192.168.1.0/24,10.0.0.0/8")
+  # CIDR ranges of reverse proxies whose forwarded client-IP headers
+  # (CF-Connecting-IP, X-Forwarded-For, X-Real-IP) may be trusted. Loopback,
+  # link-local, and private addresses are always trusted, so a local cloudflared
+  # or same-host reverse proxy needs no entry here (subnet bypass is stricter, see below). Add a proxy that connects
+  # from a PUBLIC IP (e.g. Cloudflare's edge in front of a directly-exposed
+  # instance, or an external load balancer) so its headers are honored. The
+  # special value "cloudflare" expands to Cloudflare's published edge ranges.
+  # Multi-hop: for a chain such as an external load balancer in front of a local
+  # reverse proxy, list every intermediate proxy whose address appears in
+  # X-Forwarded-For (including private ones). Only explicitly listed hops are
+  # skipped when resolving the real client; otherwise the request is attributed
+  # to the nearest unlisted hop.
+  # Subnet bypass (allowsubnetbypass) honors a forwarded client address only from
+  # a proxy listed here, even a local or private one: list your reverse proxy's
+  # own address (not a range that also holds clients, since a client inside a
+  # listed range is trusted as a proxy and can name any address) if clients
+  # reach BirdNET-Go through it and should skip login. The proxy must append
+  # X-Forwarded-For or overwrite X-Real-IP, all client-IP headers it forwards (including True-Client-IP)
+  # must name the same client, and a Forwarded header is not accepted.
+  trustedproxies: []         # e.g. ["cloudflare"], ["203.0.113.0/24"] or a bare IP ["203.0.113.5"]
+  # Exact IP addresses of clients that reach BirdNET-Go directly over plain HTTP
+  # (for example another container calling http://birdnet-go:8080) and therefore
+  # need session cookies without the Secure attribute. Matched by connection
+  # address only; ranges are not accepted. Never list the address your reverse
+  # proxy or tunnel (such as cloudflared) connects from: with host networking or
+  # a native install a proxy on the same host connects from 127.0.0.1, ::1 or
+  # the host's own address, and with bridge networking from the container
+  # network gateway. Give the listed clients fixed addresses.
+  plainhttpsessionclients: [] # e.g. ["172.18.0.5"]
+  basicauth:
+    enabled: false           # true to enable basic auth
+    password: ""             # password hash for the settings interface
+    clientid: ""             # client id
+    clientsecret: ""         # if left empty, will be autogenerated
+    redirecturi: ""          # redirect uri prefix
+    authcodeexp: 10m           # authorization code expiration
+    accesstokenexp: 1h        # no longer sets how long a browser stays signed in
+  googleAuth:
+    enabled: false           # true to enable Google OAuth2
+    clientid: ""             # client id
+    clientsecret: ""         # client secret
+    userid: ""               # user id
+  githubAuth:
+    enabled: false           # true to enable GitHub OAuth2
+    clientid: ""             # client id
+    clientsecret: ""         # client secret
+    userid: ""               # user id
+  microsoftAuth:
+    enabled: false           # true to enable Microsoft Account OAuth2
+    clientid: ""             # client id from Azure App Registration
+    clientsecret: ""         # client secret
+    userid: ""               # user id
+
+# Ouput settings
+
+output:
+  file: {}                # file output is configured via CLI flags, not config
+  # Only one database is supported at a time
+  # if both are enabled, SQLite will be used.
+  sqlite:
+    enabled: true         # true to enable sqlite output
+    path: birdnet.db      # path to sqlite database
+  mysql:
+    enabled: false        # true to enable mysql output
+    username: birdnet     # mysql database username
+    password: secret      # mysql database user password
+    database: birdnet     # mysql database name
+    host: localhost       # mysql database host
+    port: "3306"          # mysql database port
+
+# Sentry telemetry configuration (opt-in, respects EU privacy laws)
+sentry:
+  enabled: false          # false by default, must be explicitly enabled by user (opt-in)
+
+# Developer diagnostics, off by default
+diagnostics:
+  profiling:
+    enabled: false        # true to serve Go pprof endpoints at /debug/pprof/ on the web server
+    # The pprof routes sit behind the web server's authentication. When no auth
+    # provider is configured, a token is generated here automatically once
+    # profiling is enabled, and must then be passed as ?token=... Keep it secret.
+    # token: ""
+
+    # Runtime sampling rates for the block and mutex profiles, both off by
+    # default and independent of the endpoint above: sampling costs CPU on the
+    # audio path whether or not anyone ever fetches a profile. The two use
+    # different units, and both sample less as the number grows. Edited here
+    # they apply at the next restart; changed through the settings API they
+    # apply immediately. See doc/PROFILING.md.
+    blockrate: 0          # ns of blocked time per sample; 0 disables. Try 10000
+    mutexfraction: 0      # report 1 in N contention events; 0 disables. Try 100
+
+# Notification settings
+notification:
+  templates:
+    newspecies:
+      title: "New Species: {{.CommonName}}"
+      message: "First detection of {{.CommonName}} ({{.ScientificName}}) with {{.ConfidencePercent}}% confidence at {{.DetectionTime}}. View: {{.DetectionURL}}"
+  push:
+    enabled: false
+    default_timeout: 30s
+    max_retries: 3
+    retry_delay: 5s
+
+    # Circuit breaker configuration
+    # Protects against cascading failures by temporarily blocking requests to failing providers
+    circuit_breaker:
+      enabled: true
+      max_failures: 5          # Number of consecutive failures before opening circuit
+      timeout: 30s             # Time to wait before attempting half-open state
+      half_open_max_requests: 1  # Number of test requests allowed in half-open state
+
+    # Health check configuration
+    # Periodically verifies provider availability and updates metrics
+    health_check:
+      enabled: true
+      interval: 60s  # How often to check provider health
+      timeout: 10s   # Timeout for each health check
+
+    # Rate limiting configuration
+    # Prevents overwhelming external APIs with too many requests
+    # Disabled by default - enable if you need additional DoS protection beyond circuit breakers
+    rate_limiting:
+      enabled: false           # Enable to activate rate limiting
+      requests_per_minute: 60  # Maximum average request rate
+      burst_size: 10           # Maximum burst capacity for spikes
+
+    providers:
+      - type: shoutrrr
+        enabled: false
+        name: "telegram-alerts"
+        urls:
+          - "telegram://<YOUR_BOT_TOKEN>@telegram?chats=<YOUR_CHAT_ID>"
+        timeout: 10s
+        filter:
+          types: ["error", "detection"]
+          priorities: ["critical", "high"]
+      - type: script
+        enabled: false
+        name: test-script
+        command: scripts/your-push-script.sh
+        args: ["ok"] # use ["fail"] to test non-zero exit
+        environment:
+        input_format: both    # Options: "json" (stdin only), "env" (env vars only), "both" (env + JSON stdin)
+        filter:
+          types: ["error", "warning", "info", "detection", "system"]
+          priorities: []
+          components: []
+          metadata_filters: {}
+            # Filter by confidence threshold (supports > and < operators)
+            # Examples:
+            #   confidence: ">0.8"   # Only notifications with >80% confidence
+            #   confidence: "<0.3"   # Only low-confidence notifications
+            #
+            # Other metadata fields use exact string matching:
+            #   species: "Northern Cardinal"
+            #   location: "backyard"
+      # Example 1: Webhook with Environment Variables (recommended for Docker/containers)
+      - type: webhook
+        enabled: false
+        name: "slack-webhook"
+        endpoints:
+          - url: "https://hooks.slack.com/services/YOUR/WEBHOOK/PATH"
+            auth:
+              type: bearer
+              token: "${SLACK_WEBHOOK_TOKEN}"  # Expands from environment variable
+        filter:
+          types: ["error", "detection"]
+
+      # Example 2: Webhook with File-based Secrets (recommended for Kubernetes/Docker Swarm)
+      # - type: webhook
+      #   enabled: false
+      #   name: "api-service"
+      #   endpoints:
+      #     - url: "https://api.example.com/webhooks/birdnet"
+      #       auth:
+      #         type: bearer
+      #         token_file: "/run/secrets/api_token"  # Read from mounted secret file
+
+      # Example 3: Multiple Endpoints with Failover
+      # - type: webhook
+      #   enabled: false
+      #   name: "multi-endpoint"
+      #   endpoints:
+      #     - url: "https://primary.example.com/webhook"
+      #       method: POST
+      #       timeout: 10s
+      #       auth:
+      #         type: bearer
+      #         token: "${PRIMARY_TOKEN}"
+      #     - url: "https://backup.example.com/webhook"
+      #       method: POST
+      #       timeout: 15s
+      #       auth:
+      #         type: basic
+      #         user: "${BACKUP_USER}"
+      #         pass_file: "/run/secrets/backup_pass"  # Mix env vars and files
+
+      # Example 4: Custom Authentication Headers
+      # - type: webhook
+      #   enabled: false
+      #   name: "custom-auth"
+      #   endpoints:
+      #     - url: "https://api.example.com/webhook"
+      #       headers:
+      #         X-Custom-Header: "value"
+      #       auth:
+      #         type: custom
+      #         header: "X-API-Key"
+      #         value: "${API_KEY}"  # Or use value_file for file-based secret
+
+      # Example 5: Custom JSON Template
+      # - type: webhook
+      #   enabled: false
+      #   name: "custom-format"
+      #   template: |
+      #     {
+      #       "event": "{{.Type}}",
+      #       "severity": "{{.Priority}}",
+      #       "title": "{{.Title}}",
+      #       "message": "{{.Message}}",
+      #       "timestamp": "{{.Timestamp}}"
+      #     }
+      #   endpoints:
+      #     - url: "https://api.example.com/events"
+      #       auth:
+      #         type: bearer
+      #         token: "${EVENT_API_TOKEN}"
+
+      # Security Best Practices:
+      # 1. NEVER commit secrets to git - use environment variables or file references
+      # 2. For Docker: docker run -e WEBHOOK_TOKEN=xyz birdnet-go
+      # 3. For Kubernetes: Mount secrets as files in /run/secrets/
+      # 4. For development: Create .env file (add to .gitignore!)
+      # 5. Use ${VAR:-default} syntax for optional env vars with defaults
+      # 6. Set file permissions to 0400 or 0600 for secret files

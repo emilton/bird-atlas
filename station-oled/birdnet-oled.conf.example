@@ -1,0 +1,7 @@
+# Set DATABASE and CLIPS to the active recorder's absolute paths on this Pi.
+DATABASE=/home/birdnet/.local/share/bird-atlas/observations.db
+CLIPS=/home/birdnet/.local/share/bird-atlas/clips
+BUILD_MANIFEST=/home/birdnet/birdnet-pi-test/build.json
+LABELS=/home/birdnet/birdnet-pi-test/internal/classifier/data/labels/V2.4/BirdNET_GLOBAL_6K_V2.4_Labels_en_us.txt
+ROTATION=90
+MODEL_VERSION=2.4
