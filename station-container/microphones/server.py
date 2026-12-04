@@ -27,6 +27,7 @@ import matches
 import playback
 import station_mode
 import detector_settings
+from browsing_priority import BrowsingPriority
 from station_activity import revision, serve_audio, recording_options, recording_transform, read_clip
 from datetime import datetime
 from hashlib import blake2s
@@ -39,6 +40,8 @@ wake = threading.Event()
 PREFIX_URL = "/api/microphones"
 SOCKET = BASE / "control.sock"
 closing = threading.Event()
+BROWSING = BrowsingPriority(BASE / "portal-presence.json")
+live_players = set()
 
 
 class Conflict(ValueError):
@@ -69,8 +72,10 @@ def public_authorization(headers):
 def catalog(details=False):
     configured = load()
     mode = station_mode.read()
+    browsing_paused = mode["embedded"] and BROWSING.leases.read()["paused"]
     if not details:
         return [{"id": k, "name": s["name"], "enabled": s["enabled"],
+                 "browsing_paused": bool(s["enabled"] and browsing_paused),
                  "running": k in workers and workers[k]["process"].poll() is None}
                 for k, s in configured.items() if not mode["embedded"] or k == mode["microphone"]]
     devices = display_devices(discover())
@@ -98,11 +103,14 @@ def catalog(details=False):
         else:
             state = "Waiting for recorder"
         restricted = mode["embedded"] and ident != mode["microphone"]
+        if browsing_paused:
+            state = "Paused for browsing"
         if restricted:
             state = "Disabled in embedded mode"
         result.append(dict(id=ident, saved=station, name=station["name"] if station else device["label"],
                            alternative=bool(device.get("alternative") and not station),
                            restricted=restricted,
+                           browsing_paused=bool(browsing_paused and not restricted),
                            connected=connected, state=state, enabled=bool(station and station["enabled"]),
                            detail="Camera audio stream" if ident == PRIMARY else device.get("detail", "Saved input"),
                            database="observations.db" if ident == PRIMARY else
@@ -156,7 +164,8 @@ def maintain():
                     for ident in list(workers):
                         stop_worker(ident)
                 previous_mode = mode
-                reconcile(config, discover() if usb_enabled else {}, held, profile, mode)
+                paused = BROWSING.paused(mode["embedded"])
+                reconcile(config, discover() if usb_enabled else {}, held, profile, mode, paused=paused)
                 active = {k: root_for(k) for k, w in workers.items() if w["process"].poll() is None}
             if len(active) > 1 or len(previous) > 1:
                 # Finish the last overlapping interval before entering single-input mode.
@@ -164,12 +173,14 @@ def maintain():
             previous = active
         except (OSError, ValueError, RuntimeError, sqlite3.Error, subprocess.SubprocessError) as error:
             print(f"Recorder maintenance: {error}", file=sys.stderr, flush=True)
-        wake.wait(15)
+        wake.wait(1 if BROWSING.owned else 15)
         wake.clear()
 
 
 def ticket(ident, replace=False):
     mode = station_mode.read()
+    if mode["embedded"] and BROWSING.leases.read()["paused"]:
+        raise Conflict("Live microphone monitoring is paused while browsing in embedded mode.")
     if mode["embedded"] and ident != mode["microphone"]:
         raise Conflict("Embedded mode allows the selected microphone only.")
     if ident != PRIMARY and ident not in discover():
@@ -192,6 +203,8 @@ def ticket(ident, replace=False):
 @contextmanager
 def capture(token, pcm):
     with LOCK:
+        if station_mode.read()["embedded"] and BROWSING.leases.read()["paused"]:
+            raise Conflict("Live microphone monitoring is paused while browsing in embedded mode.")
         grant = tickets.pop(token, None)
         if not grant or time.monotonic() > grant[1]:
             raise ValueError("The live feed link expired. Press Live feed again.")
@@ -216,7 +229,11 @@ def capture(token, pcm):
         encoding = ["-c:a", "pcm_s16be", "-f", "s16be"] if pcm else ["-c:a", "libmp3lame", "-b:a", "64k", "-f", "mp3"]
         args = ["ffmpeg", "-nostdin", "-loglevel", "error", *source, "-map", "0:a:0", "-vn", "-ac", "1",
                 "-ar", "24000", *encoding, "-flush_packets", "1", "pipe:1"]
-        player = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        with LOCK:
+            if stopped.is_set():
+                raise Conflict("The live microphone was paused.")
+            player = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+            live_players.add(player)
         yield stopped, player.stdout
     finally:
         try:
@@ -231,6 +248,7 @@ def capture(token, pcm):
                         player.wait()
         finally:
             with LOCK:
+                live_players.discard(player)
                 held.pop(ident, None)
                 listener_released.notify_all()
                 wake.set()
@@ -258,6 +276,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def do_POST(self):
+        if self.path == PREFIX_URL + "/presence":
+            return self.presence()
         # nginx verifies the owner's Tailscale identity and browser Origin before
         # setting this header. The owner's Unix socket is the only upstream listener.
         if self.headers.get("X-Atlas-Owner") != "1":
@@ -277,6 +297,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path == PREFIX_URL + "/settings":
                     if body["id"] == "station-mode":
                         mode = station_mode.write(body.get("mode"), self.headers.get("If-Match"), load())
+                        BROWSING.clear()
                         playback.set_enabled(not mode["embedded"])
                         # Release other live captures, and stop every old worker
                         # before acknowledging a newly restricted mode.
@@ -310,6 +331,37 @@ class Handler(BaseHTTPRequestHandler):
             self.json(400, {"error": str(e)})
         except (OSError, RuntimeError, subprocess.SubprocessError):
             self.json(503, {"error": "The microphone controls are unavailable."})
+
+    def presence(self):
+        # Browsing priority is automatic, bounded, and cannot change settings.
+        public = self.headers.get("X-Atlas-Public") == "1" and self.headers.get("Origin") == detector_settings.DASHBOARD
+        if self.headers.get("X-Atlas-Owner") != "1" and not public:
+            return self.json(403, {"error": "Use this station's website."})
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if self.headers.get_content_type() != "application/json" or not 0 < size <= 256:
+                raise ValueError("Expected a small browsing interaction request.")
+            body = json.loads(self.rfile.read(size))
+            if not isinstance(body, dict) or set(body) != {"session", "active"}:
+                raise ValueError("Expected a tab session and interaction state.")
+            with LOCK:
+                mode = station_mode.read()
+                status = BROWSING.leases.change(body["session"], body["active"], mode["embedded"])
+                if status["paused"]:
+                    tickets.clear()
+                    for _, stopped in held.values():
+                        stopped.set()
+                    for player in tuple(live_players):
+                        if player.poll() is None:
+                            player.terminate()
+                wake.set()
+            return self.json(200, status)
+        except OverflowError as error:
+            return self.json(429, {"error": str(error)})
+        except (ValueError, TypeError) as error:
+            return self.json(400, {"error": str(error)})
+        except OSError:
+            return self.json(503, {"error": "Browsing priority is unavailable."})
 
     def stream(self, token):
         pcm = self.headers.get("Accept", "").lower() == "audio/l16"

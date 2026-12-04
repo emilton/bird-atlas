@@ -31,7 +31,7 @@ globalThis.fetch = async (url, options) => {
 const origin = "https://public.example";
 const request = (path, options) => workerModule.default.fetch(new Request(origin + path, options));
 try {
-  for (const path of ["/", "/station-feed.js", "/clip.html?clip=primary%2F42", "/clip.js", "/clip.css", "/push.js", "/push-sw.js", "/manifest.json", "/api/push/config", "/atlas/guide-0123456789abcdef.css", "/atlas/species/norcar.html",
+  for (const path of ["/", "/atlas/preview-portraits.js", "/assets/ios-alerts-example.jpg?v=0123456789abcdef", "/station-feed.js", "/clip.html?clip=primary%2F42", "/clip.js", "/clip.css", "/push.js", "/push-sw.js", "/manifest.json", "/api/push/config", "/atlas/guide-0123456789abcdef.css", "/atlas/species/norcar.html",
                       "/api/activity/day", "/api/activity/register?from=2026-12-01&to=2026-12-01",
                       "/api/activity/calls?species=Columba+livia", "/api/status", "/api/display/current.png",
                       "/atlas/settings.html", "/api/detector", "/api/detector/history", "/api/microphones/stations",
@@ -40,6 +40,13 @@ try {
                       "/api/activity/clips/42", "/api/microphones/primary/clips/42", "/api/microphones/94cdf093b4465649/clips/42"]) {
     assert.equal((await request(path)).status, 200);
     assert.equal(new URL(forwarded.url).pathname + new URL(forwarded.url).search, "/live" + path);
+  }
+  if (process.argv[2]) {
+    const dashboard = JSON.parse(await readFile(resolve(process.argv[2]), "utf8"));
+    for (const name of Object.keys(dashboard.editions.private)) {
+      assert.equal((await request("/" + name)).status, 200, "Full release asset is not public: " + name);
+    }
+    console.log("Verified every full release asset against the public forwarding allowlist.");
   }
   assert.equal((await request("/api/activity/recordings/42", {
     headers: { Range: "bytes=0-43", Cookie: "private=example", Authorization: "example" }
@@ -53,7 +60,7 @@ try {
     assert.equal(forwarded.headers.has(name), false);
   }
   forwarded = null;
-  for (const path of ["/api/public/detector", "/settings-save", "/api/v2/settings", "/sample.js", "/live/api/status",
+  for (const path of ["/assets/other-example.jpg", "/api/public/detector", "/settings-save", "/api/v2/settings", "/sample.js", "/live/api/status",
                       "/api/microphones/all/clips/42", "/api/activity/clips/-1", "/api/activity/clips/1234567890123456789",
                       "/api/microphones/primary/clips/42/extra", "/clip.json"]) {
     assert.equal((await request(path)).status, 404);
@@ -68,7 +75,7 @@ try {
   assert.equal(new URL(forwarded.url).pathname, "/live/settings-save");
   assert.equal(forwarded.headers.get("If-Match"), "test");
   assert.equal(forwarded.headers.get("X-Bird-Atlas-Password"), "test");
-  for (const action of ["settings", "listen", "stop"]) {
+  for (const action of ["settings", "listen", "stop", "presence"]) {
     const path = "/api/microphones/" + action;
     assert.equal((await request(path, {method:"POST", headers:{Origin: "https://elsewhere.example"},body:"{}"})).status, 403);
     assert.equal((await request(path, {method:"POST", headers:{Origin:origin,"Content-Type":"application/json","X-Bird-Atlas-Password":"test","X-Atlas-Owner":"1"},body:"{}"})).status, 200);

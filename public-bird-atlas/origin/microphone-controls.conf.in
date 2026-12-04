@@ -1,6 +1,7 @@
-# Same controller and saved profile; online mutations require the station password.
+# Settings and live controls require the station password. Presence only renews
+# the bounded embedded browsing lease and cannot change saved configuration.
 location ~ "^/live/api/microphones/(settings|listen|stop)$" {
-    limit_req zone=atlas_saves burst=10 nodelay;
+    limit_req zone=atlas_save_posts burst=10 nodelay;
     limit_req_status 429;
     client_max_body_size 2k;
     rewrite ^/live(/api/.*)$ $1 break;
@@ -14,4 +15,19 @@ location ~ "^/live/api/microphones/(settings|listen|stop)$" {
     proxy_set_header X-Bird-Atlas-Password $http_x_bird_atlas_password;
     proxy_buffering off;
     proxy_read_timeout 70s;
+}
+location = /live/api/microphones/presence {
+    limit_req zone=atlas_presence burst=30 nodelay;
+    limit_req_status 429;
+    client_max_body_size 256;
+    rewrite ^/live(/api/.*)$ $1 break;
+    proxy_pass http://unix:__MICROPHONE_SOCKET__:;
+    proxy_pass_request_headers off;
+    proxy_set_header Host 127.0.0.1;
+    proxy_set_header Content-Type $content_type;
+    proxy_set_header Origin $http_origin;
+    proxy_set_header X-Atlas-Public 1;
+    proxy_set_header X-Atlas-Owner "";
+    proxy_buffering off;
+    proxy_read_timeout 10s;
 }

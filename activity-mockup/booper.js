@@ -18,6 +18,87 @@ function createBooper(atlasRoot) {
   let audioVersion = 0;
   let nextTimer;
   let upcoming;
+  let effectsContext, effectsOutput, poofBuffer;
+  const effectVoices = new Map();
+
+  function releaseEffect(source) {
+    const nodes = effectVoices.get(source);
+    if (!nodes) return;
+    effectVoices.delete(source);
+    for (const node of nodes) node.disconnect();
+  }
+  function stopEffects(suspend = false) {
+    for (const source of [...effectVoices.keys()]) {
+      try { source.stop(); } catch {}
+      releaseEffect(source);
+    }
+    if (suspend && effectsContext?.state === "running") effectsContext.suspend().catch(() => {});
+  }
+  function effectVoice(source, nodes, start, end) {
+    effectVoices.set(source, [source, ...nodes]);
+    source.onended = () => releaseEffect(source);
+    source.start(start);
+    source.stop(end);
+  }
+  function playFeedback(correct) {
+    if (!open || document.hidden) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    try {
+      if (!effectsContext || effectsContext.state === "closed") {
+        effectsContext = new AudioContext({latencyHint: "interactive"});
+        effectsOutput = effectsContext.createGain();
+        effectsOutput.gain.value = .35;
+        effectsOutput.connect(effectsContext.destination);
+        poofBuffer = null;
+      }
+      // This runs in the answer click so Safari can enable sound immediately.
+      effectsContext.resume().catch(() => {});
+      stopEffects();
+      const now = effectsContext.currentTime + .005;
+      if (correct) {
+        // A brief, gently staggered cluster of metallic windchime tones.
+        for (const [index, frequency] of [1046.5, 1568, 2093, 2637].entries()) {
+          const start = now + index * .055;
+          for (const [ratio, level, decay] of [[1, .18, .48], [2.76, .045, .28], [4.07, .015, .18]]) {
+            const tone = effectsContext.createOscillator(), envelope = effectsContext.createGain();
+            tone.type = "sine";
+            tone.frequency.setValueAtTime(frequency * ratio, start);
+            envelope.gain.setValueAtTime(.0001, start);
+            envelope.gain.linearRampToValueAtTime(level, start + .004);
+            envelope.gain.exponentialRampToValueAtTime(.0001, start + decay);
+            tone.connect(envelope);
+            envelope.connect(effectsOutput);
+            effectVoice(tone, [envelope], start, start + decay + .015);
+          }
+        }
+      } else {
+        // A soft puff of filtered air, with no buzzer or harsh impact.
+        if (!poofBuffer) {
+          poofBuffer = effectsContext.createBuffer(1, Math.ceil(effectsContext.sampleRate * .18), effectsContext.sampleRate);
+          const samples = poofBuffer.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        }
+        const air = effectsContext.createBufferSource(), filter = effectsContext.createBiquadFilter();
+        const envelope = effectsContext.createGain();
+        air.buffer = poofBuffer;
+        filter.type = "lowpass";
+        filter.Q.value = .7;
+        filter.frequency.setValueAtTime(1600, now);
+        filter.frequency.exponentialRampToValueAtTime(260, now + .17);
+        envelope.gain.setValueAtTime(.0001, now);
+        envelope.gain.linearRampToValueAtTime(.55, now + .012);
+        envelope.gain.exponentialRampToValueAtTime(.0001, now + .18);
+        air.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(effectsOutput);
+        effectVoice(air, [filter, envelope], now, now + .185);
+      }
+    } catch {
+      // Feedback audio is optional; a browser/audio failure must not stop play.
+      stopEffects();
+    }
+  }
 
   function cancelNext() {
     clearTimeout(nextTimer);
@@ -44,7 +125,7 @@ function createBooper(atlasRoot) {
   function stop() {
     audioVersion++;
     player.pause();
-    listen.textContent = "Listen again";
+    listen.textContent = "Play call again";
   }
   async function play() {
     if (!open || !answer || document.hidden) return;
@@ -54,12 +135,12 @@ function createBooper(atlasRoot) {
     try {
       await player.play();
       if (version !== audioVersion) return;
-      listen.textContent = "Replay the call";
+      listen.textContent = "Play call again";
     } catch (error) {
       if (version === audioVersion && error.name !== "AbortError") {
-        listen.textContent = "Listen to the call";
+        listen.textContent = "Play call again";
         message.textContent = error.name === "NotAllowedError" ?
-          "Tap Listen to start the call, then choose a bird." : "This recording could not play. Try Listen again.";
+          "Select Play call again to start the call, then choose a bird." : "This recording could not play. Select Play call again to retry.";
       }
     }
   }
@@ -71,12 +152,13 @@ function createBooper(atlasRoot) {
     }
     return copy;
   }
-  function prepareRound() {
+  function prepareRound(prefetch = false) {
     const pool = birds.filter(([code]) => code !== answer?.[0]);
     const choices = shuffled(pool.length >= 4 ? pool : birds).slice(0, 4);
     const portraits = choices.map(([code]) => {
       const image = new Image(256, 256);
       image.decoding = "async";
+      image.fetchPriority = prefetch ? "low" : "auto";
       image.src = atlasRoot + "species/emoji/" + code + ".png";
       image.decode?.().catch(() => {});
       return image;
@@ -86,8 +168,10 @@ function createBooper(atlasRoot) {
   function round(autoplay = false) {
     cancelNext();
     stop();
+    stopEffects();
     const {choices, portraits} = upcoming || prepareRound();
     upcoming = null;
+    for (const image of portraits) image.fetchPriority = "auto";
     if (choices.length < 4) {
       message.textContent = "Four bird recordings are needed to play.";
       listen.disabled = true;
@@ -96,7 +180,7 @@ function createBooper(atlasRoot) {
     answer = choices[Math.floor(Math.random() * choices.length)];
     solved = false;
     message.textContent = "Listen to the call, then choose a bird.";
-    listen.textContent = "Listen to the call";
+    listen.textContent = "Play call again";
     player.src = atlasRoot + "species/audio/" + answer[0] + ".mp3";
     glade.replaceChildren(...choices.map(([code, name, mass], index) => {
       const perch = document.createElement("div");
@@ -121,6 +205,7 @@ function createBooper(atlasRoot) {
       button.append(portrait, labelSlot);
       button.onclick = () => {
         if (solved || button.getAttribute("aria-disabled") === "true") return;
+        playFeedback(code === answer[0]);
         if (code !== answer[0]) {
           const cloud = document.createElement("span");
           cloud.className = "calling-cloud";
@@ -141,12 +226,14 @@ function createBooper(atlasRoot) {
           button.classList.add("calling-tried");
           button.setAttribute("aria-disabled", "true");
           button.tabIndex = -1;
-          message.textContent = "Try another bird. You can listen again!";
+          message.textContent = "Try another bird. You can play the call again!";
           if (document.activeElement === button)
             glade.querySelector('button:not([aria-disabled="true"])')?.focus({preventScroll: true});
           return;
         }
         solved = true;
+        // Only warm the next round once the player has answered this one.
+        upcoming = prepareRound(true);
         // Let the current call continue through the two-second answer reveal.
         if (player.paused || player.ended) play();
         button.classList.add("calling-correct");
@@ -159,7 +246,6 @@ function createBooper(atlasRoot) {
       return perch;
     }));
     if (autoplay) play();
-    upcoming = prepareRound();
   }
   function fullscreen() {
     const root = document.documentElement;
@@ -175,19 +261,22 @@ function createBooper(atlasRoot) {
   });
   player.addEventListener("error", () => {
     stop();
-    if (open) message.textContent = "This recording could not load. Try Listen again.";
+    if (open) message.textContent = "This recording could not load. Select Play call again to retry.";
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { stop(); cancelNext(); }
+    if (document.hidden) { stop(); stopEffects(true); cancelNext(); }
     else scheduleNext();
   });
-  window.addEventListener("pagehide", () => { stop(); cancelNext(); });
+  window.addEventListener("pagehide", () => { stop(); stopEffects(true); cancelNext(); });
   window.addEventListener("hashchange", event => {
     const oldHash = new URL(event.oldURL).hash;
     if (location.hash === "#booper" && oldHash && oldHash !== "#booper") previousHash = oldHash;
   });
   return {
     fullscreen,
+    prepare() {
+      if (!open && !upcoming && !document.hidden) upcoming = prepareRound(true);
+    },
     open() {
       if (open) return;
       open = true;
@@ -204,6 +293,7 @@ function createBooper(atlasRoot) {
       open = false;
       cancelNext();
       stop();
+      stopEffects(true);
       player.removeAttribute("src");
       player.load();
       document.title = previousTitle;

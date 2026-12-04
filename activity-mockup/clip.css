@@ -2,7 +2,7 @@
 .clip-state {color:var(--muted); margin-bottom:1rem}
 .shared-portrait {position:relative; isolation:isolate; background:#354e40; color:#fff; min-height:clamp(20rem,54vw,33rem); display:flex; align-items:flex-end}
 .shared-portrait img,.shared-portrait-shade {position:absolute; inset:0; width:100%; height:100%; z-index:-2}
-.shared-portrait img {display:block; object-fit:cover; object-position:center 35%}
+.shared-portrait img {display:block; object-fit:cover; object-position:center}
 .shared-portrait-shade {z-index:-1; background:linear-gradient(0deg,rgba(9,27,18,.92),rgba(9,27,18,.28) 55%,transparent 85%)}
 .no-photo .shared-portrait {min-height:16rem}
 .clip-title {padding:clamp(1.35rem,4vw,2.5rem); width:100%; text-shadow:0 1px 5px #26372b}

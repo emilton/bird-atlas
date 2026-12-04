@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -43,6 +44,22 @@ def write_pair(root, files, manifest):
 
 
 class DashboardTests(unittest.TestCase):
+    def test_online_request_budget_migration_is_idempotent_and_fails_closed_for_custom_limits(self):
+        template = (HERE.parent / "gateway/public.nginx.conf.in").read_text()
+        legacy = re.sub(r'    # Empty keys exempt reads; presence has its own browsing budget\.\n.*?'
+                        r'    limit_req_zone \$atlas_write_key zone=atlas_presence:1m rate=120r/m;\n','',template,flags=re.S)
+        self.assertNotIn('$atlas_write_key',legacy)
+        updated = installer.public_methods(legacy)
+        renderer = module("budget_renderer", HERE.parent / "gateway/render.py")
+        self.assertEqual(installer.public_methods(renderer.public_request_budgets(legacy)), updated)
+        self.assertEqual(installer.public_methods(updated),updated)
+        self.assertIn('limit_req_zone $atlas_write_key zone=atlas_save_posts:1m rate=12r/m;',updated)
+        self.assertIn('limit_req_zone $server_port zone=atlas_saves:1m rate=12r/m;',updated)
+        self.assertIn('"POST:/live/api/microphones/presence" 1;',updated)
+        for bad in (legacy.replace('rate=12r/m;','rate=20r/m;'), updated.replace('rate=120r/m;','rate=60r/m;')):
+            with self.assertRaisesRegex(ValueError,'request budgets'):
+                installer.public_methods(bad)
+
     @classmethod
     def setUpClass(cls):
         cls.files, cls.manifest = builder.dashboard_pair({})
@@ -91,12 +108,24 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('Phone alerts need this station’s own public HTTPS address.'.encode(), script)
         self.assertIn(b'<span id="push-online-row" hidden>', files["private"]["atlas/settings.html"])
 
+    def test_phone_setup_image_has_matching_packaged_and_online_routes(self):
+        import re
+        files, _ = builder.dashboard_pair({}, origin="https://station.example")
+        path = "assets/ios-alerts-example.jpg"
+        self.assertIn(path, files["private"])
+        self.assertIn(path.encode() + b"?v=", files["private"]["atlas/settings.html"])
+        rules = (HERE.parents[1] / "public-bird-atlas/origin/live-locations.conf").read_text()
+        pattern = re.search(r'location ~ "([^"]+)"', rules)[1]
+        self.assertRegex("/live/" + path, pattern)
+        self.assertRegex("/live/atlas/preview-portraits.js", pattern)
+        self.assertNotRegex("/live/assets/other-example.jpg", pattern)
+
     def test_game_audio_is_served_with_an_audio_mime_type(self):
         locations = installer.static_locations('/birds/', Path('/release/site'), ['atlas/species/audio/norcar.mp3'])
         self.assertIn('default_type audio/mpeg;', locations)
         self.assertIn('alias /release/site/atlas/species/audio/norcar.mp3;', locations)
 
-    def test_standalone_clip_owns_versioned_assets_without_dashboard_polling(self):
+    def test_standalone_clip_owns_versioned_assets_without_activity_feed(self):
         files, manifest = builder.dashboard_pair({}, origin="https://station.example")
         self.assertEqual(files["public"], files["private"])
         for edition, pages in files.items():
@@ -109,7 +138,10 @@ class DashboardTests(unittest.TestCase):
             self.assertIn(b'href="atlas/settings.html"', page)
             self.assertIn(b'href="atlas/index.html"', page)
             self.assertNotIn(b'../field-guide/', page)
-            self.assertNotIn(b'data-station-mode-support', page)
+            self.assertIn(b'data-station-mode-support', page)
+            self.assertIn(b'data-portal-presence', page)
+            self.assertIn(b'"watch":false', page)
+            self.assertIn(b'data-endpoint="/api/microphones/presence"', page)
             for name in ("activity.css", "clip.css", "clip.js"):
                 self.assertIn((name + '?v=' + manifest["editions"][edition][name][:16]).encode(), page)
             for name in (b'src="activity.js', b'src="station-feed.js', b'src="push.js', b'src="booper.js'):
@@ -145,7 +177,7 @@ class DashboardTests(unittest.TestCase):
         bird = {"emoji": "species/emoji/test.png", "photo": "species/images/test-aabb.jpg",
                 "recording": "species/audio/test.mp3", "nativeRange": {"path": "species/images/testrange-aabb.jpg"}}
         media = {"atlas/" + value: b"media" for value in (bird["emoji"], bird["photo"], bird["recording"],
-                    bird["nativeRange"]["path"], "species/images/test.jpg")}
+                    bird["nativeRange"]["path"])}
         builder.verify_guide_media({"private": media}, {"test": bird})
         for name in media:
             missing = {key: value for key, value in media.items() if key != name}
@@ -314,6 +346,9 @@ class DashboardTests(unittest.TestCase):
             obsolete.mkdir()
             (root / "current").symlink_to(previous)
             write_pair(payload, self.files, self.manifest)
+            stray = payload / "site/atlas/species/images/unused-legacy.jpg"
+            stray.parent.mkdir(parents=True, exist_ok=True)
+            stray.write_bytes(b"left over from a staging copy")
             for name in installer.RUNTIME_FILES:
                 for directory in (payload, previous):
                     (directory / name).write_text("unchanged runtime")
@@ -329,7 +364,10 @@ class DashboardTests(unittest.TestCase):
             old_public = f"# original rules\ninclude {base}/current/gateway/camera-history.conf;\n"
             private.write_text(old_private)
             public.write_text(old_public)
-            public.with_name("nginx.conf").write_text('map {\n        "POST:/live/settings-save" 1;\n}\n')
+            old_public_server = ('http {\n    limit_req_zone $server_port zone=atlas_saves:1m rate=12r/m;\n'
+                                 '    map "$request_method:$uri" $atlas_public_method {\n'
+                                 '        "POST:/live/settings-save" 1;\n    }\n}\n')
+            public.with_name("nginx.conf").write_text(old_public_server)
             overlay = (payload / "compose.yaml.in").read_text()
             for token, value in {"UID": os.getuid(), "GID": os.getgid(), "AUDIO_GID": 29,
                                  "STATE": root / "state", "RELEASE": previous, "ATLAS": old_atlas}.items():
@@ -361,6 +399,7 @@ class DashboardTests(unittest.TestCase):
                 self.assertEqual((root / "current").resolve(), previous)
                 self.assertEqual(private.read_text(), old_private)
                 self.assertEqual(public.read_text(), old_public)
+                self.assertEqual(public.with_name("nginx.conf").read_text(), old_public_server)
                 self.assertEqual(override.read_text(), old_override)
                 self.assertEqual((current_base / "gateway/render.py").read_text(), "old renderer")
                 self.assertTrue(obsolete.exists())
@@ -370,8 +409,12 @@ class DashboardTests(unittest.TestCase):
                 installer.install()
                 current = (root / "current").resolve()
                 release.validate_release(current)
+                self.assertFalse((current / "site/atlas/species/images/unused-legacy.jpg").exists())
                 self.assertIn(str(root / "current/public.conf"), public.read_text())
                 self.assertNotIn("camera-history.conf;", public.read_text())
+                self.assertIn('zone=atlas_save_posts:1m rate=12r/m;', public.with_name("nginx.conf").read_text())
+                self.assertIn('zone=atlas_presence:1m rate=120r/m;', public.with_name("nginx.conf").read_text())
+                self.assertIn('limit_req zone=atlas_save_posts', (current / "public.conf").read_text())
                 self.assertTrue(previous.exists())
                 self.assertFalse(obsolete.exists())
                 metadata = json.loads(next(base.glob("backups/*/previous.json")).read_text())

@@ -18,8 +18,37 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def remove_legacy_thumbnails(pages):
+    """Remove obsolete aliases only after checking the installed site's consumers."""
+    possible = {name for name in pages if re.fullmatch(r"atlas/species/images/[a-z0-9]+\.jpg", name)}
+    if not possible:
+        return []
+    catalog = pages.get("atlas/articles.json")
+    if not catalog:
+        return []
+    species = json.loads(catalog)["species"]
+    aliases = {"atlas/species/images/" + code + ".jpg" for code in species} & possible
+    if not aliases:
+        return []
+    codes = {Path(name).stem for name in aliases}
+    for name, data in pages.items():
+        if not name.endswith((".html", ".js", ".json", ".css", ".txt")):
+            continue
+        for match in re.finditer(rb'(?:species/)?images/([a-z0-9]+)\.jpg', data):
+            if match[1].decode() in codes:
+                raise ValueError("Legacy thumbnail is still referenced by " + name + ": " + match[1].decode())
+        if (re.search(rb'''(?:species/)?images/["']\s*\+\s*(?:encodeURIComponent\(\s*bird\.guide\s*\)|bird\.guide)\s*\+\s*["']\.jpg''', data)
+                or re.search(rb'(?:species/)?images/\$\{\s*bird\.guide\s*\}\.jpg', data)):
+            raise ValueError("Legacy thumbnail URLs are still constructed by " + name)
+    for name in aliases:
+        del pages[name]
+    return sorted(aliases)
+
+
 def release_manifest(files):
     """Stamp both editions from the complete paired build, including controls/media."""
+    for pages in files.values():
+        remove_legacy_thumbnails(pages)
     before = {edition: {name: digest(data) for name, data in sorted(pages.items())}
               for edition, pages in files.items()}
     revision = digest(json.dumps(before, sort_keys=True, separators=(",", ":")).encode())

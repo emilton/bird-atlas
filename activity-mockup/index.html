@@ -6,11 +6,26 @@
   <meta name="theme-color" content="#183c34">
   <title>Bird activity · Bird Atlas</title>
   <link rel="icon" href="assets/norcar.png">
+  <link rel="preload" as="image" href="assets/booper-woodland.png" fetchpriority="high" data-calling-background>
+  <script data-calling-warmup>
+  window.addEventListener("load", () => {
+    if (navigator.connection?.saveData) return;
+    setTimeout(() => {
+      const warm = () => {
+        if (!document.hidden && location.hash !== "#booper" && typeof callingGame === "function")
+          callingGame()?.prepare();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warm, {timeout: 2000});
+      else warm();
+    }, 1500);
+  }, {once: true});
+  </script>
   <link rel="stylesheet" href="../field-guide/assets/mast.css">
   <link rel="stylesheet" href="activity.css">
   <link rel="stylesheet" href="booper.css">
   <script defer src="sample.js"></script>
   <script defer src="booper.js"></script>
+  <script defer src="../field-guide/dist/preview-portraits.js"></script>
   <script defer src="activity.js"></script>
 </head>
 <body>
@@ -52,6 +67,10 @@
     </div>
     <div class="activity-summary"><h1 id="page-title" tabindex="-1">Daily detections</h1><p class="date"><span id="date-label"></span> · <span id="zone">Chicago local time</span></p></div>
   </div>
+  <form id="register-search-form" class="register-search" role="search" aria-label="Search recorded birds" hidden>
+    <input id="register-search" type="search" name="q" aria-label="Search recorded birds" placeholder="Search birds" autocomplete="off" aria-controls="species-register">
+    <button type="submit" aria-label="Search recorded birds"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+  </form>
   <noscript>Enable JavaScript in this browser to explore the sample observations.</noscript>
   <section class="card timeline" aria-labelledby="timeline-title">
     <div class="day-head"><h2 id="timeline-title"><label for="time-slider">Detections by hour</label></h2>
@@ -124,9 +143,9 @@
   <header class="booper-heading"><h1>Who’s Calling?</h1><p class="booper-message" role="status" aria-live="polite">Listen to the call, then choose a bird.</p></header>
   <div class="booper-glade" role="group" aria-label="Choose one of four birds"></div>
   <div class="calling-controls">
-    <button id="calling-listen" type="button">Listen to the call</button>
-    <button id="calling-next" type="button">Next bird</button>
     <button id="calling-exit" type="button">Back to birds</button>
+    <button id="calling-listen" type="button">Play call again</button>
+    <button id="calling-next" type="button">Next bird</button>
   </div>
   <audio id="booper-call" preload="none" playsinline></audio>
 </main>

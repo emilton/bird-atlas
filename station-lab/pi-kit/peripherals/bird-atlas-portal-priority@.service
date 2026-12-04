@@ -1,0 +1,17 @@
+[Unit]
+Description=Bird Atlas embedded portal priority for %i
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/bird-atlas-portal-priority/portal_priority.py run --user %i
+RuntimeDirectory=bird-atlas-portal-priority-%i
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=2s
+TimeoutStopSec=110s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   const origin = "__PUBLIC_ORIGIN__";
-  const starsKey = "bird-atlas-starred", tokenKey = "bird-atlas-push-token";
+  const starsKey = "bird-atlas-starred", tokenKey = "bird-atlas-push-token", offKey = "bird-atlas-push-off";
   const panel = document.getElementById("push-settings");
   const status = document.getElementById("push-status") || document.getElementById("star-status");
   const enable = document.getElementById("push-enable"), disable = document.getElementById("push-disable");
@@ -15,8 +15,8 @@
   let pushLoaded = false, pushDraft, pushEdited = false, reconnect = false;
   let configuration, registration, browserSubscription, token, password, subscribed = false, syncing = false;
   let starSaves = Promise.resolve();
-  let watching = false, starting;
-  try { token = localStorage.getItem(tokenKey); } catch {}
+  let watching = false, starting, reloadNeeded = false, optedOut = false, deviceSaving = false, deviceVersion = 0, cleanupWarning = "";
+  try { token = localStorage.getItem(tokenKey); optedOut = localStorage.getItem(offKey) === "1"; } catch {}
   const say = text => { if (status) status.textContent = text; };
   const permission = () => typeof Notification === "undefined" ? "default" : Notification.permission;
   async function within(promise, message) {
@@ -119,10 +119,11 @@
     enable.hidden = coordinated || subscribed || !registration; disable.hidden = coordinated || !subscribed; test.hidden = !subscribed;
     if (coordinated) {
       toggleRow.hidden = !pushLoaded || !registration;
-      toggle.disabled = !pushLoaded || !registration || !configuration || (permission() === "denied" && !subscribed);
+      toggle.disabled = deviceSaving || !pushLoaded || !registration || !configuration || (permission() === "denied" && !subscribed);
       toggle.checked = pushDraft ?? subscribed;
     }
-    enable.disabled = !registration || !configuration;
+    enable.disabled = deviceSaving || !registration || !configuration;
+    test.disabled = deviceSaving || (coordinated && pushEdited) || reconnect;
     const count = (configuration?.stars || localStars()).length;
     document.getElementById("push-star-count").textContent = count + (count === 1 ? " starred bird" : " starred birds");
   }
@@ -153,19 +154,30 @@
     }
     finally { syncing = false; }
   }
-  async function start() {
-    if (starting) return starting;
-    starting = load();
+  function deviceStatus() {
+    say(pushEdited ? "Unsaved alert changes. Choose Save changes at the bottom of Settings to turn alerts " + (pushDraft ? "on." : "off.") :
+      permission() === "denied" ? "Notifications are blocked. Allow them in this device’s notification settings, then reload alert settings." :
+      reconnect ? "This device already allows notifications. Save changes at the bottom of Settings to reconnect its bird alerts." :
+      subscribed ? "Alerts are on for starred birds. Choose Send test alert to check delivery on this device." :
+      cleanupWarning || (coordinated ? optedOut ? "Alerts are off on this device." :
+        "Turn on Alerts on this device below, then choose Save changes at the bottom of Settings." : "Alerts are off on this device."));
+  }
+  async function start(force = false) {
+    if (starting) { if (force) reloadNeeded = true; return starting; }
+    starting = (async () => {
+      do { reloadNeeded = false; await load(); } while (reloadNeeded && !document.hidden);
+    })();
     try { return await starting; } finally { starting = null; }
   }
   async function load() {
+    const version = deviceVersion;
     const loaded = await refresh();
     if (!watching) {
       watching = true;
       window.setInterval(() => { if (!document.hidden) (panel ? start() : refresh()); }, 30000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) (panel ? start() : refresh()); });
     }
-    if (!panel || !loaded) return;
+    if (!panel || !loaded || deviceSaving || version !== deviceVersion) return;
     if (location.origin !== origin || !window.isSecureContext) {
       say("Open online alert setup on this phone to enable notifications.");
       enable.hidden = true; return;
@@ -187,24 +199,23 @@
       }
       const previousToken = token;
       if (!pushLoaded) say("Checking this device’s saved notification subscription…");
-      browserSubscription = await within(registration.pushManager.getSubscription(),
+      const current = await within(registration.pushManager.getSubscription(),
         "This device’s saved notification subscription did not respond. Try Reload alert settings.");
       // Safari and an installed Home Screen app can retain different website
       // storage. Verify this browser's endpoint, not merely an old saved token.
-      if (!pushLoaded && browserSubscription && token) say("Checking this device’s saved alert enrollment…");
-      const enrolled = !!browserSubscription && !!token && (await request("status", {subscription:browserSubscription.toJSON()})).subscribed;
-      if (previousToken !== token) return; // A Save completed while the old status request was running.
+      if (!pushLoaded && current && token) say("Checking this device’s saved alert enrollment…");
+      const enrolled = !!current && !!token && (await request("status", {subscription:current.toJSON()})).subscribed;
+      if (deviceSaving || version !== deviceVersion || previousToken !== token) return;
+      browserSubscription = current;
       const dirty = pushEdited || (pushLoaded && pushDraft !== subscribed);
       subscribed = enrolled;
-      reconnect = !subscribed && permission() !== "denied" && !!browserSubscription;
+      reconnect = !optedOut && !subscribed && permission() !== "denied" && !!browserSubscription;
       if (!dirty) pushDraft = subscribed || reconnect;
       pushLoaded = true;
-      say(permission() === "denied" ? "Notifications are blocked. Allow them in this device’s notification settings, then reload alert settings." :
-        reconnect ? "This device already allows notifications. Save changes at the bottom of Settings to reconnect its bird alerts." :
-        subscribed ? "Alerts are on for starred birds. Choose Send test alert to check delivery on this device." :
-        coordinated ? "Turn on Alerts on this device below, then choose Save changes at the bottom of Settings." : "Alerts are off on this device.");
+      deviceStatus();
       buttons();
     } catch (error) {
+      if (deviceSaving || version !== deviceVersion) return;
       if (retry) retry.hidden = false;
       buttons(); say(error.message || "Could not load this device’s alerts. Reload alert settings to try again.");
     }
@@ -221,50 +232,63 @@
     const {subscription} = prepared;
     const result = await request("subscribe", {subscription:subscription.toJSON(), stars:localStars()});
     token = result.token;
-    try { localStorage.setItem(tokenKey, token); }
+    try { localStorage.setItem(tokenKey, token); localStorage.removeItem(offKey); }
     catch {
       await request("unsubscribe").catch(() => {}); token = null;
       throw Error("Allow website storage to save alerts on this device.");
     }
-    subscribed = true; pushDraft = true; pushEdited = false; reconnect = false; browserSubscription = subscription;
+    subscribed = true; pushDraft = true; pushEdited = false; reconnect = false; optedOut = false; cleanupWarning = ""; browserSubscription = subscription;
     await refresh(); buttons(); say("Alerts are on for starred birds.");
   }
   async function disableAlerts() {
-    if (subscribed) await request("unsubscribe");
-    subscribed = false; pushDraft = false; pushEdited = false; reconnect = false;
+    const confirmed = subscribed || optedOut || !browserSubscription;
+    if (subscribed) {
+      const result = await request("unsubscribe");
+      if (result.subscribed !== false) throw Error("The station did not confirm that alerts are off. Try saving again.");
+    }
+    cleanupWarning = "";
     try {
       const current = await registration.pushManager.getSubscription();
-      if (current) await current.unsubscribe();
+      if (current && await current.unsubscribe() === false) throw Error("The browser retained its notification subscription.");
     } catch {
-      say("Alerts are off. This browser could not remove its notification subscription.");
+      if (!confirmed) throw Error("This browser could not remove its notification subscription. Alerts could not be confirmed off; try saving again.");
+      cleanupWarning = "Alerts are off. This browser could not remove its notification subscription.";
     }
+    subscribed = false; pushDraft = false; pushEdited = false; reconnect = false; optedOut = true;
     browserSubscription = null; token = null;
-    try { localStorage.removeItem(tokenKey); } catch {}
-    buttons(); say("Alerts are off on this device.");
+    try { localStorage.setItem(offKey, "1"); localStorage.removeItem(tokenKey); }
+    catch { cleanupWarning = "Alerts are off. Allow website storage to remember this choice on this device."; }
+    buttons(); deviceStatus();
+    return cleanupWarning || undefined;
+  }
+  async function saveAlerts(enabled, prepared) {
+    deviceSaving = true; deviceVersion++; buttons();
+    try { return await (enabled ? enableAlerts(prepared) : disableAlerts()); }
+    finally { deviceSaving = false; deviceVersion++; buttons(); }
   }
   function cancelPrepared(prepared) {
     if (prepared?.subscription && !prepared.existed && !subscribed)
       return prepared.subscription.unsubscribe().catch(() => {});
   }
   if (coordinated) {
-    toggle.onchange = () => { pushDraft = toggle.checked; pushEdited = true; say("Unsaved changes."); };
+    toggle.onchange = () => { pushDraft = toggle.checked; pushEdited = true; buttons(); deviceStatus(); };
     settings.register("Phone alerts", {
       changed: () => pushLoaded && (pushEdited || pushDraft !== subscribed),
       validate() {
         if (!registration || !configuration) throw Error("Load phone alert settings before saving.");
         if (pushDraft && permission() === "denied") throw Error("Allow notifications in this device’s notification settings before saving alerts.");
       },
-      prepare: () => pushDraft ? prepareEnable() : undefined,
-      save: prepared => pushDraft ? enableAlerts(prepared) : disableAlerts(),
+      prepare: () => { deviceVersion++; return pushDraft ? prepareEnable() : undefined; },
+      save: prepared => saveAlerts(pushDraft, prepared),
       cancel: cancelPrepared
     });
   }
   if (panel) {
-    if (retry) retry.onclick = () => { retry.hidden = true; start(); };
+    if (retry) retry.onclick = () => { retry.hidden = true; start(true); };
     enable.onclick = async () => {
       enable.disabled = true;
       let prepared;
-      try { prepared = await prepareEnable(); await enableAlerts(prepared); }
+      try { prepared = await prepareEnable(); await saveAlerts(true, prepared); }
       catch (error) {
         await cancelPrepared(prepared);
         say(permission() === "denied" ? "Notifications are blocked. Allow them in this device's notification settings, then try again." : error.message);
@@ -272,7 +296,7 @@
     };
     disable.onclick = async () => {
       disable.disabled = true;
-      try { await disableAlerts(); }
+      try { await saveAlerts(false); }
       catch (error) { say(error.message); }
       finally { disable.disabled = false; buttons(); }
     };
@@ -280,13 +304,14 @@
       test.disabled = true;
       try { await request("test"); say("Test alert sent. Tap it to open a saved recording."); }
       catch (error) { say(error.message); }
-      finally { test.disabled = false; }
+      finally { buttons(); }
     };
   }
   window.addEventListener?.("storage", event => {
-    if (event.key !== tokenKey && event.key !== null) return;
-    try { token = localStorage.getItem(tokenKey); } catch { token = null; }
-    if (panel) start();
+    if (event.key !== tokenKey && event.key !== offKey && event.key !== null) return;
+    try { token = localStorage.getItem(tokenKey); optedOut = localStorage.getItem(offKey) === "1"; } catch { token = null; }
+    deviceVersion++;
+    if (panel) start(true);
   });
   start();
 })();

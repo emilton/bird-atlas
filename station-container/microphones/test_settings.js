@@ -8,18 +8,19 @@ const activity = path.join(__dirname, "../../activity-mockup");
 const read = name => fs.readFileSync(name, "utf8");
 const flush = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 
-async function settings({persistMic = true, failDetector = false, monitorDelay = false, hash = "", inputs, intercept, initialProfile, catalog} = {}) {
+async function settings({persistMic = true, failDetector = false, monitorDelay = false, hash = "", inputs, intercept, initialProfile, initialMode, catalog} = {}) {
   const html = read(activity + "/settings.html").replace('data-device="preview"', 'data-device="connected"')
     .replace('<!--microphone-settings-->', read(__dirname + "/settings.html"))
     .replace('<!--phone-alert-settings-->', read(__dirname + "/push-settings.html").replaceAll("__PUBLIC_ORIGIN__", "https://station.example"));
   const dom = new JSDOM(html, {url:"https://station.example/atlas/settings.html" + hash, runScripts:"outside-only", pretendToBeVisual:true});
   const win = dom.window, doc = win.document, calls = [];
-  const state = {mode:{embedded:false, microphone:"primary"}, mic:{name:"Garden", enabled:true},
+  const state = {mode:initialMode || {embedded:false, microphone:"primary"}, mic:{name:"Garden", enabled:true},
     profile:initialProfile || {window_s:3, overlap_s:.75, threshold:.6, species_thresholds:{}}, failDetector, checks:0,
     inputs:inputs && JSON.parse(JSON.stringify(inputs))};
   win.setInterval = () => 0;
   win.AbortSignal = AbortSignal;
   win.TextEncoder = TextEncoder;
+  win.TextDecoder = TextDecoder;
   win.matchMedia = () => ({matches:true});
   Object.defineProperty(win, "isSecureContext", {value:true});
   win.PushManager = function() {};
@@ -29,7 +30,8 @@ async function settings({persistMic = true, failDetector = false, monitorDelay =
     calls.push(["prompt", options.userVisibleOnly]); return Promise.resolve(subscription);
   }}};
   Object.defineProperty(win.navigator, "serviceWorker", {value:{register:async()=>{}, ready:Promise.resolve(registration)}});
-  const response = (value, ok = true, status = 200, etag = "saved-a") => ({ok, status, json:async()=>JSON.parse(JSON.stringify(value)), headers:{get:key=>key==="ETag"?etag:null}});
+  const response = (value, ok = true, status = 200, etag = "saved-a") => ({ok, status,
+    json:async()=>JSON.parse(JSON.stringify(value)), text:async()=>JSON.stringify(value), headers:{get:key=>key==="ETag"?etag:null}});
   win.fetch = async (url, options = {}) => {
     const body = options.body && JSON.parse(options.body);
     calls.push([url, options.method || "GET", body]);
@@ -296,5 +298,73 @@ test("public compressed-profile revisions allow consecutive bird saves while sta
     assert.equal(page.state.profile.species_thresholds["Bubo virginianus"],.73);
     assert.equal(slider().valueAsNumber,.81,"A conflict keeps the unsaved slider draft");
     assert.equal(sent.at(-1),tagB,"A real conflict must not strip or retry away the old revision");
+  } finally { page.close(); }
+});
+
+test("an explicitly browsing-paused microphone confirms Save immediately and explains unavailable live audio", async () => {
+  const page = await settings({initialMode:{embedded:true,microphone:"primary"},
+    intercept:async (url, options, state, response) => url === "/api/microphones/stations" ?
+      response([{id:"primary", ...state.mic, running:false, browsing_paused:true}]) : null});
+  try {
+    let button = page.doc.querySelector(".mic-row button");
+    assert.equal(button.disabled, true);
+    assert.match(page.doc.getElementById(button.getAttribute("aria-describedby")).textContent, /Live feed is unavailable while browsing in Embedded mode/);
+    page.doc.querySelector(".mic-row input[type=text]").value = "Garden microphone";
+    await page.save(); await flush();
+    assert.equal(page.state.mic.name, "Garden microphone");
+    assert.equal(page.calls.filter(([url])=>url==="/api/microphones/stations").length, 1);
+    assert.equal(page.doc.getElementById("status").textContent, "Changes saved.");
+    page.win.birdAtlasMode.read = () => ({embedded:false,microphone:"primary"});
+    page.win.birdAtlasModeDraft = () => ({embedded:false,microphone:"primary"});
+    page.win.dispatchEvent(new page.win.CustomEvent("bird-atlas-mode",{detail:{embedded:false,microphone:"primary"}}));
+    button = page.doc.querySelector(".mic-row button");
+    assert.equal(button.disabled, false);
+  } finally { page.close(); }
+});
+
+test("a recorder failure without explicit browsing pause retains the monitoring warning", async () => {
+  const page = await settings({intercept:async (url, options, state, response) =>
+    url === "/api/microphones/stations" ? response([{id:"primary", ...state.mic,running:false,browsing_paused:false}]) : null});
+  try {
+    page.win.setTimeout = callback => { queueMicrotask(callback); return 0; };
+    page.doc.querySelector(".mic-row input[type=text]").value = "Garden microphone";
+    await page.save(); await flush();
+    assert.equal(page.calls.filter(([url])=>url==="/api/microphones/stations").length, 12);
+    assert.match(page.doc.getElementById("status").textContent, /Monitoring is still updating/);
+  } finally { page.close(); }
+});
+
+test("an HTML 429 on microphone Save gives a retry message and preserves the saved configuration", async () => {
+  let limited = true;
+  const page = await settings({intercept:async (url, options) =>
+    limited && url === "/api/microphones/settings" && options.method === "POST" ?
+      new Response("<html><body>Too Many Requests</body></html>", {status:429, headers:{"Content-Type":"text/html"}}) : null});
+  try {
+    page.doc.querySelector(".mic-row input[type=text]").value = "Garden microphone";
+    await page.save(); await flush();
+    assert.match(page.doc.getElementById("status").textContent, /Too many station requests.*try again/);
+    assert.doesNotMatch(page.doc.getElementById("status").textContent, /pattern|SyntaxError|JSON|Unexpected token/);
+    assert.equal(page.state.mic.name, "Garden");
+    assert.equal(page.state.profile.threshold, .6);
+    limited = false;
+    await page.save(); await flush();
+    assert.equal(page.state.mic.name, "Garden microphone");
+    assert.equal(page.doc.getElementById("status").textContent, "Changes saved.");
+  } finally { page.close(); }
+});
+
+for (const [code, body, expected] of [
+  [429,"<html>Too Many Requests</html>",/Too many station requests/],
+  [503,"<html>Bad Gateway</html>",/temporarily unavailable/],
+  [200,"<html>A proxy login page</html>",/unexpected response/],
+  [200," ".repeat(65537),/unexpected response/]
+]) test("microphone refresh handles a non-JSON HTTP " + code + " response without a Safari parser error (" + body.length + " bytes)", async () => {
+  const page = await settings({intercept:async (url, options) => url === "/api/microphones/settings" && !options.body ?
+    new Response(body,{status:code,headers:{"Content-Type":"text/html"}}) : null});
+  try {
+    assert.match(page.doc.getElementById("mic-status").textContent, expected);
+    assert.doesNotMatch(page.doc.getElementById("mic-status").textContent, /pattern|SyntaxError|JSON|Unexpected token/);
+    assert.equal(page.state.mic.name,"Garden");
+    assert.equal(page.calls.some(([,method])=>method==="POST"),false);
   } finally { page.close(); }
 });

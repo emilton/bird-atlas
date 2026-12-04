@@ -45,14 +45,16 @@ def check_site(stream, species, markers):
         "__main__.py", "server.py", "station_activity.py", "activity-species.json",
         "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py",
         "station_mode.py", "playback.py",
+        "portal_presence.py", "portal_priority.py", "bird-atlas-portal-priority@.service",
         "detector-birds.json", "site/index.html", "site/activity.css", "site/activity.js",
         "site/clip.html", "site/clip.js", "site/clip.css",
+        "site/portal-presence.js",
         "site/station-feed.js", "site/assets/artwork.txt", "site/assets/booper-woodland.png",
         "site/assets/oled-example.png",
     }
     fixed.update("site/atlas/" + name for name in (
         "README.txt", "about.html", "articles.json", "credits.json", "index.html",
-        "index-boston.html", "index-chicago.html", "settings.html", "status.html"))
+        "index-boston.html", "index-chicago.html", "settings.html", "status.html", "preview-portraits.js"))
     for code in ("amegfi", "amerob", "bkcchi", "blujay", "dowwoo", "houfin", "moudov", "norcar", "rewbla", "whbnut"):
         for suffix in (".png", "-sound.png", "-sound-small.png"):
             fixed.add(f"site/assets/{code}{suffix}")
@@ -63,9 +65,11 @@ def check_site(stream, species, markers):
     spectrograms = {base + item["path"]: item["sha256"] for code, item in spectra.items() if code in species}
     for code in species:
         fixed.update(base + name for name in (f"{code}.html", f"emoji/{code}.png",
-                     f"emoji/{code}-32.png", f"images/{code}.jpg"))
+                     f"emoji/{code}-32.png"))
     photos = json.loads((ROOT / "field-guide/data/article-photos.json").read_text())
-    fixed.update(f"{base}images/{code}-{photo['sha256'][:16]}.jpg" for code, photo in photos.items())
+    photographs = {f"{base}images/{code}-{photo['sha256'][:16]}.jpg": photo["sha256"]
+                   for code, photo in photos.items()}
+    fixed.update(photographs)
 
     with ZipFile(stream) as site:
         if site.comment:
@@ -77,7 +81,7 @@ def check_site(stream, species, markers):
             if kind not in (0, stat.S_IFREG) or name in seen or member.extra or member.comment:
                 raise ValueError(f"unexpected website ZIP metadata or duplicate: {name!r}")
             seen.add(name)
-            if markers or name in recordings or name in spectrograms:
+            if markers or name in recordings or name in spectrograms or name in photographs:
                 data = site.read(member)
                 check_contents(data, markers, name)
             if name in recordings:
@@ -86,6 +90,9 @@ def check_site(stream, species, markers):
             elif name in spectrograms:
                 if sha256(data).hexdigest() != spectrograms[name]:
                     raise ValueError(f"spectrogram differs from its catalogued image: {name!r}")
+            elif name in photographs:
+                if sha256(data).hexdigest() != photographs[name]:
+                    raise ValueError(f"photograph differs from its catalogued image: {name!r}")
             elif name not in fixed:
                 if re.fullmatch(r"site/atlas/guide-[0-9a-f]{16}\.(css|js)", name):
                     continue

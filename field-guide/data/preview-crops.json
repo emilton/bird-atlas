@@ -1,0 +1,2954 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-04",
+  "description": "Visually reviewed head/eye focal points, in percent of each uncropped wiki photograph. Responsive previews place the focal point near the upper third and clamp to the photo edges.",
+  "photos": {
+    "acafly": {
+      "sha256": "e24f4b7f6941949aae542e474a38c5b1fd00f0d06188e88aeab52cd195d4faa0",
+      "focus": [
+        59,
+        32
+      ]
+    },
+    "aldfly": {
+      "sha256": "06ed71776320086b2baa6487e4c6316230826408c39f3cf4ac5ddfae03ae4e77",
+      "focus": [
+        43,
+        21
+      ]
+    },
+    "ambduc": {
+      "sha256": "bd3ec84ea717b788079f8e88db0a1b9a0328b93ef4895fdf439fa2a64f119f6c",
+      "focus": [
+        62,
+        50
+      ]
+    },
+    "ameavo": {
+      "sha256": "0e2cfa3b37caafd3ae3c73e18135ab3c4e2ead079a0a25db2fa954dd13cbe2e8",
+      "focus": [
+        56,
+        17
+      ]
+    },
+    "amebit": {
+      "sha256": "ba011fe49aede7de94e8eb85fb4f6dbc8660c11a191c18454b5c79cc79df73ff",
+      "focus": [
+        40,
+        15
+      ]
+    },
+    "amecro": {
+      "sha256": "35da6418228581b3d77522bba336b574936d42aea008fcff2d8a2ec1a5f92ae1",
+      "focus": [
+        44,
+        33
+      ]
+    },
+    "amegfi": {
+      "sha256": "bcf29f4a2ac9d9e609f1c2a329277b0fc0f85ec3b09bc9f4834c24e4993f7579",
+      "focus": [
+        62,
+        18
+      ]
+    },
+    "amekes": {
+      "sha256": "dc16aecb8e883c290e5c6d69a94391abb88b76aa6de7446c0f6cf6b1e41a5102",
+      "focus": [
+        52,
+        16
+      ]
+    },
+    "ameoys": {
+      "sha256": "4151b205b150ebf8cb7599518acb467ec7fa7e10e8ee7d1ec124ccbcb6a5a81e",
+      "focus": [
+        34,
+        26
+      ]
+    },
+    "amepip": {
+      "sha256": "5ea0cfa10c9116434f4d49d574f11bbd994bde6888aa4218900288cef9862d96",
+      "focus": [
+        46,
+        25
+      ]
+    },
+    "amered": {
+      "sha256": "979ef087a44feb39f478a47aedca3a9b8a85e29580d2c15089a22fd1168cd735",
+      "focus": [
+        62,
+        30
+      ]
+    },
+    "amerob": {
+      "sha256": "9a475e81fea7c7346f211ab89ad5b2328459722b497534471b87368dfc804eed",
+      "focus": [
+        62,
+        25
+      ]
+    },
+    "amewig": {
+      "sha256": "b48b57080bf397f0463f222038d449f4ba8173b2dfc00f65dd999a970ba5e4bb",
+      "focus": [
+        30,
+        36
+      ]
+    },
+    "amewoo": {
+      "sha256": "7a6b400a75109c11de68994eb39eb513ee0069c6dc1549cbf86bf42677164a0d",
+      "focus": [
+        50,
+        24
+      ]
+    },
+    "amgplo": {
+      "sha256": "1b3df2409dea424309ef35b4a9701428fd6dc591b80305e47232b329c4f0605d",
+      "focus": [
+        46,
+        25
+      ]
+    },
+    "amhgul1": {
+      "sha256": "558dbdeabfdab4da6d71f70b0772cf869af8d3ffbabf867fe43c67ccb2252dcc",
+      "focus": [
+        35,
+        24
+      ]
+    },
+    "amtspa": {
+      "sha256": "a050501942d8a3ccc865398ab74968368d3a43ac56d246fb208cea0c94f0212a",
+      "focus": [
+        54,
+        32
+      ]
+    },
+    "amwpel": {
+      "sha256": "6d0f84bd2af444aea6cfcf372721a13e23cf6a90567cebb9fbb8cb10f03b96b1",
+      "focus": [
+        53,
+        27
+      ]
+    },
+    "ancmur": {
+      "sha256": "43284e7fb708f9b482c345ec653eb363d2366c1834792524bd94e1b003013ff3",
+      "focus": [
+        58,
+        30
+      ]
+    },
+    "anhing": {
+      "sha256": "7e0552dd096328d3cd55b4547f936df1d4de55f2ef9111d96723a3ae1fc8f967",
+      "focus": [
+        37,
+        13
+      ]
+    },
+    "annhum": {
+      "sha256": "58c99363c3ed6e2bd5087eff8c230b52be70d7be42cab89b437bf2e9701fed8d",
+      "focus": [
+        50,
+        32
+      ]
+    },
+    "arcter": {
+      "sha256": "deb18b849e082516f165af5a252139ee57b908fd5e27a3b981534b770cc91a53",
+      "focus": [
+        68,
+        47
+      ]
+    },
+    "astfly": {
+      "sha256": "806ce84a323288ad7c7d4b1bf40072e4d480fb431ca5d70c52b6a55b58fb144e",
+      "focus": [
+        54,
+        32
+      ]
+    },
+    "babwar": {
+      "sha256": "0beedbbcb66a9a3291736b740f61e68e361b86cb1e00541aa588e7d1cf21ddb2",
+      "focus": [
+        43,
+        23
+      ]
+    },
+    "baisan": {
+      "sha256": "543eae7d9303c0a8cce5ad96077079b4fc92714ddb168792bcda8c17178be60d",
+      "focus": [
+        36,
+        30
+      ]
+    },
+    "baleag": {
+      "sha256": "4e78d1fffb1924d3df29e139aec17a69b2e1e23b062bc6cc724dfc5b3ed9cdc2",
+      "focus": [
+        50,
+        46
+      ]
+    },
+    "balori": {
+      "sha256": "f69190c25dd71b973aff8794756dfb08567750c4db5d75d6177b8b40dc67d6fa",
+      "focus": [
+        62,
+        24
+      ]
+    },
+    "banswa": {
+      "sha256": "506a65fabbe3b7ec151702effc9dd016af440597b9df9d69c0d35c3a9bbb6006",
+      "focus": [
+        58,
+        40
+      ]
+    },
+    "bargol": {
+      "sha256": "cbe79a958af7b7e5a72dbefff7dbc16a6a8abfdf8381f45657e6f9ff1a941f80",
+      "focus": [
+        32,
+        31
+      ]
+    },
+    "barswa": {
+      "sha256": "864369c387aa6005bfe38c52d6762028ad3532c9c6ac807501ecc293336805cd",
+      "focus": [
+        25,
+        27
+      ]
+    },
+    "batpig1": {
+      "sha256": "7fde8dfb4fb2f5c0e8fc9ed7b4366ff56ee5e2020a205a32e5cf4f03e7e3578a",
+      "focus": [
+        19,
+        24
+      ]
+    },
+    "bawwar": {
+      "sha256": "51302fceeef453e588ebb5e4b0db01c283c1396691f5daf154ecdcfa6b2b1f16",
+      "focus": [
+        35,
+        36
+      ]
+    },
+    "bbwduc": {
+      "sha256": "3595b2d4eba3c65944ed4831d8de512c3c14486713e5a9b851907667dba5d72c",
+      "focus": [
+        73,
+        44
+      ]
+    },
+    "bcnher": {
+      "sha256": "12a33c75dcf8503d3557b3c8c499ec0a6a1d1af6c5a0760e7f2c31de25316570",
+      "focus": [
+        30,
+        22
+      ]
+    },
+    "belkin1": {
+      "sha256": "9995b53a092ec4beab9ddbab7b743cce49e18446a153cf49d84c49968667beb0",
+      "focus": [
+        54,
+        28
+      ]
+    },
+    "belvir": {
+      "sha256": "e5759f8b0f9f8f46527327b0bf2872d1d056603bab27993465a18cbb2b4d0bdb",
+      "focus": [
+        52,
+        29
+      ]
+    },
+    "bewwre": {
+      "sha256": "3b932217373e104d79b5c5320da26d3c6c2e6c76b69f3c8c3f1418fc54967af7",
+      "focus": [
+        53,
+        33
+      ]
+    },
+    "bkbcuc": {
+      "sha256": "3e71a4b45e35b0c11c2c66023af90435ba28c71b002864c543851588024a5084",
+      "focus": [
+        57,
+        22
+      ]
+    },
+    "bkbmag1": {
+      "sha256": "69e8541c9bf6e883d242b17ffddcb2ea092efbca59b7acfa27f98cd49ab76a6f",
+      "focus": [
+        74,
+        22
+      ]
+    },
+    "bkbplo": {
+      "sha256": "b8a87c6161207f5130bacf84afde03073d92ac8a8f1c16981ee2b28c121113b7",
+      "focus": [
+        53,
+        40
+      ]
+    },
+    "bkbwar": {
+      "sha256": "0ae15c425f83c3b07f85bf2b16c657f38780bcc8a8467aa50081042649c6fed0",
+      "focus": [
+        47,
+        35
+      ]
+    },
+    "bkbwoo": {
+      "sha256": "2eb35da86d3d596f90d4216a3f128d3db0ee3b395427024c9b5af5bf715f9f19",
+      "focus": [
+        68,
+        29
+      ]
+    },
+    "bkcchi": {
+      "sha256": "7275f91b013902577943f0ad2bcf60c982cfb811cc5d81ce6980dc147c8d05bd",
+      "focus": [
+        38,
+        33
+      ]
+    },
+    "bkhgro": {
+      "sha256": "c258d7a50b8e0f19cd432e0ac32fa86789656a07c573f8d12956ca2b2d258429",
+      "focus": [
+        64,
+        24
+      ]
+    },
+    "bkhgul": {
+      "sha256": "6fb0e997151234d54182ab6eac885c62cf3fec7b2448ab81d9c6c8579f379605",
+      "focus": [
+        36,
+        22
+      ]
+    },
+    "bklkit": {
+      "sha256": "53d19b14e220cb0ffa91012b05aa4ffe49ba43c0abb6ef79fc8b0ab7317a1f4e",
+      "focus": [
+        32,
+        20
+      ]
+    },
+    "bknsti": {
+      "sha256": "ed16da122e09fd784e2a88c211c1bd43d0e64e7b953711d78360cfa639cc02d6",
+      "focus": [
+        58,
+        10
+      ]
+    },
+    "bkpwar": {
+      "sha256": "2be84d01529c9e975b32959d9878f58922c67ee19f7c7c90a8196d5316e37d0a",
+      "focus": [
+        34,
+        33
+      ]
+    },
+    "bktgul": {
+      "sha256": "f2447d3f4acb3de4d724bec8fa1dcc84613629f157ee8869da511198aeca574d",
+      "focus": [
+        54,
+        64
+      ]
+    },
+    "bktspa": {
+      "sha256": "bb8a7cd2d6a228a87291c1736fac5c0d205ec9ed605f575091e0762cbbd55b02",
+      "focus": [
+        59,
+        25
+      ]
+    },
+    "blkgui": {
+      "sha256": "01f20c943ddee2785c65b92b966ca5cf25019750fd14801a772eabccec4b0e02",
+      "focus": [
+        54,
+        32
+      ]
+    },
+    "blkrai": {
+      "sha256": "61af36abfb55e897ab094936e180021c899ace505a51c83c6f2f996d7a3a2796",
+      "focus": [
+        44,
+        26
+      ]
+    },
+    "blksco2": {
+      "sha256": "8f19cea639891f619c48b0f59c7faf3c6091372bd1938f648c1fef4ba8449e95",
+      "focus": [
+        54,
+        34
+      ]
+    },
+    "blkter": {
+      "sha256": "5277d1abe0d4697613c6c3370acfeb962c4e7b002bae520bc7ac23668bd6e023",
+      "focus": [
+        35,
+        34
+      ]
+    },
+    "blkvul": {
+      "sha256": "e37d139a62e40ffdb114bb21fb4511f21b758c0313ac79d830c7cf9d9530b973",
+      "focus": [
+        53,
+        43
+      ]
+    },
+    "blugrb1": {
+      "sha256": "417c71faa10af31c2b3ceb1638c1636b62b6b940b539ba5bf6141b801a9a92f6",
+      "focus": [
+        38,
+        14
+      ]
+    },
+    "blujay": {
+      "sha256": "40440e42e1030a83e0724912ee67bbf3f719daf414a29ee6a9fd772c76d3e7ff",
+      "focus": [
+        62,
+        20
+      ]
+    },
+    "bnhcow": {
+      "sha256": "a3a02acb5cbf3b3b46d497f07661c31354e8cc374abe0f645285d1edddc31e28",
+      "focus": [
+        56,
+        25
+      ]
+    },
+    "bnhnut": {
+      "sha256": "290a55ddd9645d81e55fcfb49e810be6d2918bacd631bc9c300a3781a21d3004",
+      "focus": [
+        70,
+        62
+      ]
+    },
+    "boboli": {
+      "sha256": "35849661b6460dce0feba7bc2314c8cd8af12073f5b0d93ed735f26ffeadc89e",
+      "focus": [
+        52,
+        24
+      ]
+    },
+    "bohwax": {
+      "sha256": "1e0bc66cdd1896415ce4937efc334c2f3b95de69966360ec89246fe0cfad8873",
+      "focus": [
+        67,
+        26
+      ]
+    },
+    "bongul": {
+      "sha256": "c21c8556fb5b75d0f5c70000dfa218643e98da82714e05f59b330d911b7a4313",
+      "focus": [
+        61,
+        65
+      ]
+    },
+    "brant": {
+      "sha256": "c17e840a0fc9f9d1a32e4f33dfe37f36c5984e49319d31165e5a5f495608a649",
+      "focus": [
+        45,
+        27
+      ]
+    },
+    "brbhum": {
+      "sha256": "d6050823fddb1394b7ad3bb590d34f0ffcea968defe18cf888b408cab4889117",
+      "focus": [
+        52,
+        28
+      ]
+    },
+    "brdowl": {
+      "sha256": "d50100a045b1437409b2906414cec4cb60a31ce99f2255bea58318a6da7020bc",
+      "focus": [
+        52,
+        30
+      ]
+    },
+    "brebla": {
+      "sha256": "ada85b93e39820eb6617faf58cd715047078a9d1b56b8a3dfb748bed94dc946f",
+      "focus": [
+        52,
+        25
+      ]
+    },
+    "brespa": {
+      "sha256": "6522ba6280a3c7512d3b2c4f89cebe80d03b2a6bea8797ef812180e6ee9af50d",
+      "focus": [
+        39,
+        28
+      ]
+    },
+    "brncre": {
+      "sha256": "e0c6a463703135050e81d0fe8ad00bea53ae978bc91a2202540e02ab8dc0b074",
+      "focus": [
+        61,
+        25
+      ]
+    },
+    "brnowl": {
+      "sha256": "4c7becb5afcc248013cb0f9c51288c10c77f9b00323d6a6a2a8ade1248248e45",
+      "focus": [
+        42,
+        43
+      ]
+    },
+    "brnpel": {
+      "sha256": "dfdf5bde9c1947793f1ae85418519f121de71af08734935a6d7325da0f0fd0a5",
+      "focus": [
+        56,
+        35
+      ]
+    },
+    "brnthr": {
+      "sha256": "3f0a25953974387ef5daba8f9cf8f522de19c97b74fb87a3bdf6fc0963990984",
+      "focus": [
+        27,
+        24
+      ]
+    },
+    "brwhaw": {
+      "sha256": "99db5131b37ecbc3fdcc2544cb15db80e040ff76a8cd7447b23428a39cccd3bf",
+      "focus": [
+        42,
+        27
+      ]
+    },
+    "btbwar": {
+      "sha256": "b9d429040a21b5a91e4595b23ea7acfeb017ef5e39aea2d3046c4e3fc03ac342",
+      "focus": [
+        43,
+        27
+      ]
+    },
+    "btnwar": {
+      "sha256": "b1d0deb6d489b4f39c8a82096218a84fac9f24a9bd6c41192ec16688618a6f5d",
+      "focus": [
+        35,
+        58
+      ]
+    },
+    "btywar": {
+      "sha256": "de3b879d086248508962c9a65a0049818c7bc995ebe051aa295e1c28450b093a",
+      "focus": [
+        45,
+        32
+      ]
+    },
+    "bubsan": {
+      "sha256": "13515571743d64e801715827a9fc7709f93b89c079cce2dd3fe3a91390ba2fa9",
+      "focus": [
+        71,
+        36
+      ]
+    },
+    "buffle": {
+      "sha256": "918809055b7c2023ee1d1cc17a98896b28f1a0bdfaa35d3e1d5920ddd8f2c6b7",
+      "focus": [
+        43,
+        43
+      ]
+    },
+    "buggna": {
+      "sha256": "415dff0fabca4d7e032ccc0c257adbca4a39e2899145c6a53241d51d81b7d2be",
+      "focus": [
+        60,
+        33
+      ]
+    },
+    "buhvir": {
+      "sha256": "bf7c615ee2f5d4f0184b1c6e81919905c0171e822910133c4924d6ed09b3a243",
+      "focus": [
+        66,
+        24
+      ]
+    },
+    "bulori": {
+      "sha256": "bed2f8aaae98c9cd4e21b88fc8262ef55feacb60b31a9bd5f3c7f63bce09fe57",
+      "focus": [
+        31,
+        28
+      ]
+    },
+    "burowl": {
+      "sha256": "27f1170e82ed47b06546e554156164264e331407237874eab9f83f9110e3405d",
+      "focus": [
+        50,
+        30
+      ]
+    },
+    "buwtea": {
+      "sha256": "0ee66d166f0ade001f00a866e61118626c8e2456ae24b4f65b1f7d66cea8f4a8",
+      "focus": [
+        42,
+        25
+      ]
+    },
+    "buwwar": {
+      "sha256": "b98f4d49a001c5e5764efacb483dbfde32dfabd9729ba0437ca0ad87f3968dd6",
+      "focus": [
+        76,
+        30
+      ]
+    },
+    "cacgoo1": {
+      "sha256": "4847d6dc777aac19d357544c8414db55c11f3653b5b7460de945a7bd287b88f6",
+      "focus": [
+        30,
+        34
+      ]
+    },
+    "calgul": {
+      "sha256": "744009719d9322933a38302409c7f280a6fdced65faea2d9d667eaf81f0eeb5d",
+      "focus": [
+        34,
+        15
+      ]
+    },
+    "camwar": {
+      "sha256": "9b909f75c8bfefec9fd33f2b5a07039d14e4c5e2bf8a3dceeb6877055d871099",
+      "focus": [
+        54,
+        36
+      ]
+    },
+    "cangoo": {
+      "sha256": "830dd4fd4cae9c2050ec5bd87a6f7c8a1653e3d504ef29a3ce9ebd64a04d2114",
+      "focus": [
+        73,
+        60
+      ]
+    },
+    "canvas": {
+      "sha256": "3fef80ea3ee48776b919534dc6565548c36edfed9ee3056c17c922b94619e53c",
+      "focus": [
+        40,
+        36
+      ]
+    },
+    "canwar": {
+      "sha256": "564c03bbde2131e10859fbffa841cdbb8b82e89b138fbda66c4685f0c924aa5a",
+      "focus": [
+        52,
+        54
+      ]
+    },
+    "carwre": {
+      "sha256": "76131d1837bdff06638faf98e5087c47b68d50d71803227c070f47c59faaf358",
+      "focus": [
+        43,
+        33
+      ]
+    },
+    "casspa": {
+      "sha256": "7d1e6d772df260eb73fa4e0dcca2210d68aabecd9ab3c8b07a96f2e1f45e537e",
+      "focus": [
+        54,
+        35
+      ]
+    },
+    "caster1": {
+      "sha256": "569b8de9812aedc5fef2ada28cccf15ff4493c711af7cd58852cf0618b443124",
+      "focus": [
+        24,
+        22
+      ]
+    },
+    "categr1": {
+      "sha256": "8a4205c48ab82ad6bcf1388df40e885e634a81130a638e4ab89ea6c4184ae98c",
+      "focus": [
+        69,
+        16
+      ]
+    },
+    "cavswa": {
+      "sha256": "f8bf06c97e853bdde97b0942dca8a9e67a2d6747d4f440cfd98eca8e45d57ee5",
+      "focus": [
+        45,
+        33
+      ]
+    },
+    "cedwax": {
+      "sha256": "df87bbbf7f1e74c1849ad9ac79e712e16a967519ee9e42aa23ac0e7026e9796e",
+      "focus": [
+        50,
+        30
+      ]
+    },
+    "cerwar": {
+      "sha256": "f535a063d8d8d6fc05fc6b22a14da0e28faab5cafa4fb2661629e323d9a9017a",
+      "focus": [
+        24,
+        43
+      ]
+    },
+    "chclon": {
+      "sha256": "880155cf28e2ce33161a3dc6132c259ffbccb6f76d048dc87f1a7747b9d92561",
+      "focus": [
+        36,
+        45
+      ]
+    },
+    "chispa": {
+      "sha256": "477377e1fb012c431ec2d4ce00f5ee4862b4c0a8c2c0404f38745914cd209ae9",
+      "focus": [
+        36,
+        30
+      ]
+    },
+    "chiswi": {
+      "sha256": "ab7e8d92a6d91ff14d3d43fad2516a3fcf5f89864568089d142d5990494c7a62",
+      "focus": [
+        50,
+        46
+      ]
+    },
+    "chswar": {
+      "sha256": "a3575bd46eddb9bb011e86990f9571853f6f4d3600353ba406ab0c984b64f89f",
+      "focus": [
+        27,
+        20
+      ]
+    },
+    "chwwid": {
+      "sha256": "dade2b168784c3e97b755c9727c4a2182aeeb3c6bd7661251fb2b9453449809a",
+      "focus": [
+        73,
+        25
+      ]
+    },
+    "cintea": {
+      "sha256": "34343ba8948545413f8c95c4d9df5462ef5331d0dea68bd0afeb803bc71ba69d",
+      "focus": [
+        40,
+        28
+      ]
+    },
+    "clarai11": {
+      "sha256": "20f20fcf38f6238e6f3175de3adbc8f95eab122349eb634bcbf8ea75babc5cd1",
+      "focus": [
+        41,
+        25
+      ]
+    },
+    "clcspa": {
+      "sha256": "435bda64d2c2d4f95860d0c394cfca745804cd26161832318efea91fb4383de4",
+      "focus": [
+        68,
+        24
+      ]
+    },
+    "cliswa": {
+      "sha256": "5e28f2be1c1c1b02fc9d1b24701e3fea3b0d9540a1326ea6da3e3c1c69b18c52",
+      "focus": [
+        58,
+        33
+      ]
+    },
+    "comeid": {
+      "sha256": "c4f69d7b3bbb45b98914adfcf7a31346bab17889a4b0a1ac34ea574170e562db",
+      "focus": [
+        49,
+        18
+      ]
+    },
+    "comgal1": {
+      "sha256": "6238b89d2d5c869f9529538b19136c9f490bad517904fb7f70bb6726faafc341",
+      "focus": [
+        38,
+        15
+      ]
+    },
+    "comgol": {
+      "sha256": "409d2defb5d3c68134ca6d0a56fc3ece1fa449e91783b2e79bec15b18b437078",
+      "focus": [
+        67,
+        41
+      ]
+    },
+    "comgra": {
+      "sha256": "b1a39e37bbc98d57e1153d74454a9d0261ec60b1995bc071621348a9ed44f0ad",
+      "focus": [
+        28,
+        23
+      ]
+    },
+    "comloo": {
+      "sha256": "b71e00329ded840686f3e38a220ad2af4c843e4e8c68dc433e90db8305f0461e",
+      "focus": [
+        29,
+        31
+      ]
+    },
+    "commer": {
+      "sha256": "63e795b1f903667d0091a8dbfa3ec949781399c092d25332c99c3e473a9502b7",
+      "focus": [
+        70,
+        37
+      ]
+    },
+    "comnig": {
+      "sha256": "b704cba241fd41c2e78a3a7e0598ec5ca1ce60df08a07284a3335ba2d2a5a8bc",
+      "focus": [
+        70,
+        29
+      ]
+    },
+    "comrav": {
+      "sha256": "5d01eb68f0a6dc83d36b94ba38b8471190ec94118a0a27868fb37d2cbdae705f",
+      "focus": [
+        68,
+        18
+      ]
+    },
+    "comter": {
+      "sha256": "651d92815e62d9795d9dc3155348780e892b845590ff313aaa0486eeccea6e80",
+      "focus": [
+        29,
+        30
+      ]
+    },
+    "comyel": {
+      "sha256": "5ac05a8634dae90705ae6d50c90f17a87f3b87ec0d6eff9ef05185ed48789a65",
+      "focus": [
+        36,
+        27
+      ]
+    },
+    "conwar": {
+      "sha256": "7b0386494849304f93e2fe39656cdd748c80245114182875f4699a46f451e43f",
+      "focus": [
+        59,
+        36
+      ]
+    },
+    "coohaw": {
+      "sha256": "329b51fc92db1f61b6b4a66718220361979f1d4164eeec121bb73cc70ead0918",
+      "focus": [
+        78,
+        31
+      ]
+    },
+    "cursan": {
+      "sha256": "0c93c31d47185614a40f64bdb0941bc604d9d6f0fcf83e38e766d1ce964f838d",
+      "focus": [
+        63,
+        35
+      ]
+    },
+    "daejun": {
+      "sha256": "4afb89ecfca9061e7f0edafecaf4897ae85085143ff94e836cbf0ec0433d7d24",
+      "focus": [
+        32,
+        25
+      ]
+    },
+    "dickci": {
+      "sha256": "3bf99f5a2bf8a042988486e11f2e4dce11b11c4d74f25a6d6269cb0d21b62ad1",
+      "focus": [
+        63,
+        33
+      ]
+    },
+    "doccor": {
+      "sha256": "98a97ff9a8a2755c7c732251510fb9b7882a9d9e7143fdc8a5ce6c3f9d5d00cd",
+      "focus": [
+        62,
+        18
+      ]
+    },
+    "dowwoo": {
+      "sha256": "87371babaaa7a02eefa9ec58d98b19152a927252cb7ee8f2b4db1863e3dfa35a",
+      "focus": [
+        72,
+        20
+      ]
+    },
+    "dunlin": {
+      "sha256": "dc9a66b750eefa562594abee75a1b56686a8c7616e8cd2d766c56be5390f7e46",
+      "focus": [
+        40,
+        38
+      ]
+    },
+    "eargre": {
+      "sha256": "4e623c3bbf1b49ab3ffbf5a217edc3456d114efa8cc46ca76f406bbf704816d1",
+      "focus": [
+        28,
+        38
+      ]
+    },
+    "easblu": {
+      "sha256": "f318293e4055c3f9b06d8ba20c844cb340d730be6581bcd5746436a0ebd1e014",
+      "focus": [
+        48,
+        20
+      ]
+    },
+    "easkin": {
+      "sha256": "0f2df2a70e75945c4949a2a6be6aec4332d880a667ea596a57113f53f7c219b8",
+      "focus": [
+        43,
+        22
+      ]
+    },
+    "easmea": {
+      "sha256": "1ec043f8bf7f93682ad1aa7c9c50237c104c06230c56c05342f727b6a46d8197",
+      "focus": [
+        56,
+        35
+      ]
+    },
+    "easowl1": {
+      "sha256": "960c1fb201fb9b31ecb706236bb3635383a3fb6d603be87f447aef231f0a528b",
+      "focus": [
+        43,
+        26
+      ]
+    },
+    "easpho": {
+      "sha256": "2a99efa0cf670a16f67a20352493ee9c6079af642568f203a94a17a7a4ea34fc",
+      "focus": [
+        33,
+        26
+      ]
+    },
+    "eastow": {
+      "sha256": "446f616ecb1d6d3b64f6052df6b83878baa196a668365cc55963b3018a8a574b",
+      "focus": [
+        56,
+        34
+      ]
+    },
+    "easwpw1": {
+      "sha256": "42e40406461880ac8e70750348a92177d39af1350f4cec85db935656f543acbc",
+      "focus": [
+        26,
+        40
+      ]
+    },
+    "eawpew": {
+      "sha256": "4240c96d013960f4c2521cd93fd9faf5066419cedf03f618c88f18375728e5ca",
+      "focus": [
+        44,
+        33
+      ]
+    },
+    "eawvir1": {
+      "sha256": "064081d0cffdaa4e9f683a77da2206f7cb7b7678e8b3d2591b0ffcdbb11485c4",
+      "focus": [
+        41,
+        26
+      ]
+    },
+    "eucdov": {
+      "sha256": "6e9a64c5e0b75f52709873cd3c0bc36aaea885d0e64b26cb1bc623273f0d513c",
+      "focus": [
+        67,
+        25
+      ]
+    },
+    "eursta": {
+      "sha256": "4830c730b2f9cb1445c6b2539b645db9203d1ed4ef15a2fd5f1b783c3c11b9bd",
+      "focus": [
+        50,
+        22
+      ]
+    },
+    "eurwig": {
+      "sha256": "305908c48987d4f9f1c7ae7030582e8fc82421b42bdb9d7a47e50178bec77aff",
+      "focus": [
+        28,
+        40
+      ]
+    },
+    "eutspa": {
+      "sha256": "95d6322cb3c6436ab33f42a035e1a64529acfa059acfaf904fda96ddd42145d7",
+      "focus": [
+        65,
+        22
+      ]
+    },
+    "evegro": {
+      "sha256": "d7d16c1bc29d76c39c204bc8fe930022e72a6146b2aad31250389e7d68faab93",
+      "focus": [
+        50,
+        29
+      ]
+    },
+    "ferhaw": {
+      "sha256": "92bbf414778f21d58123b67561334cf69fa15271ab9fe9f98059a14ee27f35df",
+      "focus": [
+        50,
+        31
+      ]
+    },
+    "fiespa": {
+      "sha256": "9e1c66a48063b66c138626cb584a26d02a1f5d5d537efab3285dd62c62c7f46f",
+      "focus": [
+        29,
+        25
+      ]
+    },
+    "fiscro": {
+      "sha256": "79f7738970fad757e7c6f6038433f21eec073ea9538b3c963dfb003d626381db",
+      "focus": [
+        43,
+        17
+      ]
+    },
+    "forter": {
+      "sha256": "a9c834f444fd15c2b0fc583beccb4a2d325bcb97122e6b57b349ab1fdaf18d0a",
+      "focus": [
+        30,
+        28
+      ]
+    },
+    "fotfly": {
+      "sha256": "350a7a3db31d6d6a21b86bfdab4e0119e525d01c4d00b8a5333e32c3730afaa6",
+      "focus": [
+        25,
+        40
+      ]
+    },
+    "foxspa": {
+      "sha256": "c2fc371ae5568bb6b18c58a24fde1433f39979d977cfa202b9f842aa859aaa42",
+      "focus": [
+        37,
+        33
+      ]
+    },
+    "fragul": {
+      "sha256": "ac1b32f2bd0143f8fbd208f2595e4b2226d8353acc06bbefd94db04193d29958",
+      "focus": [
+        51,
+        43
+      ]
+    },
+    "fuwduc": {
+      "sha256": "cb493ac58ceaef456347ba8fe6a581d7a51b2c4fd9bbe76c94908dd3b9cdb6a9",
+      "focus": [
+        31,
+        29
+      ]
+    },
+    "gadwal": {
+      "sha256": "9305b1591b9413771a5084100008afcde49e1111abeaa90f6ed1b1b8b013f459",
+      "focus": [
+        37,
+        30
+      ]
+    },
+    "gargan": {
+      "sha256": "cd6a26f09d39e83ee88477fb2e302883ec9b626ce5e4993a2a7c281c66ddb22f",
+      "focus": [
+        36,
+        34
+      ]
+    },
+    "gbbgul": {
+      "sha256": "8bfa85ef850d843ce4785e448dd19fc8cfab522eccdbc1a3816db97d9b05974c",
+      "focus": [
+        34,
+        23
+      ]
+    },
+    "gcrfin": {
+      "sha256": "f0115ecceac741704e4cf7bcf2eab46662616a52778f2ecccbf7590174079e10",
+      "focus": [
+        61,
+        35
+      ]
+    },
+    "glagul": {
+      "sha256": "be91ee9dc609868e2bc7447b8146fa9d4da7bab5dc4e11fd8b2440098b27076c",
+      "focus": [
+        65,
+        42
+      ]
+    },
+    "gloibi": {
+      "sha256": "96138ea6b6561d9b49ed64ef278bd26a6d3eb3ce88288e5ca860432268856d7f",
+      "focus": [
+        39,
+        37
+      ]
+    },
+    "glwgul": {
+      "sha256": "d9b00127bbd172dcf7a6a30fdd78859f23c51536c264ee4b5a965f0d4fb5700b",
+      "focus": [
+        50,
+        34
+      ]
+    },
+    "gnttow": {
+      "sha256": "b66b71204de0d06f3266c5023f28f3dbd4572ffb671d912db990524edaba74ef",
+      "focus": [
+        50,
+        35
+      ]
+    },
+    "gnwtea": {
+      "sha256": "92f629700b468a77a484ffcb780fb5dfbe6467ec7fcc505cfc2d08515fc85bed",
+      "focus": [
+        39,
+        37
+      ]
+    },
+    "gockin": {
+      "sha256": "de44d0cd3fc67fc5adaade08c70309dbcca437a52913c9b698e847cfec0ac7d6",
+      "focus": [
+        50,
+        30
+      ]
+    },
+    "gocspa": {
+      "sha256": "3e3d07606d273a78b5074f1b4124428ad934d3319e0fafc774a530e32ee0c6cb",
+      "focus": [
+        71,
+        35
+      ]
+    },
+    "goleag": {
+      "sha256": "476f514b289fdd8023087f152b1711e63a5ede8107580fb0b45fca8e15bbcc31",
+      "focus": [
+        74,
+        58
+      ]
+    },
+    "gowwar": {
+      "sha256": "50bf8284b228fc25c9a4da382ebeee48ef9157080f35f1153339d3fa29b8e476",
+      "focus": [
+        42,
+        26
+      ]
+    },
+    "graspa": {
+      "sha256": "0f21a1649aee9ac838632725084b25a321349c23e37381b7bccb288c186e8a74",
+      "focus": [
+        56,
+        38
+      ]
+    },
+    "grbani": {
+      "sha256": "31e20c60f0e3696ff38e2e404357d35bee75d731b947a2fb1be41f4e1881968e",
+      "focus": [
+        31,
+        20
+      ]
+    },
+    "grbher3": {
+      "sha256": "38e9f37da5aeedd17163780e3d6400e3e3c960a3df056f82bf9564717db2d2de",
+      "focus": [
+        49,
+        23
+      ]
+    },
+    "grcfly": {
+      "sha256": "542ef17ce88439048b1799ca3c45436ceacb932afbf20fd193e7fe552f29660e",
+      "focus": [
+        41,
+        26
+      ]
+    },
+    "grecor": {
+      "sha256": "e9495c3433f99330a7edf24cf36249ac9c6f221ff60a4c31781eb0a76c7c6276",
+      "focus": [
+        34,
+        24
+      ]
+    },
+    "greegr": {
+      "sha256": "56ef855ba9794ee9e01ad19b8758b736c34ba58b0479a495f4cc3c2b75ff0175",
+      "focus": [
+        55,
+        23
+      ]
+    },
+    "grekis": {
+      "sha256": "a505313f27bf27f2811888ff00cb5892d06255e6eb10282d3b403c47c29aca08",
+      "focus": [
+        49,
+        16
+      ]
+    },
+    "gresca": {
+      "sha256": "c97cbed71e5fe7987e4ae32108988bfb98c6a907fedff84cbfd90ce304ebd385",
+      "focus": [
+        34,
+        40
+      ]
+    },
+    "greyel": {
+      "sha256": "68323df9066f766edf57604224fc642a8aefee862acf97bd0b4f32f0e4ceae0c",
+      "focus": [
+        48,
+        29
+      ]
+    },
+    "grhowl": {
+      "sha256": "b90585b5dee0753cc552fe0e621ad62f78642092b6c7601db547871310a7dca8",
+      "focus": [
+        46,
+        38
+      ]
+    },
+    "grnher": {
+      "sha256": "1823a1b6fa672c964d97afa1988188e4170042393c0be0e472b6159f9e095f44",
+      "focus": [
+        47,
+        30
+      ]
+    },
+    "grnvie1": {
+      "sha256": "903628a1235278dac2171578320737192e5ebe10f711c8f2ed9beb229f625ed6",
+      "focus": [
+        45,
+        25
+      ]
+    },
+    "grtgra": {
+      "sha256": "6175345187ad71dc207fbde084ef1317f0cb200aa4c3767f058ab90403f9195b",
+      "focus": [
+        24,
+        40
+      ]
+    },
+    "grycat": {
+      "sha256": "942f5524d00fa7d62d5ce31db3c6c35096f1004429232736244fa42107aa6147",
+      "focus": [
+        30,
+        30
+      ]
+    },
+    "grypar": {
+      "sha256": "e462eb77f8153099a5aae07c30b6ecf17fee7c25f7ad4c5aef0510aa9e97e4f5",
+      "focus": [
+        65,
+        32
+      ]
+    },
+    "gubter2": {
+      "sha256": "f7cdf6a358c50ffc22381b323be03cb4391ef0c94e03a15f19d243209ba2fdbe",
+      "focus": [
+        51,
+        24
+      ]
+    },
+    "gwfgoo": {
+      "sha256": "93308edfcb19489cc522a7510e69f1916dc83ca15d7076d66e4be18d08baca5e",
+      "focus": [
+        71,
+        60
+      ]
+    },
+    "gycthr": {
+      "sha256": "b81c56a8598cf4d3d96ed127d9621c243dd8e57efdbf8d78db70c360f822e875",
+      "focus": [
+        60,
+        23
+      ]
+    },
+    "gyrfal": {
+      "sha256": "290585e416b6a3ca448b4746f8cbd939004a52eab4229ba3cec6499c5ef0b02e",
+      "focus": [
+        50,
+        15
+      ]
+    },
+    "haiwoo": {
+      "sha256": "7694c0cc5d728c97aaef7d22cef8ca64728003c0071dd0c2cd0f46cb63fedfbb",
+      "focus": [
+        67,
+        27
+      ]
+    },
+    "harduc": {
+      "sha256": "ed1fdba4865c873d2b46a9da78492b9271b0ff7c111930fae081a41cc8778479",
+      "focus": [
+        38,
+        25
+      ]
+    },
+    "harspa": {
+      "sha256": "1e76b0abe16e3d5ade525f5349a2d21044642207967cb107ed1ee33e10734f28",
+      "focus": [
+        58,
+        35
+      ]
+    },
+    "henspa": {
+      "sha256": "87dbcdeacb7420aceb6f2b1e5eb622e5fcfb970c8e45672f6b3be18e83389b9b",
+      "focus": [
+        35,
+        17
+      ]
+    },
+    "herthr": {
+      "sha256": "411083753f4bf9f432ceef6713d8bff093dba6352fde86d09f4701aed978f28e",
+      "focus": [
+        46,
+        22
+      ]
+    },
+    "herwar": {
+      "sha256": "b4c83a1333c7030b64c8ab93fef7221d1403a758ecbc3ca8f44d2eb9fc7baaee",
+      "focus": [
+        48,
+        45
+      ]
+    },
+    "hoomer": {
+      "sha256": "3d564b87b90c114bf2c0f0c2555eb8c31b0c26b21dc37da7ad9c707c880b4e8f",
+      "focus": [
+        66,
+        37
+      ]
+    },
+    "hoowar": {
+      "sha256": "c5839f39ea0e1cf042ab92002d45a7576c55007bd1d0d4248d70acd5b7a27a16",
+      "focus": [
+        67,
+        33
+      ]
+    },
+    "horgre": {
+      "sha256": "df769a21c3eeeba09d637395e90cfc7499bbc6570fcd4860a9d848295571c010",
+      "focus": [
+        56,
+        29
+      ]
+    },
+    "horlar": {
+      "sha256": "cb13a8c93cbccb76ee9dee4d353f038457ffefb42022b141cb17fe589913913f",
+      "focus": [
+        58,
+        28
+      ]
+    },
+    "houfin": {
+      "sha256": "279e22de18a88759cdac0ff881e99b021ee2c3ac27519265a9d55b07686954f7",
+      "focus": [
+        52,
+        28
+      ]
+    },
+    "houspa": {
+      "sha256": "cb7ec83dbfff2951515eb606afe7a9247b937e7b70b752e78210ec8a23676d0e",
+      "focus": [
+        62,
+        24
+      ]
+    },
+    "houwre": {
+      "sha256": "3d5b93deda3d3abaeb45b8307ff56c8851540756614880f6b14d261da3c86348",
+      "focus": [
+        42,
+        28
+      ]
+    },
+    "hudgod": {
+      "sha256": "6423d08b7589c8fff738541e98388dbb0b05f920cac80c451cdddc2715a7c338",
+      "focus": [
+        45,
+        34
+      ]
+    },
+    "indbun": {
+      "sha256": "db373930e8a2c3e75cd1d81a37a4f3b5a59b7a66836626ceb2135d58eaa124c3",
+      "focus": [
+        35,
+        23
+      ]
+    },
+    "ivogul": {
+      "sha256": "60b5e7aee5d453545becc9014dce95d8d46f6316e04a7c6898b069e3bfa998da",
+      "focus": [
+        56,
+        39
+      ]
+    },
+    "kenwar": {
+      "sha256": "95cbc59b52497cf881205208b173c93f6a2af9e977d16189e243d7cd2e7aeb5f",
+      "focus": [
+        41,
+        34
+      ]
+    },
+    "killde": {
+      "sha256": "d22db5b5142387adc06b216f49ca355174b625c9045592680b580b233ad646e2",
+      "focus": [
+        66,
+        20
+      ]
+    },
+    "kineid": {
+      "sha256": "5a58bbd7329ff9d53fc34cdc5b843b74ecc6d0bd2bf8fc367bbaffb5dd78b380",
+      "focus": [
+        61,
+        33
+      ]
+    },
+    "kinrai4": {
+      "sha256": "de03c9f247632317569e2540f2f17eaff488fdcd28badfb80ef57d80155161a0",
+      "focus": [
+        63,
+        25
+      ]
+    },
+    "kirwar": {
+      "sha256": "8e790f5a6a312332aa318b37e507b26fddcebad653071f0e3b06cf9610689737",
+      "focus": [
+        67,
+        35
+      ]
+    },
+    "laplon": {
+      "sha256": "8c3a164aec64777170eaf650ded1599379302ce7aaa66f6e54cb64620f3ae0c4",
+      "focus": [
+        42,
+        40
+      ]
+    },
+    "larbun": {
+      "sha256": "eaa49d7b0fd48e820926cf73480bfa0497de26a8f5cec27602166bc489dfe3c3",
+      "focus": [
+        38,
+        35
+      ]
+    },
+    "larspa": {
+      "sha256": "b8786fb02ee33e314a5db07cf28122e8b6949b93fa31488ba3ccc0cc0c0dc810",
+      "focus": [
+        51,
+        30
+      ]
+    },
+    "laugul": {
+      "sha256": "8cdb64c69304bb109abfeb225240465fcebb91692c94979a500f17747d4e53ab",
+      "focus": [
+        44,
+        20
+      ]
+    },
+    "lazbun": {
+      "sha256": "15a584d029cb09277e681f5f9fc0eacf366d4778c9208635c1dcd87e1b93d21e",
+      "focus": [
+        38,
+        21
+      ]
+    },
+    "lbbgul": {
+      "sha256": "9a1b875a59833a1a4057e80d92cd5d1b407c63194fe4b191fbd2c281f5266f8d",
+      "focus": [
+        30,
+        19
+      ]
+    },
+    "leabit": {
+      "sha256": "dddcf6cfc58854f40cbf093af38dc532c9e7090db62dadff7ce53cd6d60fb587",
+      "focus": [
+        48,
+        34
+      ]
+    },
+    "leafly": {
+      "sha256": "fc798aaa9559d228b95b47858cd7985fb1390f8e803d19945a9d75cb3122695d",
+      "focus": [
+        55,
+        27
+      ]
+    },
+    "leasan": {
+      "sha256": "0beae7afd37b42cd5963b5c8f3077c4e381b134f0411e952b28816a9ef0e4e23",
+      "focus": [
+        72,
+        40
+      ]
+    },
+    "leater1": {
+      "sha256": "6506de10e4776e36ce2a5d9cc82f644c5d8a300b5e20be209cdac3deb84b7b75",
+      "focus": [
+        63,
+        29
+      ]
+    },
+    "lecspa": {
+      "sha256": "d05b7cd8048cae1a567a210e74e2ddf42ffc1ff200315d9df6dd8d072b4a9d2b",
+      "focus": [
+        57,
+        23
+      ]
+    },
+    "lessca": {
+      "sha256": "ffe7342ba752c340a51be86bd27e679dcfe80044a661b23778e49d4cc7651891",
+      "focus": [
+        35,
+        34
+      ]
+    },
+    "lesyel": {
+      "sha256": "976c9eb9901022c109a26aa0a31b78af8bcee397707f592e53a8774e96a6b8e6",
+      "focus": [
+        38,
+        51
+      ]
+    },
+    "libher": {
+      "sha256": "a33a96e4c13c2dd6c57df67c55109a1f333b7b394f2696361ebf162a68464338",
+      "focus": [
+        42,
+        22
+      ]
+    },
+    "limpki": {
+      "sha256": "8c53aac6e8a09ec566c4c1b3496a117eac8ff95fc1433f22dd43a4f43e1dd500",
+      "focus": [
+        67,
+        30
+      ]
+    },
+    "linspa": {
+      "sha256": "51d2e68a4bba8d778fe8f4e74d6622e5539b9d937cd025a6f7dd63dbd48142f3",
+      "focus": [
+        63,
+        35
+      ]
+    },
+    "litgul": {
+      "sha256": "a318125194177c258e4fe4cb5282e2966a40d3e6420cbcc18ac3e499c7d85ae7",
+      "focus": [
+        57,
+        30
+      ]
+    },
+    "lobcur": {
+      "sha256": "fe5ac0ffcd60d199b87cac94144787c051424ee4cc0a47122b978fb1c9104a82",
+      "focus": [
+        58,
+        22
+      ]
+    },
+    "lobdow": {
+      "sha256": "1409c11784911be3f55838c70324c50d5559ff1495046a8cb66955297de0b6d0",
+      "focus": [
+        51,
+        22
+      ]
+    },
+    "lobmur": {
+      "sha256": "a7daa7e1ac625416f3dd366c8f1eb2839179a4396a944d90114f499f9de07fd7",
+      "focus": [
+        30,
+        46
+      ]
+    },
+    "loeowl": {
+      "sha256": "5d087e0d89526ba23e710aa6fbdd9a67e50c3ca5fe9a26f599b3e938a3864a35",
+      "focus": [
+        25,
+        19
+      ]
+    },
+    "logshr": {
+      "sha256": "478fd1f7006b5afa1960368b3ddad363f2372d43451734e98ef05447cf36f4b0",
+      "focus": [
+        36,
+        14
+      ]
+    },
+    "lotduc": {
+      "sha256": "9ac91789d7904cbd7812009823170c3f0c59ece9a7387235177fb3f764e85a98",
+      "focus": [
+        38,
+        50
+      ]
+    },
+    "lotjae": {
+      "sha256": "bf7c306bcc79c938a118e7edbbb17742768b0a665a62e4804f2735fe10e6a749",
+      "focus": [
+        34,
+        35
+      ]
+    },
+    "louwat": {
+      "sha256": "bf8cbc05207553c9389cb637ad3aa632927f73520f68865796f4426aba3510a8",
+      "focus": [
+        61,
+        37
+      ]
+    },
+    "macwar": {
+      "sha256": "1594d01e382df3f5bbfa3cbead34c0895168d2dc2fa22fef24b2164fb086d611",
+      "focus": [
+        62,
+        45
+      ]
+    },
+    "magfri": {
+      "sha256": "b40309c4bf3e9ff9f63ea460bef6fa031a0e5594e3ed2ffb0950bee29e3cc29b",
+      "focus": [
+        53,
+        25
+      ]
+    },
+    "magwar": {
+      "sha256": "48f32b5a6338fcde4feacf5d955b61d02391128dc516028b5c6a629bc4ae084f",
+      "focus": [
+        53,
+        40
+      ]
+    },
+    "mallar3": {
+      "sha256": "a94d032be53fc37bffb20c65c2c00a46f0b84e09d2c87dd484dea7be0da77fc7",
+      "focus": [
+        70,
+        36
+      ]
+    },
+    "manshe": {
+      "sha256": "80d10f0780c7c5289ef3fa4ad7ee81bc6228d4b4c34282bcb8302cef16610c50",
+      "focus": [
+        69,
+        34
+      ]
+    },
+    "margod": {
+      "sha256": "6de83f4c01e7d64f6aeba0321c43d99a7840e9607db3759bf14ace50f40b3b05",
+      "focus": [
+        43,
+        29
+      ]
+    },
+    "marwre": {
+      "sha256": "19098ff1c02789f35601640f8b83b429b157c66b084b6feac3138e025acf021f",
+      "focus": [
+        45,
+        31
+      ]
+    },
+    "merlin": {
+      "sha256": "7d409a0894c72c33ccfd0ef02ce1927d540b81a42875f60787298378b3051a79",
+      "focus": [
+        45,
+        21
+      ]
+    },
+    "mewgul2": {
+      "sha256": "0e027812cfe54060a19f8bc0097258d1cefcb6c2a98e8c89a2007210eab261e1",
+      "focus": [
+        70,
+        24
+      ]
+    },
+    "miskit": {
+      "sha256": "4b2bbb7ab7747be4c2139d28c6d7a7c9b4707f93a6e09ffba6f107b83c932a3f",
+      "focus": [
+        52,
+        21
+      ]
+    },
+    "monpar": {
+      "sha256": "1aa196694f1213962d868d9b9f1f6fd1d20db73c0f22a49f6036efc1eaa00c37",
+      "focus": [
+        66,
+        29
+      ]
+    },
+    "moudov": {
+      "sha256": "cbf3102e7fe4c47cf75ea43798d00aed6dd19efc4c8f316381de4ba276233b16",
+      "focus": [
+        52,
+        22
+      ]
+    },
+    "mouwar": {
+      "sha256": "1480e70ed27217629fd8821f9ae314306f187c9814ec5583b3eb09d83b943036",
+      "focus": [
+        66,
+        26
+      ]
+    },
+    "mutswa": {
+      "sha256": "07557b88ee79f56e09aea2232c373a026db6528cfc27ae76eda3108ef2d60970",
+      "focus": [
+        69,
+        21
+      ]
+    },
+    "naswar": {
+      "sha256": "46c555e9b4dcff6d081116bb1607319821e8da2c89447d90849a98196d518e3e",
+      "focus": [
+        45,
+        23
+      ]
+    },
+    "neocor": {
+      "sha256": "f6c8e3c6b1d13eb1c375088e2865ce0fd4e3b61666b156fdbf311b60d5aea6e8",
+      "focus": [
+        64,
+        25
+      ]
+    },
+    "norbob": {
+      "sha256": "ad9b2438a239dbaf5be419383acb14f40433d82f03b452a9435bf75cc02419f1",
+      "focus": [
+        55,
+        32
+      ]
+    },
+    "norcar": {
+      "sha256": "89762f4a8babb862c29ff98deee61258037e7b65019ed722843c2dfb0ba04b42",
+      "focus": [
+        47,
+        23
+      ]
+    },
+    "norfli": {
+      "sha256": "82232b5c96baa77a140aef2ed4d097a70fffebc6fc012eb33990a0d886e3efe5",
+      "focus": [
+        66,
+        17
+      ]
+    },
+    "norgan": {
+      "sha256": "c2f29f756c841000fb29fa5e05dcde28b48e8367ab2a045e80c721f156ab9706",
+      "focus": [
+        65,
+        64
+      ]
+    },
+    "norgos": {
+      "sha256": "5cfd40dcece7342addae88d99e099dcd1f120160105057e94e54543814363176",
+      "focus": [
+        48,
+        16
+      ]
+    },
+    "norhar2": {
+      "sha256": "422620d957d344047c6d308686e5413b7b368dfa7802113babf8673a4f7fb449",
+      "focus": [
+        33,
+        15
+      ]
+    },
+    "normoc": {
+      "sha256": "943ec9cc324940d25329142617bdd4944a58eb2e9489ebb0affc7f94d37da409",
+      "focus": [
+        71,
+        27
+      ]
+    },
+    "norpar": {
+      "sha256": "a92728bdefd266639ac9df026b9068785149159a6585c09a157585952e803eb1",
+      "focus": [
+        36,
+        34
+      ]
+    },
+    "norpin": {
+      "sha256": "732568f30fdf5aa6f52b5c6a2a6d4acf7161585463fe88b5be910f648f08cf6a",
+      "focus": [
+        76,
+        32
+      ]
+    },
+    "norsho": {
+      "sha256": "f7363138e8fa922870bc30a75473238e02150ba248f8a45f10c1045f7134af64",
+      "focus": [
+        48,
+        33
+      ]
+    },
+    "norshr4": {
+      "sha256": "27ce17efeca717977ee9be2a6c42c8bc11bdf6e337edd54c852737cf6230246e",
+      "focus": [
+        32,
+        24
+      ]
+    },
+    "norwat": {
+      "sha256": "a3e7e105801fa5f285f699e031345a7ccdc8cef31962b491ef0b60299a15d095",
+      "focus": [
+        59,
+        33
+      ]
+    },
+    "nrwswa": {
+      "sha256": "016604842d9e003c016694923c3c2e4744e1ff88002285a1d529b27938154729",
+      "focus": [
+        36,
+        24
+      ]
+    },
+    "nstspa": {
+      "sha256": "8e70e37bcb49700e0c30ff9e7f467d7713a66ba35deb116f3a4b87c037d62a24",
+      "focus": [
+        36,
+        26
+      ]
+    },
+    "nswowl": {
+      "sha256": "10e14091bee1859c2d965ac2831e2f94812269dd77b76cbe80417007e429ea3a",
+      "focus": [
+        23,
+        25
+      ]
+    },
+    "olsfly": {
+      "sha256": "20256becfcc41fa21b186f09b35171538479328f557b26eebc64069e3f5d0581",
+      "focus": [
+        37,
+        13
+      ]
+    },
+    "orcori": {
+      "sha256": "efcb3bd3852c771305a3d81bad99ff91c1e0e69a46b09e124fbf0d57885877de",
+      "focus": [
+        38,
+        11
+      ]
+    },
+    "orcwar": {
+      "sha256": "a5251b17e4104b5acabf3a3f6fd011d6849e19ee5ca5b43abb27cf494a3ad82a",
+      "focus": [
+        56,
+        37
+      ]
+    },
+    "osprey": {
+      "sha256": "fb475343bbc76ffd8d737c6b4c301ea94bc92f79c3d6d4f441e592b80c6b70c8",
+      "focus": [
+        30,
+        22
+      ]
+    },
+    "ovenbi1": {
+      "sha256": "f9e8931433caa7c483e359833231b6f52b3ba9f7658a29fa51f518f97e790f50",
+      "focus": [
+        63,
+        31
+      ]
+    },
+    "pacloo": {
+      "sha256": "83dd9e07d5f0d0f11b7143e2a12e5ead9109c98b89d6a36bde164904667cd006",
+      "focus": [
+        45,
+        48
+      ]
+    },
+    "paibun": {
+      "sha256": "fdf937d0a8ab6cf3a8d63214f58b8a9a6a737c1a8ed01653d1333450870a6ab2",
+      "focus": [
+        47,
+        23
+      ]
+    },
+    "palwar": {
+      "sha256": "c89c69fd07aa1523bc6ac3c6fb3d836346ec18b074379d3d0a72f831fa37e69d",
+      "focus": [
+        51,
+        32
+      ]
+    },
+    "parjae": {
+      "sha256": "995e41554f97e5fad094d64133e16237a6b50361c153a8958f0c15487744531f",
+      "focus": [
+        64,
+        38
+      ]
+    },
+    "pecsan": {
+      "sha256": "8996a87f0dbc4b0b8335cdc32eace9da425b89407da6a19e92b7b3237653e27b",
+      "focus": [
+        35,
+        33
+      ]
+    },
+    "perfal": {
+      "sha256": "cd0c3d0ec729369b756a75e5b493496b23d947a3455198787e15d12a5c6ed82d",
+      "focus": [
+        65,
+        20
+      ]
+    },
+    "phivir": {
+      "sha256": "6bb87b5aaea1bff4def0b8389220fed94613bd04e3143e55af2bc11aea8c2ea3",
+      "focus": [
+        60,
+        19
+      ]
+    },
+    "pibgre": {
+      "sha256": "e6f187fc7715897d2def676d3ca4f92e527881cd6f454465cc9594fe56149103",
+      "focus": [
+        58,
+        21
+      ]
+    },
+    "pilwoo": {
+      "sha256": "c734df6f2f586112bf617d4d19d033dc81bdeb08bf46022ee0b9fde8f703f0e1",
+      "focus": [
+        32,
+        23
+      ]
+    },
+    "pingro": {
+      "sha256": "36fd6b3731ab2cd5fbf676501b922a1f87e96ae9e4b1e834923b4af66ae358b6",
+      "focus": [
+        47,
+        17
+      ]
+    },
+    "pinsis": {
+      "sha256": "bad06f063580d58b0788400a19702ca1b9ce185ec29ff34597409758ed6e3c0a",
+      "focus": [
+        48,
+        29
+      ]
+    },
+    "pinwar": {
+      "sha256": "7adab67b82866d3414477a3b05178b84a0e8e89475fe12f7e23b17fb6dac370d",
+      "focus": [
+        67,
+        34
+      ]
+    },
+    "pipplo": {
+      "sha256": "d4d0e67c89f0a264d0ea2e4293beb07885e62b5a8ace3c1d73d8fb02b25cccd5",
+      "focus": [
+        67,
+        23
+      ]
+    },
+    "pomjae": {
+      "sha256": "cb2eeea241f122ee52de2baf6d69ff9e28cbac790c40ecb43acaa48f52c133fb",
+      "focus": [
+        36,
+        27
+      ]
+    },
+    "prafal": {
+      "sha256": "b2433825dc0c7c0fe529b7abe4e8f776d1a67fd30e09792b4b5498fd60737b1b",
+      "focus": [
+        43,
+        23
+      ]
+    },
+    "prawar": {
+      "sha256": "d8e4c50a39e682aef43c8d5d8b5400a226910cf6ea37c64700caa57660128e82",
+      "focus": [
+        45,
+        33
+      ]
+    },
+    "prowar": {
+      "sha256": "3f398b104905a17c82e6677903a301f5c110ac1a36e30142e12ef6c71a6d0c63",
+      "focus": [
+        72,
+        23
+      ]
+    },
+    "purfin": {
+      "sha256": "b69214380a525e0f78aabcfafc504a110617a7209a933c18c4b2d09ad78e8c55",
+      "focus": [
+        43,
+        25
+      ]
+    },
+    "purgal2": {
+      "sha256": "1e762d1a8d572d628957fc4e6bafe352ce11add88602829586f624c5726b39bc",
+      "focus": [
+        45,
+        33
+      ]
+    },
+    "purmar": {
+      "sha256": "74d3bf08255a3a32158fd19becd4a8ec882f0cbd8da26fc37c79f0a10846bcb7",
+      "focus": [
+        36,
+        57
+      ]
+    },
+    "pursan": {
+      "sha256": "99b12ee112c72e26083b7829240109c7644a9180dbb988bfc80bf91148a738c4",
+      "focus": [
+        34,
+        35
+      ]
+    },
+    "razorb": {
+      "sha256": "759093b30090de3520fe55ba9f9b09ae9a1c21545819e692f464e724d260779f",
+      "focus": [
+        51,
+        13
+      ]
+    },
+    "rebmer": {
+      "sha256": "b35c29678e546a5c02b61711241624d0eb12ab14f17ce20043eebd9aa25315ee",
+      "focus": [
+        57,
+        40
+      ]
+    },
+    "rebnut": {
+      "sha256": "1a2abd3cea73864250a9c3807f5db7f0ef7c6710e974c7fdebcd490b8329a7b6",
+      "focus": [
+        47,
+        37
+      ]
+    },
+    "rebwoo": {
+      "sha256": "32a2100b94ce1f248c7d186766fe7468c2a0d6ef9d0ff13c4e084ab21a90526c",
+      "focus": [
+        68,
+        15
+      ]
+    },
+    "recwoo": {
+      "sha256": "52f120b08832c086fc18f96b730814a3750f27a72516c81c76b61db4aa524a4a",
+      "focus": [
+        39,
+        21
+      ]
+    },
+    "redcro": {
+      "sha256": "0178c85cb14d69cc841287c9ea0a697ee9aa1def86a13af40cfba552b0ee797b",
+      "focus": [
+        21,
+        22
+      ]
+    },
+    "redegr": {
+      "sha256": "3d694a2e301b5abae0b67a7898bc1b81d8c2eae9b4595ac1eae4bea14d02b380",
+      "focus": [
+        80,
+        12
+      ]
+    },
+    "redhea": {
+      "sha256": "cb981deccdc2baf4d062513b875a235c57fe86b1a2e96559fc5828861b15bd16",
+      "focus": [
+        35,
+        38
+      ]
+    },
+    "redkno": {
+      "sha256": "feec2689e5dcfbee73fc3b8321caa17c60de51023ede1aca04a9510931a066b6",
+      "focus": [
+        66,
+        28
+      ]
+    },
+    "redpha1": {
+      "sha256": "35f5138e23a1295e4de0f05bf94c745b20313683e658bcc9d31fcbac29343088",
+      "focus": [
+        30,
+        30
+      ]
+    },
+    "redpol1": {
+      "sha256": "34253dc83f910b1a51d3e8f8487b707ff3d464354157e06b2642d3bad42df4c9",
+      "focus": [
+        49,
+        32
+      ]
+    },
+    "reevir1": {
+      "sha256": "34c119821a0be1865d122c19e2d90023500889c974cd441badc672b5214cc335",
+      "focus": [
+        46,
+        29
+      ]
+    },
+    "rehwoo": {
+      "sha256": "2f8ab5439f4c80ae38d95398e9e2d52d1888f8bbbf62e9a6f766c2c210124728",
+      "focus": [
+        78,
+        29
+      ]
+    },
+    "rengre": {
+      "sha256": "dc1a790b19af857796c6603f91ac3787b65a35f2413fcd6fecda98cdf4fba4cd",
+      "focus": [
+        60,
+        40
+      ]
+    },
+    "renpha": {
+      "sha256": "d9702ce446c40ce07c18f83beceab40340db0d2c57e562c0a6774893c577a42c",
+      "focus": [
+        36,
+        30
+      ]
+    },
+    "reshaw": {
+      "sha256": "9d8c6350769a8c7a061adfc29e89edee0d2c11b7908765f902d38c34edc338b2",
+      "focus": [
+        65,
+        22
+      ]
+    },
+    "rethaw": {
+      "sha256": "9bf38a5d1616784c00554293cd5a037d06518e21b50abf3b9101b3120125639d",
+      "focus": [
+        60,
+        25
+      ]
+    },
+    "retloo": {
+      "sha256": "49e2c57a00a8a7da08825c81bc131cd2ac6bb4bdd49307a3281ac5e2f8120f09",
+      "focus": [
+        39,
+        38
+      ]
+    },
+    "rewbla": {
+      "sha256": "0600f3c53c7fefbabe07a4add5cf10b86c86aa9281f523349f1bf1b4b1b91e80",
+      "focus": [
+        54,
+        20
+      ]
+    },
+    "ribgul": {
+      "sha256": "45c70f0d0e882b170e27aced50d2fc0933d3d9aaef4ebcf9da513dd68e36bcff",
+      "focus": [
+        34,
+        20
+      ]
+    },
+    "rinduc": {
+      "sha256": "1c9542915e148ab1c145d86f4007504f34e3d1595975bf00fbde69d8062f5eb5",
+      "focus": [
+        36,
+        33
+      ]
+    },
+    "rinphe1": {
+      "sha256": "e84611fae8cda426e41129bd0abeaac388a0236da4e3e69e1b14a07861a4903e",
+      "focus": [
+        33,
+        15
+      ]
+    },
+    "robgro": {
+      "sha256": "fb84cb637e17a4def850267ca7e23a0437d0d3ab1c219ce76cfb5c1408676c82",
+      "focus": [
+        46,
+        25
+      ]
+    },
+    "rocpig": {
+      "sha256": "230caeba9ea4c7a2e39f1c233b7b2a99f73f635b60a96e7977511de9ad251110",
+      "focus": [
+        38,
+        32
+      ]
+    },
+    "rocwre": {
+      "sha256": "7854c325a40a69cdf0ac601f154f97e936e356f78513fb65b5270432269a542a",
+      "focus": [
+        40,
+        26
+      ]
+    },
+    "rolhaw": {
+      "sha256": "2d8945ecfb71f5409cb85c2040349b5774d42d91f11f324616844e765b0a297c",
+      "focus": [
+        23,
+        30
+      ]
+    },
+    "rosgoo": {
+      "sha256": "690a3a9114fd242c36a52408d6767b720c8bf062e0dade9e43c0200963e0ec47",
+      "focus": [
+        69,
+        23
+      ]
+    },
+    "rosgul": {
+      "sha256": "7bc2f3f63e2d2d0fe2d6f45ede51abe643d1e8cb00a1fa6b32e17c43b79cd063",
+      "focus": [
+        83,
+        33
+      ]
+    },
+    "roster": {
+      "sha256": "644358cc3af30e10d88f73d74061bad32be492a437e5a5de60b0474f683af467",
+      "focus": [
+        67,
+        31
+      ]
+    },
+    "royter1": {
+      "sha256": "bd20bad6215e0a83bfec2b91efe6ebb8ff2e9f770c20277e3bacd752adb53b81",
+      "focus": [
+        36,
+        28
+      ]
+    },
+    "rthhum": {
+      "sha256": "7049309ad11a2ad0968d5e8bb9d39020afb9f720f5a93f9da5dc05c7a2e3c990",
+      "focus": [
+        68,
+        21
+      ]
+    },
+    "ruckin": {
+      "sha256": "f1bfa7032a9cec8ac87f599a6b425bff32f9b38b3fbf4d7bc7196cc73dcccc48",
+      "focus": [
+        50,
+        43
+      ]
+    },
+    "rudduc": {
+      "sha256": "abce6d4017fa64ccc555cd2cf4a3a603ab0847e09b0815d24598d97607e5fe28",
+      "focus": [
+        57,
+        27
+      ]
+    },
+    "rudtur": {
+      "sha256": "18e899f0fce09a6a87f9c322514e509f979dc848b94f9b27d10d8b4ddc418687",
+      "focus": [
+        41,
+        32
+      ]
+    },
+    "ruff": {
+      "sha256": "ec596984cfa792b2f1f68a6f4088b2dc6865bdb1bac1c97a4310f92bb26b1f38",
+      "focus": [
+        58,
+        32
+      ]
+    },
+    "rufgro": {
+      "sha256": "aac7064ef4a4887377e95b0dd3e92e8ed1955a0453abb762df9a931fd2ae71aa",
+      "focus": [
+        34,
+        24
+      ]
+    },
+    "rufhum": {
+      "sha256": "2ec8323f70ec684f8df7c3251b9ac5a797c245e81f61b446497ae3206c2b8545",
+      "focus": [
+        59,
+        34
+      ]
+    },
+    "rusbla": {
+      "sha256": "1d7148814ed76faf96fcb407bbe52dd1ed3c086a75f37e5f76d9119d30d0b77b",
+      "focus": [
+        58,
+        38
+      ]
+    },
+    "sabgul": {
+      "sha256": "8d423cec56a3d1dbd0502311b217493f586aa0dd0adbfb047f7f69cb798cddb3",
+      "focus": [
+        35,
+        34
+      ]
+    },
+    "sagthr": {
+      "sha256": "f3c1c9306cae0641403bd958ef945ad5b1a5ea3c78a9957929985c12f25a5c5f",
+      "focus": [
+        65,
+        25
+      ]
+    },
+    "sancra": {
+      "sha256": "fbfa45bea17efad49f77d7722bc1212c6f7129b1fb4139b42634034257900f3a",
+      "focus": [
+        31,
+        17
+      ]
+    },
+    "sander": {
+      "sha256": "b3e4ca6dfd8606e713b8202f40dee457fff9e020faa1dbdda68cb3dae8f063c3",
+      "focus": [
+        58,
+        23
+      ]
+    },
+    "santer1": {
+      "sha256": "5fe42f8fe8c302ac1c46dd58699608922ef9db1dcacfad1c5da7718ca56eb797",
+      "focus": [
+        68,
+        22
+      ]
+    },
+    "savspa": {
+      "sha256": "db4d05b5d81a9508d805ac620e5f8f88b28d690851a844b138a4f97dc0001a0c",
+      "focus": [
+        54,
+        24
+      ]
+    },
+    "saypho": {
+      "sha256": "e7b0ab65b065550b5664788a6390b8bd93c2f09ce2043b17bbef3261ba1b2726",
+      "focus": [
+        50,
+        22
+      ]
+    },
+    "scatan": {
+      "sha256": "aefa9e402c8273a1933316408988464468b011c3d2f9bf64bae8c283c44e7512",
+      "focus": [
+        45,
+        35
+      ]
+    },
+    "sctfly": {
+      "sha256": "3fc05f1962d23a537b4f22eb01fce546c62fbbe534ff50b59e8d6cbcb252e650",
+      "focus": [
+        57,
+        18
+      ]
+    },
+    "seaspa": {
+      "sha256": "952d206031c5273e341ab8f643305898ba41ea3848abf79119cdb9831254cda8",
+      "focus": [
+        48,
+        18
+      ]
+    },
+    "sedwre1": {
+      "sha256": "11be7febccd4751de7139a413cf8a0b612a3de449a5ee313993b6bc7bd4127a5",
+      "focus": [
+        31,
+        34
+      ]
+    },
+    "semplo": {
+      "sha256": "6f7068e34a3a80355da8c504c54cd84ab109e7801e47c9096c400c7288e8766b",
+      "focus": [
+        40,
+        33
+      ]
+    },
+    "semsan": {
+      "sha256": "7282b150440003f8bc998b51ab88939745b76c6626558e7fbcffadef82a45fc5",
+      "focus": [
+        39,
+        25
+      ]
+    },
+    "shbdow": {
+      "sha256": "0faad2575587a5ce3f67648891cbf74c505ae89ae52c90741d20f2e16e11826b",
+      "focus": [
+        43,
+        30
+      ]
+    },
+    "sheowl": {
+      "sha256": "9e876077ac4f47446b947919baa38773bbd71f6c4f9e15f1d52290a206c73349",
+      "focus": [
+        66,
+        43
+      ]
+    },
+    "shshaw": {
+      "sha256": "24e584814dce1d20aa4d716f90098d16a160892da413d1cf5c1f022581dbe9e5",
+      "focus": [
+        27,
+        14
+      ]
+    },
+    "shtsan": {
+      "sha256": "6bfacf2c93bb9fd6a273b15c1b771a676cf8196219d9258c4b16080b608a6862",
+      "focus": [
+        76,
+        21
+      ]
+    },
+    "slbgul": {
+      "sha256": "a0f34c4bfbfc9c25a53474d38b9587c7a8ac8c429d41497460b6012149be06bb",
+      "focus": [
+        48,
+        14
+      ]
+    },
+    "smbela1": {
+      "sha256": "68a5f6f54e87e9fa005ae12e05d77b4251b80b5cc0b4256bb596162619bec857",
+      "focus": [
+        39,
+        27
+      ]
+    },
+    "smilon": {
+      "sha256": "7106133cef1199b156935c9d33247f5a2a3bb01c4c3a20ada75ced9ad3dd81d7",
+      "focus": [
+        34,
+        35
+      ]
+    },
+    "snobun": {
+      "sha256": "fce8fe7e08dadc83fa62857b37401e2802a1eca819b506bddc36fbb5747d9cea",
+      "focus": [
+        62,
+        30
+      ]
+    },
+    "snoegr": {
+      "sha256": "dcf279ea6db556e15e67bdaa5737c0493ff1be644f0bf69e2800df902288858e",
+      "focus": [
+        50,
+        23
+      ]
+    },
+    "snogoo": {
+      "sha256": "9376172dec322723af43a8363f45ed026bd8b3dd927a2a14a99d1f18a038f013",
+      "focus": [
+        60,
+        13
+      ]
+    },
+    "snoowl1": {
+      "sha256": "7a67249a55567ec29cb4dfaf7e9d5eeac439b7604a80e34d323c2a9b8a06e58f",
+      "focus": [
+        53,
+        34
+      ]
+    },
+    "snoplo5": {
+      "sha256": "ae90483d739e6949b9a8f478855b7c6fba07b7d52c1033e53e9307c903ca9950",
+      "focus": [
+        35,
+        39
+      ]
+    },
+    "solsan": {
+      "sha256": "546018bb3b0449cc72d35fd3c84bf5962af6b251bd01d7eca91630c906a9c5b9",
+      "focus": [
+        34,
+        30
+      ]
+    },
+    "sonspa": {
+      "sha256": "92adaaf8354e7059641e5a07e56cc85cb3298550f1abcb7559addeb464e1d262",
+      "focus": [
+        59,
+        24
+      ]
+    },
+    "sora": {
+      "sha256": "55cbbab322582b74ff8352df0858e0d311ee87f261051ad32a57c59afa6b91c0",
+      "focus": [
+        60,
+        21
+      ]
+    },
+    "sposan": {
+      "sha256": "fbc99770566454edabf38613ff49f1923d05cbb008788560bfcc7cf0877bf373",
+      "focus": [
+        67,
+        32
+      ]
+    },
+    "spotow": {
+      "sha256": "0e487dc85fccf99d7c4d1a7f44c40d99805a7f48de6d8edca6ce5b0b06d3db54",
+      "focus": [
+        33,
+        22
+      ]
+    },
+    "sstspa": {
+      "sha256": "3fc3a86149817841bd64daf39a0cc8ed0b09c45f19313b85c365d6a6299d4a81",
+      "focus": [
+        57,
+        15
+      ]
+    },
+    "stisan": {
+      "sha256": "9fea15fc2b6e173a18d0db1aa82fa6070e7348bc8b4bd0928fa396b5405588c5",
+      "focus": [
+        43,
+        37
+      ]
+    },
+    "sumtan": {
+      "sha256": "f47a0b2a8c679c76e7fc05df5ae25cfd698d20c247f712548209fefaab4ffbab",
+      "focus": [
+        62,
+        24
+      ]
+    },
+    "sursco": {
+      "sha256": "f6f13091c4830a5e35f0109ebf4ca169144d86249840de63125c949f36682e5e",
+      "focus": [
+        44,
+        33
+      ]
+    },
+    "swahaw": {
+      "sha256": "6953f0ad8a75bdf39539456debc6f215e6613b65e074b631af1be8c5271e1e7c",
+      "focus": [
+        65,
+        19
+      ]
+    },
+    "swaspa": {
+      "sha256": "2b85183a3edf2c2ff8a1e3838d809781e83dd27713cbfbd143cbc8c1b0a93c2c",
+      "focus": [
+        45,
+        19
+      ]
+    },
+    "swathr": {
+      "sha256": "08aab2520188d8739c5b04e68ed8981bbb1fae904ac2ad4be1b94afbac319671",
+      "focus": [
+        45,
+        24
+      ]
+    },
+    "swawar": {
+      "sha256": "f3a60d0a6894cfadd50a119c2ed0206bbd34c0cd164b33474c910f89e4189804",
+      "focus": [
+        45,
+        39
+      ]
+    },
+    "swtkit": {
+      "sha256": "35fd29ec5e85c1b60e8ab551abfd880e4e23311cc8179cd84ab303ba60a5e373",
+      "focus": [
+        53,
+        29
+      ]
+    },
+    "tenwar": {
+      "sha256": "05dd387de77d83403a0872dd7a22ad6c8b15643ba62ff6897b20d4c199396f53",
+      "focus": [
+        47,
+        33
+      ]
+    },
+    "thbmur": {
+      "sha256": "e295d63adb71c91d6b6b370fb474183cfcba4c7c1fc149e02a2fdcdb16f35cd3",
+      "focus": [
+        30,
+        38
+      ]
+    },
+    "towsol": {
+      "sha256": "e3dc180fa3495fca137a852eb8abd2667350701e90c7bc9264b5aac5eeb8ae60",
+      "focus": [
+        36,
+        27
+      ]
+    },
+    "towwar": {
+      "sha256": "f049702d3eb59e566fc5b49b5a74593f0a47d307fa27d467e016dfbf1cfc289b",
+      "focus": [
+        55,
+        31
+      ]
+    },
+    "treswa": {
+      "sha256": "6e7cc45619e2c0c193b25dd16fe45c9efcbac3a2c805582fa1c7fb24c2522780",
+      "focus": [
+        56,
+        24
+      ]
+    },
+    "triher": {
+      "sha256": "6f627235630c31f2d9fcdf7778229eef44dc7d3859fde667c994ccb40cdf59ee",
+      "focus": [
+        43,
+        20
+      ]
+    },
+    "trokin": {
+      "sha256": "9c92904525b2708ef98bc77e9d872fff962d19e1a48a544dcb34cb2d8692b93e",
+      "focus": [
+        67,
+        28
+      ]
+    },
+    "truswa": {
+      "sha256": "4a0f6c75d8ebe1fa3560a3935d144797a67018765a68cdb5ff4f3b80193c2fdd",
+      "focus": [
+        53,
+        28
+      ]
+    },
+    "tufduc": {
+      "sha256": "f9025a2a2a0325d78fe444a567124211d72aad97f0b124874c82cd004e89d84b",
+      "focus": [
+        68,
+        38
+      ]
+    },
+    "tuftit": {
+      "sha256": "a86f22cead99b45bf3b80e64cf5b983e1ee033608ec45a340852cf2fa7a2483e",
+      "focus": [
+        60,
+        30
+      ]
+    },
+    "tunswa": {
+      "sha256": "cb8afa2a8f4ca92b6a8f20fb8272f3b24f331303e2f97ed47937bd7d5ce3a7e7",
+      "focus": [
+        25,
+        25
+      ]
+    },
+    "turvul": {
+      "sha256": "f95e99efbbbe185d22917327a346fec8bcc5eeeabf46e23c5ed4780c4dfeecdd",
+      "focus": [
+        34,
+        22
+      ]
+    },
+    "uplsan": {
+      "sha256": "36dd1f7dc35e4826040c7c686b7ca492b91157e7d41f7f3a0af03b6fee2ec1b1",
+      "focus": [
+        48,
+        19
+      ]
+    },
+    "varthr": {
+      "sha256": "042b4f3497c4c3d21c22d518fc687fd352abb199a19191f8cf67053237d92049",
+      "focus": [
+        38,
+        29
+      ]
+    },
+    "veery": {
+      "sha256": "e174681eea019b711a691836e98e77a87a3d6c850976121c4c352f158b4dd015",
+      "focus": [
+        67,
+        32
+      ]
+    },
+    "verfly": {
+      "sha256": "127459fd557840d258fddae3409c0081f6283cebc833c86a6ad38c830e914357",
+      "focus": [
+        48,
+        31
+      ]
+    },
+    "vesspa": {
+      "sha256": "4c1c6e52bd49e9500f1e3735a0ccd662e70bcaeff300704e949d1065bef881ab",
+      "focus": [
+        56,
+        42
+      ]
+    },
+    "vigswa": {
+      "sha256": "072d6c69551412fe0f6c1471ea9b4ac54bc481c598711c8a304acf6b87cbee91",
+      "focus": [
+        25,
+        25
+      ]
+    },
+    "virrai": {
+      "sha256": "59400b7699fb8a5774547dd07954869272091a11dcb76960211a4154c6281fd0",
+      "focus": [
+        38,
+        25
+      ]
+    },
+    "wantat1": {
+      "sha256": "2a491866888d4c39b33e60baec74aae5541b58e2a675d42ef6e74b384111f77a",
+      "focus": [
+        37,
+        22
+      ]
+    },
+    "wesgre": {
+      "sha256": "437cc7a5a3814a6ea22ccecc63f3954ac880af1b047c69d15ccb7c51885437d5",
+      "focus": [
+        37,
+        24
+      ]
+    },
+    "weskin": {
+      "sha256": "7386d60d641e586802c1daec6ede84874a88f286be7cc99f6934bab8ef8e0f90",
+      "focus": [
+        61,
+        29
+      ]
+    },
+    "wesmea": {
+      "sha256": "7d9f54125d9b224925a815c250dd093cb24f5d98ba01bc666d2bc91cd633984a",
+      "focus": [
+        53,
+        19
+      ]
+    },
+    "wessan": {
+      "sha256": "582df0c918ea715f6ba7cc31ff8470de00da001f981037e183c4c49cd3b5d897",
+      "focus": [
+        46,
+        40
+      ]
+    },
+    "westan": {
+      "sha256": "704ffc15ae3e2d02d138e4a15bb452d8828997087558ea78c4096e6d8f56ff2c",
+      "focus": [
+        53,
+        20
+      ]
+    },
+    "whbnut": {
+      "sha256": "af31ed748e77eca72f99d09b5c6ee694ae63bc8139f2d9bd253ce626edcc8a8b",
+      "focus": [
+        57,
+        67
+      ]
+    },
+    "whcspa": {
+      "sha256": "27dd63980564ca93ef3986e15e78103089d6a49e0bdb3e51c8830ba7f158fddf",
+      "focus": [
+        31,
+        32
+      ]
+    },
+    "whevir": {
+      "sha256": "b73ff612d8933e0d5e96a3b682ddd2113a56ff70fa28e59bbee1662b2c626404",
+      "focus": [
+        23,
+        25
+      ]
+    },
+    "whfibi": {
+      "sha256": "4f936fa1a7d7f80350d3d2f436568ae24b84b7c2d8729a6f5f4d32969f39ed6a",
+      "focus": [
+        69,
+        16
+      ]
+    },
+    "whiibi": {
+      "sha256": "c1b67b82e34826efc0fd5703c0436240043b016b78bd8ee501dff78aaacb964d",
+      "focus": [
+        33,
+        27
+      ]
+    },
+    "whimbr3": {
+      "sha256": "d14bf20cbac75872d9e48faf60403903d635af4287a9da3bb3df6de0eb5edf6f",
+      "focus": [
+        52,
+        32
+      ]
+    },
+    "whocra": {
+      "sha256": "f54a2ef2fd46d192503309628b635a8202cbf2d077e74316820a108e93a260eb",
+      "focus": [
+        34,
+        16
+      ]
+    },
+    "whrsan": {
+      "sha256": "e1ceab233b3f601ad42e65e4e5d9e25c53b98be46b91ddd8500227f46adc60f0",
+      "focus": [
+        36,
+        26
+      ]
+    },
+    "whtspa": {
+      "sha256": "60cfca9626a1aa5a0be7e69ba0ea2853f498178d6055ea1f7b83d8e1959607bf",
+      "focus": [
+        40,
+        32
+      ]
+    },
+    "whwcro": {
+      "sha256": "8dcc624b8d52fc9059b29ad47d53143cee493567bd563cd8ee0d08de0ffc528f",
+      "focus": [
+        63,
+        29
+      ]
+    },
+    "whwdov": {
+      "sha256": "6d0344cf2beb236a6cd241dd5e37e731ac1531a0a8fa904c4b07e0b1af386d26",
+      "focus": [
+        53,
+        20
+      ]
+    },
+    "whwsco2": {
+      "sha256": "5429b2c2894d1cdbd510b305e920ebf6d365538f2cba7c44694a18f958d3ab5d",
+      "focus": [
+        55,
+        28
+      ]
+    },
+    "whwter": {
+      "sha256": "93ada4f6182022712d4e214979510ab2877e1b46d2530e889da559bb32900a7a",
+      "focus": [
+        64,
+        35
+      ]
+    },
+    "wilfly": {
+      "sha256": "bf1c2180391a7f83270f3aea51e723db36cfc7d7268ca5565c79b986938c47a5",
+      "focus": [
+        43,
+        26
+      ]
+    },
+    "willet1": {
+      "sha256": "a91852e83be2f377f9505105e21ddd76a0edf0b8670e999980913cee69b99019",
+      "focus": [
+        53,
+        27
+      ]
+    },
+    "wilpha": {
+      "sha256": "4d363c9a93bdeb3cf578b6f9c8c3f3337513082a92d28005b3c1b33f48e71c5e",
+      "focus": [
+        28,
+        26
+      ]
+    },
+    "wilplo": {
+      "sha256": "34888a0193219492e85cac65cb7bb78590828afea9f8e952be6ac56655a485f7",
+      "focus": [
+        68,
+        29
+      ]
+    },
+    "wilsap": {
+      "sha256": "7379079110e8b6138895d2b7838dfbaffa5f43c85c0dbf4363d8822f1386dedb",
+      "focus": [
+        39,
+        28
+      ]
+    },
+    "wilsni1": {
+      "sha256": "62717ac08270acd8889e4a2b6a4425dc3a83ce3fd1634439eb3c43dad54f8ee8",
+      "focus": [
+        45,
+        21
+      ]
+    },
+    "wiltur": {
+      "sha256": "5ce4d21c6032a90323d288094a9f4ad897754b0e8dd127bb7cb14a02325bb954",
+      "focus": [
+        47,
+        35
+      ]
+    },
+    "winwre3": {
+      "sha256": "340e8b4495f32e014059050df46c16457b5688c25a27c681cff2636311434b84",
+      "focus": [
+        45,
+        30
+      ]
+    },
+    "wlswar": {
+      "sha256": "e0d647fa7f43610e1dc8b60f741361b4f31953a70e4350d75d2bfe25bd5f4a0f",
+      "focus": [
+        60,
+        35
+      ]
+    },
+    "woewar1": {
+      "sha256": "c4d004736ea98fb8a28171c02294bb7bf0db2f443eb724de185642330c0e9cf1",
+      "focus": [
+        23,
+        36
+      ]
+    },
+    "wooduc": {
+      "sha256": "24bb50957ff6918592132abb1d52123461a3858845c93e99b67aa2578bb66952",
+      "focus": [
+        52,
+        21
+      ]
+    },
+    "woothr": {
+      "sha256": "ca2e4c7f1db4696e0aa2e567907e95aa3313c288f2e491c589c73898075cc799",
+      "focus": [
+        59,
+        28
+      ]
+    },
+    "y00475": {
+      "sha256": "ce636efb7ef8d0c8fd88c21ff43225e703601a54ce684365972ee25535285c09",
+      "focus": [
+        38,
+        23
+      ]
+    },
+    "y00478": {
+      "sha256": "bf41fa068068b9544f0b5441bdcdb7455c976a695624c658119834a330d50e46",
+      "focus": [
+        24,
+        27
+      ]
+    },
+    "ycnher": {
+      "sha256": "728e4a3c7fafb8ab7fef0d733289b04a7e142271125fc6301681439c694f7aca",
+      "focus": [
+        62,
+        24
+      ]
+    },
+    "yebcha": {
+      "sha256": "decdab85dabe28462064f300f4f54703391f77dd6c7fa10d1604355f766095ac",
+      "focus": [
+        63,
+        27
+      ]
+    },
+    "yebcuc": {
+      "sha256": "afec131e2c23da330756c7c52149cf1ebb1f0d89ef82a673e0e5a33f28753407",
+      "focus": [
+        49,
+        19
+      ]
+    },
+    "yebfly": {
+      "sha256": "8723b03cb2955661536ca5dbd151d86bcde8bdf108f52e83ed5d16be8805e53a",
+      "focus": [
+        45,
+        30
+      ]
+    },
+    "yebsap": {
+      "sha256": "08c56b01b3e649752c9b785155b7fdfbd2d79c92a13a32e42eb8306c059f3c32",
+      "focus": [
+        27,
+        35
+      ]
+    },
+    "yehbla": {
+      "sha256": "72bf37a68e9214c08f4add91051c8c5ed0272f142485b423974823c122d426f8",
+      "focus": [
+        43,
+        15
+      ]
+    },
+    "yelrai": {
+      "sha256": "5fd7a056aed2aace660ab70ef6139e11a6d5b735a092822872f76d7fcb025957",
+      "focus": [
+        60,
+        36
+      ]
+    },
+    "yelwar1": {
+      "sha256": "3e816ca073b4216d67b103fa5ba9e8b721edf17c1c6e283e06bae3dc875c7efc",
+      "focus": [
+        65,
+        40
+      ]
+    },
+    "yerwar": {
+      "sha256": "d517a755c922319144f3dae8d7e2ea3600f90b2437a0d5404ab2d1d6310cb4f4",
+      "focus": [
+        46,
+        28
+      ]
+    },
+    "yetvir": {
+      "sha256": "7399693a391d3439d56eebfba3f8d83c735435b70c28f7dd977cfe0cdcfee235",
+      "focus": [
+        28,
+        32
+      ]
+    },
+    "yetwar": {
+      "sha256": "2d1f7d311fef41305240819b793562fe68fd5110c5e3c980b323fc548e032edb",
+      "focus": [
+        56,
+        32
+      ]
+    }
+  }
+}

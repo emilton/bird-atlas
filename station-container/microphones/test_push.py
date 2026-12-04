@@ -1,8 +1,10 @@
 """Exercise persistence, authentication, provider validation and recording alerts."""
 from contextlib import closing
 from datetime import datetime
+from email.message import Message
 import base64
 import http.client
+import io
 import importlib.util
 import json
 from pathlib import Path
@@ -73,6 +75,41 @@ class PushTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "public HTTPS origin"):
                     push.send(self.subscription, {})
                 send.assert_not_called()
+
+    def test_early_rejections_consume_bounded_post_bodies_before_closing(self):
+        raw = json.dumps({"subscription": self.subscription, "token": self.token}).encode()
+        for origin, expected in (("https://atlas.example.invalid", 503), ("https://station.example", 403)):
+            with self.subTest(status=expected), patch.object(push, "ORIGIN", origin):
+                request = push.Handler.__new__(push.Handler)
+                request.path = "/api/push/subscribe"
+                request.headers = Message()
+                request.headers["Origin"] = "https://other.example"
+                request.headers["Content-Type"] = "application/json"
+                request.headers["Content-Length"] = str(len(raw))
+                request.rfile = io.BytesIO(raw)
+                response = []
+                def reply(status, data):
+                    self.assertEqual(request.rfile.tell(), len(raw), "Do not close while the client is still posting")
+                    response.append(status)
+                request.reply = reply
+                request.do_POST()
+                self.assertEqual(response, [expected])
+
+    def test_an_oversized_post_is_rejected_without_draining_or_changing_enrollment(self):
+        request = push.Handler.__new__(push.Handler)
+        request.path = "/api/push/subscribe"
+        request.headers = Message()
+        request.headers["Origin"] = push.ORIGIN
+        request.headers["Content-Type"] = "application/json"
+        request.headers["Content-Length"] = "65537"
+        with patch.object(push, "manage") as manage:
+            from unittest.mock import Mock
+            request.rfile = Mock()
+            request.reply = Mock()
+            request.do_POST()
+            request.rfile.read.assert_not_called()
+            manage.assert_not_called()
+            self.assertEqual(request.reply.call_args.args[0], 400)
 
     def test_starring_does_not_replay_earlier_recordings(self):
         with closing(push.database()) as con, con:

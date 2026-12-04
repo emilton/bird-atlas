@@ -5,6 +5,7 @@ from html import escape
 from pathlib import Path
 import re
 from rarity_data import seasonal_catalog
+from preview_crops import portrait_script
 
 SOURCE = Path(__file__).resolve().parent
 MAST = (SOURCE.parent / "field-guide/assets/mast.css").read_text()
@@ -19,9 +20,22 @@ def public_origin_attribute(page, origin=None):
     return page.replace("<body", '<body data-public-origin="' + escape(origin, quote=True) + '"', 1)
 
 
+def portal_presence_support(page, *, embedded=False, hub=False):
+    """Attach event-driven embedded recorder priority on either supported host."""
+    if "data-portal-presence" in page:
+        return page
+    version = sha256((SOURCE / "portal-presence.js").read_bytes()).hexdigest()[:16]
+    endpoint = ' data-endpoint="/api/microphones/presence"' if hub else ''
+    prefix = '/' if hub else '/birds/'
+    script = ('<script defer data-portal-presence data-embedded="' + str(bool(embedded)).lower()
+              + '"' + endpoint + ' src="' + prefix + 'portal-presence.js?v=' + version + '"></script>')
+    return page.replace("</head>", script + "</head>")
+
+
 def clip_page(assets, *, embedded=False, hub=False, origin=None, region="station"):
     """Package a self-contained player without dashboard scripts or polling."""
     page = (SOURCE / "clip.html").read_text()
+    page = page.replace('  <script defer src="../field-guide/dist/preview-portraits.js"></script>\n', '')
     if page.count("<body>") != 1:
         raise ValueError("The shared clip template has changed")
     body = '<body data-atlas="atlas/"' + (' data-microphones' if hub else '') + (' data-embedded' if embedded else '') + '>'
@@ -36,21 +50,22 @@ def clip_page(assets, *, embedded=False, hub=False, origin=None, region="station
         if page.count(reference) != 1:
             raise ValueError("Expected one clip asset reference: " + name)
         page = page.replace(reference, '"' + name + '?v=' + sha256(assets[name]).hexdigest()[:16] + '"')
+    page = station_mode_support(page, hub=True, watch=False) if hub else page
     return public_origin_attribute(page, origin)
 
 
-def station_mode_support(page, *, embedded=False, hub=False):
+def station_mode_support(page, *, embedded=False, hub=False, watch=True):
     """Attach the same saved station mode to dashboards, controls and guide pages."""
     if 'data-station-mode-support' in page:
-        return page
-    options = json.dumps({"hub": hub, "embedded": embedded}, separators=(",", ":"))
+        return portal_presence_support(page, embedded=embedded, hub=True) if hub else page
+    options = json.dumps({"hub": hub, "embedded": embedded, "watch": watch}, separators=(",", ":"))
     script = (SOURCE / "station-mode.js").read_text().replace("/*STATION_MODE_OPTIONS*/", options)
     # Only live station plots require an encoder. Wiki plots are static guide media.
     css = 'html[data-station-embedded] #spectrum{display:none!important}'
     page = page.replace("</head>", '<style>' + css + '</style><script data-station-mode-support>' + script + '</script></head>')
     if 'id="station-mode-form"' in page:
         page = page.replace("</body>", '<script>' + (SOURCE / "station-mode-settings.js").read_text() + '</script></body>')
-    return page
+    return portal_presence_support(page, embedded=embedded, hub=True) if hub else page
 
 
 def activity_styles(*, embedded=False):
@@ -63,6 +78,8 @@ def activity_styles(*, embedded=False):
 def dashboard_features(page, *, embedded=False):
     """Remove optional play UI at build time, including links on guide/control pages."""
     if embedded:
+        page = re.sub(r'<link\b[^>]*\bdata-calling-background[^>]*>\s*', '', page)
+        page = re.sub(r'<script data-calling-warmup>.*?</script>\s*', '', page, flags=re.S)
         page = re.sub(r'<!--booper:start-->.*?<!--booper:end-->\s*', '', page, flags=re.S)
         page = re.sub(r'<a\b[^>]*href="[^"]*#booper"[^>]*>[^<]*</a>', '', page)
     return page
@@ -70,7 +87,7 @@ def dashboard_features(page, *, embedded=False):
 
 def activity_script(species, *, embedded=False):
     catalog = json.dumps(seasonal_catalog(species or ()), ensure_ascii=False, separators=(",", ":"))
-    activity = '"use strict";\nconst birdAtlasRarity = ' + catalog + ';\n' + (SOURCE / "activity.js").read_text().replace("../field-guide/dist/", "atlas/")
+    activity = portrait_script() + '\nconst birdAtlasRarity = ' + catalog + ';\n' + (SOURCE / "activity.js").read_text().replace("../field-guide/dist/", "atlas/")
     if embedded:
         return activity
     mass_ranges = json.loads((SOURCE / "booper-mass-ranges.json").read_text())
@@ -85,6 +102,10 @@ def activity_script(species, *, embedded=False):
         birds.append((code, bird["commonName"], mass))
     booper = '"use strict";\nconst booperBirds = ' + json.dumps(birds, separators=(",", ":")) + ";\n" + (SOURCE / "booper.js").read_text()
     return booper + "\n" + activity
+
+
+def clip_script():
+    return portrait_script() + "\n" + (SOURCE / "clip.js").read_text()
 
 
 def control_page(name, *, embedded=False):

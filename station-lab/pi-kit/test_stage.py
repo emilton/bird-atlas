@@ -50,6 +50,9 @@ class NativeKitPackageTests(unittest.TestCase):
             records = {name: digest for digest, name in
                        (line.split("  ", 1) for line in (destination / "SHA256SUMS").read_text().splitlines())}
             self.assertEqual(records["station_mode.py"], stage.digest(module))
+            presence = destination / "portal_presence.py"
+            self.assertEqual(presence.read_bytes(), (stage.HERE / "portal_presence.py").read_bytes())
+            self.assertEqual(records["portal_presence.py"], stage.digest(presence))
             self.assertEqual(records["codec-zero/codec_zero.py"], stage.digest(destination / "codec-zero/codec_zero.py"))
 
 

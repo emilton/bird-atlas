@@ -76,8 +76,8 @@
 .calling-controls {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:56px; gap:10px; width:100%; max-width:520px; margin:0 auto; padding-top:4px}
 .calling-controls button {min-width:0; min-height:48px; padding:.4rem .5rem; border:2px solid #fff5cf; border-radius:999px; background:#fff9e9; color:#193d31; font-weight:750; font-size:16px; line-height:1.15; box-shadow:0 3px 8px #11231340}
 #calling-next {font-variant-numeric:tabular-nums}
-#calling-listen {background:#204c3e; color:#fff9e9}
-#calling-exit {background:#193d31d9; color:#fff9e9}
+#calling-listen {background:#fff9e9; color:#193d31}
+#calling-exit,#calling-next {background:#204c3e; color:#fff9e9}
 .booper-bird:focus-visible,.calling-controls button:focus-visible {outline:4px solid white; outline-offset:4px}
 @media (orientation:landscape) and (max-height:600px) {
   #booper:target,.booper-open #booper {gap:4px; padding-block:8px}

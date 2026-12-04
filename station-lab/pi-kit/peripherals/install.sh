@@ -36,6 +36,7 @@ sudo "$oled/venv/bin/python" -m pip install --disable-pip-version-check --no-cac
 install -d "$kit/codec-zero"
 mkdir -p "$HOME/.local/share/bird-atlas/clips"
 install -m 644 recorder_config.py recorder_lifecycle.py "$kit/"
+install -m 644 portal_presence.py "$kit/"
 install -m 644 codec-zero/* "$kit/codec-zero/"
 sudo install -m 644 "$oled/station-oled/birdnet-oled@.service" units/bird-atlas-* /etc/systemd/system/
 cfg=/etc/birdnet-oled.conf
@@ -60,6 +61,9 @@ sudo raspi-config nonint do_i2c 0
 if [ ! -e /sys/bus/i2c/devices/i2c-1 ]; then sudo dtparam i2c_arm=on; fi
 sudo /usr/sbin/modprobe i2c-dev
 sudo systemctl daemon-reload
+priority_backup="$HOME/.local/share/bird-atlas-site/backups/portal-priority-before-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$(dirname "$priority_backup")"
+sudo python3 portal_priority.py install --user "$user" --source "$PWD" --backup "$priority_backup"
 # The atlas website runs as a user service on this headless station.
 if systemctl --user is-enabled --quiet bird-atlas-settings.service; then
     sudo loginctl enable-linger "$user"

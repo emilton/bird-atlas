@@ -35,9 +35,10 @@
 <div class="search"><div><label for="search">Find a bird</label><input id="search" type="search" list="matches" autocomplete="off" placeholder="Common or scientific name" aria-describedby="search-note"><datalist id="matches"></datalist></div>
 <button id="add" class="secondary" type="button">Add bird</button></div><small id="search-note" role="status"></small>
 <div id="overrides" role="region" aria-label="Individual bird confidence overrides" tabindex="0"></div><small id="empty">All birds use the default confidence.</small></section>
-<details class="card" id="history" hidden><summary>Settings history</summary><ol id="events"></ol></details>
 <div class="actions settings-actions"><button id="save" type="submit">Save changes</button><a id="connected" href="http://127.0.0.1:8765/settings.html" target="_blank" rel="noopener">Review on USB-connected Pi</a></div>
-</fieldset><p role="status" id="status"></p></form>
+<p role="status" id="status"></p>
+<details class="card" id="history" hidden><summary>Settings history</summary><ol id="events"></ol></details>
+</fieldset></form>
 <dialog id="password-dialog" aria-labelledby="password-title">
 <form method="dialog"><h2 id="password-title">Station settings</h2>
 <label for="settings-password">Settings password</label><input id="settings-password" type="password" autocomplete="current-password" required>

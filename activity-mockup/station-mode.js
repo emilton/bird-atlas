@@ -55,5 +55,5 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refresh().catch(() => {});
   });
-  setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 15000);
+  if (options.watch !== false) setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 15000);
 })();

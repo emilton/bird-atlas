@@ -16,6 +16,7 @@ if (origin.protocol !== "https:" || origin.username || origin.password || origin
 const url = origin.href.replace(/\/$/, "");
 writeFileSync(output, readFileSync(source, "utf8").replace('"__STATION_ORIGIN__"', () => JSON.stringify(url)));
 JS
+node "$project_root/scripts/prime-artwork.mjs"
 cp "$project_root/.openai/hosting.json" "$dist_root/.openai/hosting.json"
 
 echo "Built $dist_root"

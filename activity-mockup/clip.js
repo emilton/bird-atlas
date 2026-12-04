@@ -31,6 +31,7 @@
           !origin.search && !origin.hash && origin.hostname !== "example.invalid") url = new URL("/clip.html", origin);
     } catch {}
     url.searchParams.set("clip", source === "station" ? id : source + "/" + id);
+    window.birdAtlasSharePreview?.apply(url);
     return url.href;
   }
 
@@ -48,9 +49,8 @@
         $("clip-photo").hidden = true;
         $("shared-recording").classList.add("no-photo");
       };
-      $("clip-photo").src = atlas + "species/images/" + encodeURIComponent(guide) + ".jpg";
-      $("clip-photo").hidden = false;
-      $("shared-recording").classList.remove("no-photo");
+      const hasPhoto = setBirdPortrait($("clip-photo"), guide, atlas);
+      $("shared-recording").classList.toggle("no-photo", !hasPhoto);
       const credit = document.createElement("a");
       credit.href = wiki;
       credit.textContent = "Photo and species information in the bird guide";

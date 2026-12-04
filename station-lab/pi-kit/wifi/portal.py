@@ -102,6 +102,8 @@ class Portal(StationHandler):
     def do_POST(self):
         if not self.local_peer() or not self.local_host() or self.headers.get("Origin") != "http://"+self.headers["Host"]:
             return self.send_error(403)
+        if self.path == "/api/portal/presence":
+            return super().do_POST()
         if self.path == "/api/detector":
             if not self.server.usb and not self.setup_link():
                 try:

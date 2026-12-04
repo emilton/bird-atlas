@@ -9,6 +9,23 @@ import shutil
 HERE = Path(__file__).resolve().parent
 
 
+def public_request_budgets(config):
+    """Keep gateway regeneration compatible with an older installed template."""
+    old = "    limit_req_zone $server_port zone=atlas_saves:1m rate=12r/m;"
+    limits = ('    # Empty keys exempt reads; presence has its own browsing budget.\n'
+              '    map $request_method $atlas_write_key {\n'
+              '        default "";\n'
+              '        POST $server_port;\n'
+              '    }\n'
+              '    limit_req_zone $atlas_write_key zone=atlas_save_posts:1m rate=12r/m;\n'
+              '    limit_req_zone $atlas_write_key zone=atlas_presence:1m rate=120r/m;')
+    if config.count(old) == 1 and "$atlas_write_key" not in config:
+        return config.replace(old, old + "\n" + limits)
+    if config.count(limits) != 1 or config.count(old) != 1:
+        raise ValueError("Could not locate the online gateway's request budgets.")
+    return config
+
+
 def render(output, owner, hostname, public_host="atlas.example.invalid"):
     if not re.fullmatch(r"[A-Za-z0-9._+@-]+", owner) or not re.fullmatch(r"[A-Za-z0-9.-]+", hostname):
         raise ValueError("Enter the Tailscale login and the dedicated device's DNS name.")
@@ -25,7 +42,7 @@ def render(output, owner, hostname, public_host="atlas.example.invalid"):
     if not rules.exists():
         rules = HERE.parents[1] / "public-bird-atlas/origin/live-locations.conf"
     private = (HERE / "private.nginx.conf.in").read_text()
-    public = (HERE / "public.nginx.conf.in").read_text().replace("__PUBLIC_HOST__", public_host)
+    public = public_request_budgets((HERE / "public.nginx.conf.in").read_text()).replace("__PUBLIC_HOST__", public_host)
     files = {
         "bird-atlas-link/nginx.conf": private.replace("__TAILNET_HOST__", hostname).replace("__OWNER_LOGIN__", owner),
         "bird-activity-demo/nginx.conf": public.replace("__RUNTIME__", str(runtime / "bird-activity-demo"))
@@ -50,8 +67,12 @@ def render(output, owner, hostname, public_host="atlas.example.invalid"):
         if manifest.get("schema") == 2:
             name = "bird-activity-demo/nginx.conf"
             anchor = '        "POST:/live/settings-save" 1;'
-            for route in ("settings", "listen", "stop"):
+            for route in ("settings", "listen", "stop", "presence"):
                 entry = f'        "POST:/live/api/microphones/{route}" 1;'
+                if entry not in files[name]:
+                    files[name] = files[name].replace(anchor, anchor + "\n" + entry)
+            for route in ("subscribe", "unsubscribe", "stars", "test", "status"):
+                entry = f'        "POST:/live/api/push/{route}" 1;'
                 if entry not in files[name]:
                     files[name] = files[name].replace(anchor, anchor + "\n" + entry)
     output.mkdir(mode=0o700, parents=True, exist_ok=False)

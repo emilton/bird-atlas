@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 from rarity_data import write_sample
-from site_assets import MAST, activity_script, activity_styles, clip_page, control_page, guide_navigation
+from site_assets import MAST, activity_script, activity_styles, clip_page, clip_script, control_page, guide_navigation
 
 SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "output"
@@ -24,8 +24,15 @@ entry = entry.replace('  <link rel="stylesheet" href="booper.css">\n', "")
 (SITE / "activity.css").write_text(mast + css)
 with zipfile.ZipFile(OUT / "bird-atlas.zip") as atlas:
     species = json.loads(atlas.read("bird-atlas/articles.json"))["species"]
+    credits = json.loads(atlas.read("bird-atlas/credits.json"))
+    legacy_photos = {f"species/images/{code}.jpg" for code in species}
+for name in legacy_photos:
+    (SITE / "atlas" / name).unlink(missing_ok=True)
 entry = entry.replace('  <script defer src="booper.js"></script>\n', "")
+entry = entry.replace('  <script defer src="../field-guide/dist/preview-portraits.js"></script>\n', "")
 sample = json.loads((SOURCE / "sample.js").read_text().removeprefix("const sample = ").rstrip(";\n"))
+for code, bird in sample["species"].items():
+    bird["photo"] = credits[code]["photo"]
 write_sample(SOURCE / "sample.js", sample)
 for name in ("sample.js", "activity.js"):
     script = (SOURCE / name).read_text().replace("../field-guide/dist/", "atlas/")
@@ -40,7 +47,7 @@ shutil.copytree(SOURCE / "assets", SITE / "assets", dirs_exist_ok=True)
 files = [SITE / name for name in ("index.html", "activity.css", "sample.js", "activity.js")]
 clip_assets = {"activity.css": (SITE / "activity.css").read_bytes()}
 for name in ("clip.js", "clip.css"):
-    clip_assets[name] = (SOURCE / name).read_bytes()
+    clip_assets[name] = clip_script().encode() if name == "clip.js" else (SOURCE / name).read_bytes()
     (SITE / name).write_bytes(clip_assets[name])
     files.append(SITE / name)
 (SITE / "clip.html").write_text(clip_page(clip_assets, region="chicago"))
@@ -56,6 +63,9 @@ with zipfile.ZipFile(OUT / "bird-atlas.zip") as atlas:
     for info in atlas.infolist():
         relative = Path(info.filename).relative_to("bird-atlas")
         dest = SITE / "atlas" / relative
+        if relative.as_posix() in legacy_photos:
+            dest.unlink(missing_ok=True)
+            continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         if relative.suffix == ".html":
             page = atlas.read(info).decode("utf-8")

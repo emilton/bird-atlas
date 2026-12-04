@@ -151,7 +151,7 @@ function setStationRecording(row, featured) {
   $("record-time").textContent = "Detected " + timestamp(second) + " " + stations.station.short;
   $("photo").hidden = !bird.guide;
   if (bird.guide) {
-    $("photo").src = atlas + "species/images/" + encodeURIComponent(bird.guide) + ".jpg";
+    setBirdPortrait($("photo"), bird.guide, atlas);
     $("photo").alt = bird.name;
   } else $("photo").removeAttribute("src");
   document.querySelector(".sound-head h3").textContent = recorded ? "Station recording" : "No saved clip";
@@ -227,12 +227,17 @@ function stepDay(offset) {
   location.assign(url);
 }
 
-async function refreshStation() {
+function requestStationRefresh() {
+  if (fetchingDay) refreshAfterCurrent = true;
+  else refreshStation();
+}
+
+async function refreshStation(refreshInputs = true) {
   if (fetchingDay || document.hidden || location.hash === "#booper") return;
   fetchingDay = true;
   const generation = stationGeneration;
   try {
-    if (micDashboard) {
+    if (micDashboard && refreshInputs) {
       try {
         if (await micDashboard.refreshMicrophones()) invalidateMicrophoneView();
         microphoneReady = true;
@@ -339,10 +344,9 @@ async function startStationFeed() {
   window.addEventListener("bird-atlas-game-closed", () => {
     // A cold game launch intentionally skips Activity fetching. Resume now,
     // rather than leaving its empty shell until the next 15-second poll.
-    if (fetchingDay) refreshAfterCurrent = true;
-    else refreshStation();
+    requestStationRefresh();
   });
-  if (!registerOpen && microphoneReady) refreshStation();
+  if (!registerOpen && microphoneReady) refreshStation(false);
   window.setInterval(refreshStation, 15000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshStation(); });
 }

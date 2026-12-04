@@ -46,7 +46,7 @@ test("enabling invokes the browser prompt from the tap and saves its authorized 
     Notification:{permission:"default"}, location:{origin:testOrigin},
     navigator:{userAgent:"iPhone",serviceWorker:{register:async()=>{},ready:Promise.resolve(registration)}},
     document:{hidden:false,getElementById:name=>elements[name],addEventListener(){}},
-    localStorage:{getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value)}
+    localStorage:{getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value),removeItem:key=>memory.delete(key)}
   });
   await new Promise(resolve=>setImmediate(resolve));
   const promise = elements["push-enable"].onclick();
@@ -101,30 +101,37 @@ async function installedPhone({savedToken = "t".repeat(43), enrolled = true, bro
                                permission = "granted", workerPending = false, supported = true,
                                origin = testOrigin, standalone = true,
                                configStatus = 200, configMalformed = false,
-                               subscriptionPending = false, statusPending = false} = {}) {
+                               subscriptionPending = false, statusPending = false,
+                               optedOut = false, unsubscribeFails = false, unsubscribeReturnsFalse = false} = {}) {
   const elements = Object.fromEntries(["push-settings","push-status","push-enable","push-disable","push-test",
     "push-star-count","push-retry","push-enabled","push-toggle-row","push-online-row"].map(id => [id, {}]));
   const memory = new Map(savedToken ? [["bird-atlas-push-token", savedToken]] : []);
-  const sections = new Map(), calls = [], intervals = [];
-  const state = {enrolled,browserEnabled,subscriptionPending,statusPending};
+  if (optedOut) memory.set("bird-atlas-push-off", "1");
+  const sections = new Map(), calls = [], intervals = [], events = {}, subscriptionReads = [];
+  const state = {enrolled,browserEnabled,subscriptionPending,statusPending,unsubscribeFails,unsubscribeReturnsFalse,configStatus};
   const notification = {permission};
   const subscription = {toJSON:() => ({endpoint:"https://web.push.apple.com/installed-phone"}),
-    unsubscribe:async()=>{state.browserEnabled=false;return true;}};
+    unsubscribe:async()=>{if(state.unsubscribeFails)throw Error("browser cleanup failed");if(state.unsubscribeReturnsFalse)return false;state.browserEnabled=false;return true;}};
   let timeout;
-  const registration = {pushManager:{getSubscription:async()=>state.subscriptionPending ? new Promise(()=>{}) : state.browserEnabled ? subscription : null,
+  const registration = {pushManager:{getSubscription:async()=>{
+    const current=state.browserEnabled ? subscription : null;
+    if(state.deferSubscription)return new Promise(resolve=>subscriptionReads.push(()=>resolve(current)));
+    return state.subscriptionPending ? new Promise(()=>{}) : current;
+  },
     subscribe:async()=>{calls.push("browser subscribe");state.browserEnabled=true;return subscription;}}};
-  const window = {isSecureContext:true, PushManager:{}, setInterval:callback=>intervals.push(callback), dispatchEvent(){},
+  const window = {isSecureContext:true, PushManager:{}, setInterval:callback=>intervals.push(callback), dispatchEvent(){},addEventListener:(name,callback)=>{events[name]=callback;},
     matchMedia:()=>({matches:standalone}), birdAtlasSettings:{register:(name,section)=>sections.set(name,section)}};
   if (supported) window.Notification = notification;
   const fetch = async (url, options) => {
     const action = url.split("/").at(-1); calls.push(action);
-    if (action === "config" && configStatus !== 200) return {ok:false,status:configStatus};
+    if (action === "config" && state.configStatus !== 200) return {ok:false,status:state.configStatus};
+    if (action === "unsubscribe" && state.unsubscribeStatus) return {ok:false,status:state.unsubscribeStatus,json:async()=>({error:"The station could not save the opt-out."})};
     if (action === "config" && configMalformed) return {ok:true,status:200,json:async()=>{throw new SyntaxError("HTML access check");}};
     const body = options?.body && JSON.parse(options.body);
     if (action === "status") assert.equal(body.subscription.endpoint, subscription.toJSON().endpoint);
     if (action === "status" && state.statusPending) return new Promise(()=>{});
     const result = action === "config" ? {stars:[],publicKey:Buffer.alloc(65).toString("base64url")} :
-      action === "status" ? {subscribed:state.enrolled} : {subscribed:true,token:"n".repeat(43)};
+      action === "status" ? {subscribed:state.enrolled} : action === "unsubscribe" ? {subscribed:false} : {subscribed:true,token:"n".repeat(43)};
     if (action === "subscribe") state.enrolled = true;
     if (action === "unsubscribe") state.enrolled = false;
     return {ok:true,json:async()=>result};
@@ -144,6 +151,7 @@ async function installedPhone({savedToken = "t".repeat(43), enrolled = true, bro
   const flush = async()=>{for(let i=0;i<3;i++)await new Promise(setImmediate);};
   await flush();
   return {elements,memory,calls,state,notification,section:sections.get("Phone alerts"),flush,
+    storage:async key=>{events.storage({key});await flush();},resolveSubscription:async()=>{subscriptionReads.splice(0).forEach(resolve=>resolve());await flush();},
     refresh:async()=>{intervals[0]();await flush();},timeout:async()=>{timeout();await flush();}};
 }
 
@@ -189,6 +197,96 @@ test("an opted-out phone stays off and refresh preserves an unsaved alert choice
   await page.refresh();
   assert.equal(page.elements["push-enabled"].checked, false);
   assert.equal(page.section.changed(), false);
+});
+
+test("a saved opt-out stays off when browser subscription removal fails", async () => {
+  const page=await installedPhone({unsubscribeFails:true});
+  page.elements["push-enabled"].checked=false; page.elements["push-enabled"].onchange();
+  await page.section.save();
+  assert.equal(page.state.enrolled,false);
+  assert.equal(page.state.browserEnabled,true);
+  assert.equal(page.memory.get("bird-atlas-push-off"),"1");
+  assert.match(page.elements["push-status"].textContent,/could not remove/);
+  await page.refresh();
+  assert.equal(page.elements["push-enabled"].checked,false);
+  assert.equal(page.section.changed(),false);
+  const reopened=await installedPhone({savedToken:null,enrolled:false,browserEnabled:true,optedOut:true});
+  assert.equal(reopened.elements["push-enabled"].checked,false);
+  assert.equal(reopened.section.changed(),false);
+  assert.equal(reopened.calls.includes("subscribe"),false);
+  reopened.elements["push-enabled"].checked=true; reopened.elements["push-enabled"].onchange();
+  await reopened.section.save(await reopened.section.prepare());
+  assert.equal(reopened.elements["push-enabled"].checked,true);
+  assert.equal(reopened.memory.has("bird-atlas-push-off"),false);
+});
+
+test("periodic refresh preserves the pending on/off explanation and disables testing until saved", async () => {
+  const page=await installedPhone();
+  page.elements["push-enabled"].checked=false; page.elements["push-enabled"].onchange();
+  assert.equal(page.elements["push-test"].disabled,true);
+  await page.refresh();
+  assert.match(page.elements["push-status"].textContent,/Unsaved.*Save changes/);
+  assert.doesNotMatch(page.elements["push-status"].textContent,/Alerts are on/);
+  assert.equal(page.elements["push-test"].disabled,true);
+  await page.section.save();
+  assert.equal(page.elements["push-test"].hidden,true);
+});
+
+test("a false browser unsubscribe result is visible while the saved server opt-out remains off", async () => {
+  const page=await installedPhone({unsubscribeReturnsFalse:true});
+  page.elements["push-enabled"].checked=false; page.elements["push-enabled"].onchange();
+  await page.section.save();
+  assert.match(page.elements["push-status"].textContent,/could not remove/);
+  assert.equal(page.memory.get("bird-atlas-push-off"),"1");
+  await page.refresh();
+  assert.equal(page.elements["push-enabled"].checked,false);
+  assert.equal(page.section.changed(),false);
+});
+
+test("an unsuccessful station unsubscribe never records a completed device opt-out", async () => {
+  const page=await installedPhone(); page.state.unsubscribeStatus=503;
+  page.elements["push-enabled"].checked=false; page.elements["push-enabled"].onchange();
+  await assert.rejects(page.section.save(),/could not save the opt-out/);
+  assert.equal(page.memory.has("bird-atlas-push-off"),false);
+  assert.equal(page.memory.has("bird-atlas-push-token"),true);
+  assert.equal(page.state.browserEnabled,true);
+  assert.equal(page.section.changed(),true);
+});
+
+test("another tab's saved off state and later token replacement refresh the current device", async () => {
+  const page=await installedPhone();
+  page.state.enrolled=false;
+  page.memory.set("bird-atlas-push-off","1"); page.memory.delete("bird-atlas-push-token");
+  await page.storage("bird-atlas-push-off");
+  assert.equal(page.elements["push-enabled"].checked,false);
+  assert.equal(page.section.changed(),false);
+  page.state.enrolled=true;
+  page.memory.set("bird-atlas-push-token","n".repeat(43)); page.memory.delete("bird-atlas-push-off");
+  await page.storage("bird-atlas-push-token");
+  assert.equal(page.elements["push-enabled"].checked,true);
+  assert.equal(page.section.changed(),false);
+  assert.equal(page.calls.includes("subscribe"),false,"Storage synchronization must not change enrollment");
+});
+
+test("a subscription read started before Save cannot restore a browser subscription removed by Save", async () => {
+  const page=await installedPhone();
+  page.state.deferSubscription=true; await page.refresh();
+  page.state.deferSubscription=false;
+  page.elements["push-enabled"].checked=false; page.elements["push-enabled"].onchange();
+  await page.section.save(); await page.resolveSubscription();
+  page.elements["push-enabled"].checked=true; page.elements["push-enabled"].onchange();
+  await page.section.save(await page.section.prepare());
+  assert.equal(page.calls.filter(action=>action==="browser subscribe").length,1,"Use a fresh browser subscription after the prior one was removed");
+});
+
+test("a refresh network failure remains visible while an alert draft is pending", async () => {
+  const page=await installedPhone();
+  page.elements["push-enabled"].checked=false; page.elements["push-enabled"].onchange();
+  page.state.configStatus=503; await page.refresh();
+  assert.match(page.elements["push-status"].textContent,/HTTP 503/);
+  assert.equal(page.elements["push-enabled"].checked,false);
+  assert.equal(page.section.changed(),true);
+  assert.equal(page.elements["push-retry"].hidden,false);
 });
 
 test("worker startup timeout can be retried and unsupported browsers fail clearly", async () => {

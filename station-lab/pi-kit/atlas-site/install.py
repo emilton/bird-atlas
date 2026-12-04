@@ -18,9 +18,44 @@ DROP = Path.home() / ".config/systemd/user" / (SERVICE + ".d") / "80-offline-atl
 CONFIG = "[Service]\nExecStart=\nExecStart=/usr/bin/python3 %h/.local/share/bird-atlas-site/current/server.py\n"
 
 
+def native_priority(release, backup):
+    """Transactionally install root control only on a Pi with its recorder unit."""
+    board = Path('/proc/device-tree/model')
+    if not board.is_file() or b'Raspberry Pi' not in board.read_bytes():
+        return None
+    import pwd
+    user = pwd.getpwuid(os.getuid()).pw_name
+    unit = 'bird-atlas-recorder@' + user + '.service'
+    state = subprocess.check_output(['systemctl', 'show', unit, '-p', 'LoadState', '--value'], text=True, timeout=4)
+    if state.strip() != 'loaded':
+        return None
+    if backup is None:
+        backup = Path(tempfile.mkdtemp(prefix='portal-priority-before-', dir=BASE / 'backups'))
+    native = backup / 'native-portal-priority'
+    subprocess.run(['sudo', '-n', '/usr/bin/python3', str(release / 'portal_priority.py'), 'install',
+                    '--user', user, '--source', str(release), '--backup', str(native)], check=True)
+    return native
+
+
+def restore_native_priority(release, backup):
+    if backup is not None:
+        subprocess.run(['sudo', '-n', '/usr/bin/python3', str(release / 'portal_priority.py'), 'restore',
+                        '--backup', str(backup)], check=True)
+
+
 def reload_service():
     subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
     subprocess.run(["systemctl", "--user", "restart", SERVICE], check=True)
+    board = Path('/proc/device-tree/model')
+    if board.is_file() and b'Raspberry Pi' in board.read_bytes():
+        import pwd
+        user = pwd.getpwuid(os.getuid()).pw_name
+        # WLAN imports the installed site modules at startup too.
+        wlan = 'bird-atlas-wlan@' + user + '.service'
+        state = subprocess.check_output(['systemctl', 'show', wlan, '-p', 'LoadState', '--value'],
+                                        text=True, timeout=4)
+        if state.strip() == 'loaded':
+            subprocess.run(['sudo', '-n', 'systemctl', 'try-restart', wlan], check=True)
 
 
 def install(bundle):
@@ -39,6 +74,7 @@ def install(bundle):
     current = BASE / "current"
     previous = current.readlink() if current.is_symlink() else None
     backup = None
+    priority_backup = None
     with tempfile.TemporaryDirectory(dir=BASE) as stage:
         staging = Path(stage)
         if not release.exists():
@@ -49,7 +85,7 @@ def install(bundle):
                     path = Path(member.filename)
                     if path == Path("__main__.py"):
                         continue
-                    if path.is_absolute() or ".." in path.parts or (str(path) not in {"server.py", "station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py", "detector-birds.json", "station_mode.py", "playback.py"} and path.parts[:1] != ("site",)):
+                    if path.is_absolute() or ".." in path.parts or (str(path) not in {"server.py", "station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py", "detector-birds.json", "station_mode.py", "playback.py", "portal_presence.py", "portal_priority.py", "bird-atlas-portal-priority@.service"} and path.parts[:1] != ("site",)):
                         raise ValueError(f"Unexpected archive entry {path}")
                     dest = staging / "release" / path
                     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -80,6 +116,14 @@ def install(bundle):
                     shutil.copyfile(codec, backup / "codec_zero.py")
                 (backup / "previous.json").write_text(json.dumps({"previous_release": str(previous),
                     "current_release": str(release), "verified": False}, indent=2) + "\n")
+            (BASE / 'backups').mkdir(exist_ok=True)
+            if (release / 'portal_priority.py').is_file():
+                priority_backup = native_priority(release, backup)
+                if backup is not None and priority_backup is not None:
+                    metadata = backup / 'previous.json'
+                    record = json.loads(metadata.read_text())
+                    record['native_portal_priority'] = str(priority_backup)
+                    metadata.write_text(json.dumps(record, indent=2) + '\n')
             link.symlink_to(release)
             link.replace(current)
             reload_service()
@@ -109,15 +153,18 @@ def install(bundle):
                 time.sleep(.25)
             raise RuntimeError("The station did not serve the new field guide and activity feed.")
         except BaseException:
-            if previous is not None:
-                recovery = staging / "previous"
-                recovery.symlink_to(previous)
-                recovery.replace(current)
-            elif current.is_symlink() and current.readlink() == release:
-                current.unlink()
-            if not had_drop:
-                DROP.unlink()
-            reload_service()
+            try:
+                restore_native_priority(release, priority_backup)
+            finally:
+                if previous is not None:
+                    recovery = staging / "previous"
+                    recovery.symlink_to(previous)
+                    recovery.replace(current)
+                elif current.is_symlink() and current.readlink() == release:
+                    current.unlink()
+                if not had_drop:
+                    DROP.unlink()
+                reload_service()
             raise
 
 

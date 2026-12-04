@@ -18,17 +18,47 @@
     if (text) el.textContent = text;
     return el;
   }
+  async function jsonResponse(response) {
+    const maximum = 65536;
+    let result;
+    try {
+      if (Number(response.headers.get("Content-Length")) > maximum) throw Error("Response too large");
+      let text;
+      if (response.body?.getReader) {
+        const reader = response.body.getReader(), chunks = [];
+        let size = 0;
+        try {
+          while (true) {
+            const {value, done} = await reader.read();
+            if (done) break;
+            size += value.byteLength;
+            if (size > maximum) { await reader.cancel(); throw Error("Response too large"); }
+            chunks.push(value);
+          }
+        } finally { reader.releaseLock(); }
+        const bytes = new Uint8Array(size);
+        let offset = 0;
+        for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+        text = new TextDecoder().decode(bytes);
+      } else text = await response.text();
+      if (text.length > maximum) throw Error("Response too large");
+      result = JSON.parse(text);
+    } catch {}
+    if (!response.ok || !result || typeof result !== "object") {
+      let message = "The station returned an unexpected response. Refresh Settings and try again.";
+      if (!response.ok) message = typeof result?.error === "string" && result.error.length <= 300 ? result.error :
+        "The microphone controls are temporarily unavailable. Try again in a moment.";
+      if (response.status === 403) message = "This address is not authorized to change station settings.";
+      if (response.status === 429) message = "Too many station requests. Wait a few seconds, then try again.";
+      const error = Error(message); error.status = response.status; throw error;
+    }
+    return result;
+  }
   async function request(path, body) {
     const options = body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {};
     const send = body && window.birdAtlasSettingsRequest ? window.birdAtlasSettingsRequest : fetch;
     const response = await send("/api/microphones/" + path, {...options, cache: "no-store"});
-    if (!response.ok) {
-      if (response.status === 403) throw Error("This address is not authorized to change station settings.");
-      const error = Error((await response.json()).error || "The station could not complete that request.");
-      error.status = response.status;
-      throw error;
-    }
-    return response.json();
+    return jsonResponse(response);
   }
   function release(session) {
     if (session.token) {
@@ -73,7 +103,7 @@
     // Fetch once: media-element range probes and retries would consume the single-use ticket.
     const response = await fetch(grant.url, {headers: {Accept: "audio/L16"}, cache: "no-store",
       signal: session.controller.signal});
-    if (!response.ok) throw Error((await response.json()).error || "Could not open live audio.");
+    if (!response.ok) await jsonResponse(response);
     if (!response.headers.get("Content-Type")?.toLowerCase().startsWith("audio/l16;")) {
       throw Error("The station sent an unexpected audio format. Refresh Settings and try again.");
     }
@@ -129,6 +159,7 @@
     name.type = "text"; name.value = mic.name; name.required = true; name.maxLength = 64;
     nameLabel.append(name);
     const state = element("small");
+    state.id = "microphone-state-" + mic.id;
     info.append(nameLabel, element("small", mic.detail), state);
     const actions = element("div"); actions.className = "actions";
     const enableLabel = element("label"), enabled = element("input");
@@ -138,6 +169,7 @@
     const listen = element("button", "Live feed");
     listen.type = "button"; listen.className = "secondary"; listen.disabled = !mic.connected || !!mic.restricted;
     listen.setAttribute("aria-pressed", "false");
+    listen.setAttribute("aria-describedby", state.id);
     let replace = mic.state === "Live feed";
     function labelButton() {
       listen.textContent = replace ? "Restart live feed" : "Live feed";
@@ -188,8 +220,13 @@
     const mode = window.birdAtlasModeDraft?.() || window.birdAtlasMode?.read();
     for (const [id, model] of models) {
       const restricted = mode ? mode.embedded && id !== mode.microphone : !!model.mic.restricted;
+      const browsing = !restricted && (mode ? mode.embedded : model.mic.browsing_paused === true);
       model.name.disabled = model.enabled.disabled = restricted;
-      if (restricted) model.state.textContent = "Unavailable in embedded mode";
+      model.listen.disabled = !model.mic.connected || restricted || browsing;
+      model.listen.title = browsing ? "Live feed is unavailable while browsing in Embedded mode." : "";
+      if (restricted) model.state.textContent = "Unavailable in Embedded mode.";
+      else if (browsing) model.state.textContent = model.listen.title;
+      else if (live?.button !== model.listen) model.state.textContent = "";
     }
   }
   settings.register("Microphones", {
@@ -226,7 +263,10 @@
             let confirmed = false;
             for (let attempt = 0; attempt < 12; attempt++) {
               const current = (await request("stations")).find(input => input.id === model.mic.id);
-              if (current && current.enabled === desired.enabled && current.running === desired.enabled) { confirmed = true; break; }
+              if (current && current.enabled === desired.enabled &&
+                  (current.running === desired.enabled || (desired.enabled && current.browsing_paused === true))) {
+                confirmed = true; break;
+              }
               status.textContent = "Settings saved. Monitoring is " + (desired.enabled ? "starting…" : "stopping…");
               await new Promise(resolve => setTimeout(resolve, 1500));
             }

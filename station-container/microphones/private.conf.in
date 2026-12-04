@@ -21,6 +21,7 @@ location ^~ /api/push/ {
     proxy_read_timeout 30s;
 }
 location = /push.js { rewrite ^ /birds/push.js last; }
+location = /portal-presence.js { rewrite ^ /birds/portal-presence.js last; }
 location = /push-sw.js { rewrite ^ /birds/push-sw.js last; }
 location = /manifest.json { rewrite ^ /birds/manifest.json last; }
 location = /assets/norcar.png { rewrite ^ /birds/assets/norcar.png last; }

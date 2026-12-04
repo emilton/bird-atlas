@@ -129,6 +129,7 @@ async function checkRegion(region, file) {
 }
 
 async function main() {
+  await require("./search.cjs")();
   await checkFeatured();
   let searches = 0;
   for (const [key, file] of Object.entries({ all: "index.html", chicago: "index-chicago.html", boston: "index-boston.html" })) {

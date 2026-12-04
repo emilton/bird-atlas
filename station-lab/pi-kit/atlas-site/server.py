@@ -11,10 +11,11 @@ if not Path(__file__).with_name("detector_settings.py").is_file():
     sys.path.append(str(Path.home() / "birdnet-pi-test"))
 from detector_settings import Handler, PORT, ThreadingHTTPServer
 import station_activity
+from portal_presence import default_embedded
 
 SITE = Path(__file__).resolve().with_name("site")
 if (SITE / "index.html").is_file():
-    os.environ.setdefault("BIRD_ATLAS_EMBEDDED", "1" if b"data-embedded" in (SITE / "index.html").read_bytes() else "0")
+    os.environ.setdefault("BIRD_ATLAS_EMBEDDED", "1" if default_embedded((SITE / "index.html").read_bytes()) else "0")
 LEGACY = {"/": "settings", "/detector.html": "settings", "/settings.html": "settings", "/status.html": "status"}
 
 

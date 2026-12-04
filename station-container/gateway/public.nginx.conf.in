@@ -4,7 +4,15 @@ pid __RUNTIME__/nginx.pid;
 error_log stderr warn;
 events { worker_connections 256; }
 http {
+    # Keep the legacy zone for installed rollback configurations.
     limit_req_zone $server_port zone=atlas_saves:1m rate=12r/m;
+    # Empty keys exempt reads; presence has its own browsing budget.
+    map $request_method $atlas_write_key {
+        default "";
+        POST $server_port;
+    }
+    limit_req_zone $atlas_write_key zone=atlas_save_posts:1m rate=12r/m;
+    limit_req_zone $atlas_write_key zone=atlas_presence:1m rate=120r/m;
     map "$request_method:$uri" $atlas_public_method {
         default 0;
         ~^GET: 1;
@@ -13,6 +21,7 @@ http {
         "POST:/live/api/microphones/settings" 1;
         "POST:/live/api/microphones/listen" 1;
         "POST:/live/api/microphones/stop" 1;
+        "POST:/live/api/microphones/presence" 1;
     }
     include /etc/nginx/mime.types;
     default_type application/octet-stream;

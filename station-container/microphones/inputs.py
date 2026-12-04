@@ -85,12 +85,22 @@ def stop_worker(ident):
     if not worker or worker["process"].poll() is not None:
         return
     process = worker["process"]
-    process.terminate()
+    # Each recorder owns a session. Stop its capture/decoder children too.
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return
     try:
         process.wait(timeout=25)
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGKILL)
         process.wait()
+    else:
+        # A clean parent exit must not leave an orphaned audio decoder running.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 def start_worker(ident, device, profile, *, embedded=False):
@@ -141,12 +151,12 @@ def start_worker(ident, device, profile, *, embedded=False):
     workers[ident] = {"process": process, "port": port, "device": device and device["selector"]}
 
 
-def reconcile(config, devices, held, profile, mode=None):
+def reconcile(config, devices, held, profile, mode=None, *, paused=False):
     mode = mode or {"embedded": False}
     desired = {}
     for ident, station in config.items():
         device = devices.get(ident)
-        wanted = (station["enabled"] and (ident == PRIMARY or (device and ident not in held))
+        wanted = (not paused and station["enabled"] and (ident == PRIMARY or (device and ident not in held))
                   and (not mode["embedded"] or ident == mode["microphone"]))
         if wanted:
             desired[ident] = device

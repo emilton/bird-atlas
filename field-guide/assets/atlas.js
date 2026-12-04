@@ -176,15 +176,37 @@
   }
   field.addEventListener("input", suggest);
   field.addEventListener("focus", suggest);
+  let picking = false;
+  function startPick(event) {
+    if (event.target.closest("a")) picking = true;
+  }
+  for (const event of ["pointerdown", "mousedown", "touchstart"])
+    choices.addEventListener(event, startPick, {passive:true});
+  // Safari can blur the input without focusing a tapped link. Keep its hit
+  // target present until the native click, including touch and modified clicks.
   form.addEventListener("focusout", event => {
-    if (!form.contains(event.relatedTarget)) choices.hidden = true;
+    if (!picking && !form.contains(event.relatedTarget)) choices.hidden = true;
   });
+  for (const event of ["click", "auxclick"]) choices.addEventListener(event, () => { picking = false; });
+  function outsidePress(event) {
+    if (!form.contains(event.target)) { picking = false; choices.hidden = true; }
+  }
+  for (const event of ["pointerdown", "mousedown", "touchstart"])
+    document.addEventListener(event, outsidePress, {capture:true, passive:true});
+  function cancelPick(event) {
+    if (choices.contains(event.target) && !event.type.endsWith("cancel")) return;
+    picking = false;
+    if (!form.contains(document.activeElement)) choices.hidden = true;
+  }
+  for (const event of ["pointerup", "mouseup", "touchend", "pointercancel", "touchcancel"])
+    document.addEventListener(event, cancelPick, {passive:true});
   form.addEventListener("submit", event => {
     event.preventDefault();
     const value = field.value.trim();
     location.assign(guideURL(form.getAttribute("action") + (value ? queryFragment(value) : "")));
   });
   form.addEventListener("keydown", event => {
+    picking = false;
     if (event.key === "Escape") { field.focus(); choices.hidden = true; return; }
     if (choices.hidden || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
     event.preventDefault();

@@ -262,14 +262,20 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path not in ("/api/push/subscribe", "/api/push/unsubscribe", "/api/push/stars", "/api/push/test", "/api/push/status"):
                 return self.reply(404, {"error": "Page not found."})
+            size = int(self.headers.get("Content-Length", 0))
+            if self.headers.get_content_type() != "application/json" or not 0 < size <= 65536:
+                raise ValueError("Expected a small JSON notification request.")
+            # Drain a valid bounded request before closing an early rejection.
+            # Otherwise the local HTTP client/proxy may still be sending its
+            # body when HTTP/1.0 closes the socket, causing a broken pipe.
+            raw = self.rfile.read(size)
+            if len(raw) != size:
+                raise ValueError("Incomplete JSON notification request.")
             if self.path in ("/api/push/subscribe", "/api/push/test") and (not ORIGIN.startswith("https://") or ORIGIN == "https://atlas.example.invalid"):
                 return self.reply(503, {"error": "Configure this station's public HTTPS origin before enabling phone alerts."})
             if self.headers.get("X-Atlas-Owner") != "1" and self.headers.get("Origin") != ORIGIN:
                 return self.reply(403, {"error": "Open Bird Atlas to change notifications."})
-            size = int(self.headers.get("Content-Length", 0))
-            if self.headers.get_content_type() != "application/json" or not 0 < size <= 65536:
-                raise ValueError("Expected a small JSON notification request.")
-            body = json.loads(self.rfile.read(size))
+            body = json.loads(raw)
             if not isinstance(body, dict):
                 raise ValueError("Invalid notification request.")
             with LOCK:

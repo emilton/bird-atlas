@@ -5,6 +5,8 @@ const vm = require("node:vm");
 const {test} = require("node:test");
 const {JSDOM} = require("jsdom");
 const source = path.join(__dirname, "..");
+const clipScript = require("./portrait-script.cjs")("clip_script");
+const photos = JSON.parse(fs.readFileSync(path.join(source, "../field-guide/data/article-photos.json")));
 const flush = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 const metadata = {
   id:"42", source:"station", common_name:"Northern Cardinal", scientific_name:"Cardinalis cardinalis", guide_code:"norcar",
@@ -32,7 +34,7 @@ async function page({query="?clip=42", home=false, origin="", clip=metadata, sta
   };
   let plays = 0;
   win.HTMLMediaElement.prototype.play = () => { plays++; return Promise.resolve(); };
-  vm.runInContext(fs.readFileSync(path.join(source, "clip.js"), "utf8"), dom.getInternalVMContext());
+  vm.runInContext(clipScript, dom.getInternalVMContext());
   await flush();
   return {win, doc, calls, frames, plays:() => plays,
     advanceFrame:() => { const pending = [...frames.values()]; frames.clear(); for (const callback of pending) callback(); },
@@ -46,7 +48,7 @@ test("standalone Pi clip loads one exact detection and original audio without au
     assert.deepEqual(calls.map(call => call.url), ["/api/activity/clips/42"]);
     assert.equal(doc.getElementById("clip-bird").textContent, "Northern Cardinal");
     assert.equal(doc.getElementById("clip-bird").getAttribute("href"), "atlas/species/norcar.html");
-    assert.equal(doc.getElementById("clip-photo").getAttribute("src"), "atlas/species/images/norcar.jpg");
+    assert.equal(doc.getElementById("clip-photo").getAttribute("src"), "atlas/species/images/norcar-" + photos.norcar.sha256.slice(0,16) + ".jpg");
     assert.match(doc.getElementById("clip-when").textContent, /December 3, 2026 · 2:37 PM CST/);
     assert.equal(doc.getElementById("clip-audio").getAttribute("src"), "http://bird-atlas/api/activity/recordings/42");
     assert.equal(doc.getElementById("clip-audio").preload, "none");

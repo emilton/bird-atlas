@@ -14,6 +14,17 @@ spec.loader.exec_module(station)
 
 
 class Editions(unittest.TestCase):
+    def test_portal_presence_requires_explicit_native_pi_support_and_deduplicates(self):
+        template = '<html><head></head><body><main></main></body></html>'
+        supported = site_assets.portal_presence_support(template, embedded=True)
+        self.assertEqual(supported.count('data-portal-presence'), 1)
+        self.assertIn('data-embedded="true" src="/birds/portal-presence.js?v=', supported)
+        self.assertEqual(site_assets.portal_presence_support(supported), supported)
+        self.assertIn('data-embedded="false"', site_assets.portal_presence_support(template))
+        hub = site_assets.station_mode_support(template, hub=True)
+        self.assertIn('data-portal-presence', hub)
+        self.assertIn('data-endpoint="/api/microphones/presence"', hub)
+
     def test_embedded_default_can_restore_full_mode_without_a_rebuild(self):
         assets = {"activity.js": b"", "activity.css": b"", "station-feed.js": b""}
         embedded = station.station_home(SOURCE, assets, embedded=True)

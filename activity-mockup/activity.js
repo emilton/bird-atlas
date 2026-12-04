@@ -539,17 +539,16 @@ function setRecording(row, featured = false) {
   $("audio-error").hidden = true;
   if (!selected) { audio.load(); return; }
   const code = selected[1], bird = observations.species[code];
-  const {photo, audio: credit} = bird;
+  const {audio: credit} = bird;
   $("record-name").textContent = bird.name;
   $("latin").textContent = bird.latin;
-  $("photo").src = atlas + photo.path;
+  setBirdPortrait($("photo"), code, atlas);
   $("photo").alt = bird.name;
   $("spectrum-img").src = "assets/" + code + "-sound.png";
   $("spectrum-img").alt = "Spectrogram of this " + bird.name + " recording. Time increases to the right and frequency increases upwards.";
   const audioCredit = node("p"), photoCredit = node("p");
   audioCredit.append("Audio · ", link(credit.recorder, credit.sourceURL), " · ", link(credit.license, credit.licenseURL), ". Spectrogram derived from this recording.");
-  const photoLicense = photo.licenseURL.includes("/zero/") ? "CC0" : photo.licenseAsListed;
-  photoCredit.append("Photo · ", link(photo.photographer, photo.source), " · ", link(photoLicense, photo.licenseURL), ".");
+  photoCredit.append(link("Photo and credits in the species guide", articlePath(code)));
   $("credits").replaceChildren(audioCredit, photoCredit);
   audio.preload = "none";
   audio.src = media(code);
@@ -836,6 +835,29 @@ function peakConfidenceLabel(bird) {
   return Number.isFinite(bird.maxConfidence) ? "Best " + confidenceLabel(bird.maxConfidence) : "Confidence unavailable";
 }
 
+function applyRegisterSearch() {
+  const list = $("species-register"), empty = $("empty-register");
+  if (!list.children.length && !$("register-count").textContent) return;
+  const normalize = value => value.toLowerCase().normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "").replace(/[-–]/g, " ").trim();
+  const query = $("register-search").value.trim();
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  let visible = 0;
+  for (const item of list.children) {
+    const bird = observations.species[item.dataset.species];
+    const name = normalize(bird.name + " " + (bird.latin || item.dataset.species));
+    item.hidden = !terms.every(term => name.includes(term));
+    if (!item.hidden) visible++;
+    else if (registerPlayer && item.contains(registerPlayer)) stopRegisterAudio();
+  }
+  $("register-count").textContent = visible + " species";
+  if (list.children.length) {
+    empty.hidden = visible > 0;
+    if (!visible) empty.textContent = "No " + ($("register-sort").value === "starred" ? "starred" : "recorded") +
+      " birds match “" + query + "” in this date range.";
+  }
+}
+
 function drawRegister(result, preservePanels = false) {
   if (result) lastRegisterResult = result;
   if (!preservePanels) stopRegisterAudio();
@@ -880,6 +902,7 @@ function drawRegister(result, preservePanels = false) {
   const list = $("species-register");
   if (!preservePanels) {
     list.replaceChildren(...entries.map(registerEntry));
+    applyRegisterSearch();
     return;
   }
   // Preserve expanded recordings during a poll and update their sighting counts in place.
@@ -902,6 +925,7 @@ function drawRegister(result, preservePanels = false) {
     existing.delete(code);
   }
   for (const obsolete of existing.values()) obsolete.remove();
+  applyRegisterSearch();
 }
 function viewHash(region, h, register = false) {
   return "#" + region + "/" + (register ? "register" : h === null ? "day" : "hour-" + String(h).padStart(2, "0"));
@@ -940,6 +964,7 @@ function render(region, h, register = false, registerParams = null, refresh = fa
     if (!onPi) $("sample-label").textContent = register ? "Sample history" : "Sample day";
     stopRegisterAudio();
     $("register").hidden = !register;
+    $("register-search-form").hidden = !register;
     $("log").hidden = register;
     $("register-sort").value = registerDefaultSort("all");
     if (!register) {
@@ -990,14 +1015,18 @@ function render(region, h, register = false, registerParams = null, refresh = fa
   const chosen = pinned || (logSpecies !== null && logRows()[0]);
   setRecording(chosen || featuredRecording(rows), !chosen);
   drawLog();
+  if (onPi && modeChanged && !refresh) requestStationRefresh();
 }
 function setView(region, h, register = false) {
+  region = region || (onPi ? "station" : "chicago");
   const hash = viewHash(region, h, register);
   const changed = location.hash !== hash;
   if (changed) {
     try { history.pushState(null, "", hash); }
     catch { location.hash = hash; }
   }
+  // pushState does not fire hashchange, including when the underlying day is unchanged.
+  booper?.close();
   if (station !== region || hour !== h || registerOpen !== register || (register && changed))
     render(region, h, register);
 }
@@ -1049,6 +1078,8 @@ function changeRegister() {
     catch { location.replace(hash); }
   }
 }
+$("register-search").addEventListener("input", applyRegisterSearch);
+$("register-search-form").addEventListener("submit", event => { event.preventDefault(); applyRegisterSearch(); });
 $("register-sort").onchange = changeRegister;
 $("chart-sort").onchange = () => {
   const rows = hour === null ? day : buckets[hour];
@@ -1112,10 +1143,7 @@ audio.addEventListener("error", () => { if (selected && audio.getAttribute("src"
 if (onPi) {
   // A static game link can open immediately, even while the mode API is connecting.
   if (location.hash === "#booper") readView();
-  (window.birdAtlasMode?.ready || Promise.resolve()).then(() => {
-    if (window.birdAtlasMode) applyStationMode(window.birdAtlasMode.read());
-    if (location.hash === "#booper") readView();
-    startStationFeed();
-  });
+  if (window.birdAtlasMode) applyStationMode(window.birdAtlasMode.read());
+  startStationFeed();
 }
 else readView();

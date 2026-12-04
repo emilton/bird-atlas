@@ -120,9 +120,20 @@ The website build defaults to `--embedded`. Full-mode assets remain on disk so t
 
 For the production Pi, plan for one microphone and one BirdNET model. Inference threads are workers within that single detector, not additional audio feeds. Keep unrelated DNS services out of the recording workload. Tune thread and Go memory settings from measured inference time, available memory, active swapping and web response time rather than CPU-core count alone.
 
+In embedded mode, the Pi gives an actively used website or setup portal priority over recognition. Page entry and actual interaction renew a per-tab lease for at most 60 seconds; leaving or hiding a page releases that tab. A visible but untouched page expires, and status, activity and notification polling do not renew the lease. USB and WLAN share the leases. The independent `bird-atlas-portal-priority@<user>.service` stops the enabled native recorder cleanly, freeing its model memory, then resumes only the clean stop it owns after the final lease ends. A short grace avoids a restart between linked pages. Audio during the pause is discarded, and model initialization takes time when recording resumes. A recorder already stopped, disabled, failed, or manually running while disabled remains operator-managed.
+
+The website installer updates the root-owned controller transactionally on a Pi with the native recorder installed. It needs noninteractive `sudo` for this step and stops before website activation if that is unavailable. Previous controller files and enabled/active state are recorded under the deployment backup's `native-portal-priority/previous.json`; the website's `previous.json` includes that backup path. To inspect or disable portal priority:
+
+```sh
+sudo systemctl status bird-atlas-portal-priority@$(id -un).service
+sudo systemctl disable --now bird-atlas-portal-priority@$(id -un).service
+```
+
+Disabling the controller relinquishes its own clean pause. A controller restart recovers its root-owned runtime marker; browser/server crashes still expire after 60 seconds, and reboot clears boot-scoped leases. For rollback, restore the previous website using its deployment metadata and run `sudo python3 <release>/portal_priority.py restore --backup <native-portal-priority-backup>` to restore the matching controller files and service state. Recognition and observation files live outside the website releases.
+
 The native Codec Zero service supplies the embedded profile `BIRD_ATLAS_RECORDER_THREADS=2`, `GOMEMLIMIT=96MiB` and `GOGC=50`. Its startup adapter applies the explicit two-worker setting while retaining the saved confidence thresholds and overlap. This is the provisional Zero 2 W profile exercised with one paced recorded input; it is not a claim of physical microphone validation or an optimum for every Pi. The Go memory limit does not cap native inference-library allocations. Manual benchmark defaults and the home/Mac runtime are unchanged.
 
-On a station using the phone Wi-Fi portal, also restart its `bird-atlas-wlan@<user>.service` after a site update. The portal imports the installed server at startup; restarting only the USB settings service can leave WLAN serving the previous release. Verify that USB and WLAN return the current Activity script and guide assets before removing older releases.
+The site installer reloads both the USB settings service and an installed phone Wi-Fi portal. The portal imports the installed server at startup, so replacing `/opt/bird-atlas-wifi/portal.py` also requires restarting both `bird-atlas-settings.service` and `bird-atlas-wlan@<user>.service`. Verify that USB and WLAN return the current Activity script, guide assets and presence API before removing older releases.
 
 Upgrades retain the current site and one verified previous release for rollback. Restore metadata and configuration snapshots are saved under `~/.local/share/bird-atlas-site/backups/site-before-*/`. Deployment and cleanup share `.home-release.lock`. On Raspberry Pi OS, the following optional command shares identical static site files across those releases. The recorder database, captured clips, and detector settings live outside these directories.
 

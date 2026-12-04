@@ -16,3 +16,5 @@
 @media(max-width:720px){.mast-inner{gap:1.4rem}.mast nav{gap:1rem}}
 @media(max-width:790px){.mast-inner{display:grid;grid-template-columns:1fr auto;min-height:54px;gap:0 .6rem;padding:.6rem 12px 0}.mast .brand{font-size:1.17rem;gap:.32rem}.brand-icon{width:23px;height:23px}.mast nav{grid-row:2;grid-column:1/-1;gap:1.2rem}.mast nav a{min-height:44px;white-space:nowrap;font-size:.78rem}.mast nav .icon,.local .icon{display:none}.local{grid-row:1;grid-column:2;font-size:.78rem}}
 @media(max-width:400px){.mast nav{justify-content:space-between;gap:.4rem}}
+/* Keep the title farther below the translucent browser chrome on phones. */
+@media(max-width:790px) and (hover:none) and (pointer:coarse){.mast{padding-top:16px}}

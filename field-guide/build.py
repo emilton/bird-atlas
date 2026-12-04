@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from rarity import rarity_catalog
+from preview_crops import portrait_script
 
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parent
@@ -433,7 +434,7 @@ def about(count, sounds, catalog):
 <section><h2>Regional coverage</h2><p>Chicago follows the {source_link("chicago")}, covering Cook, DuPage, Grundy, Kane, Kendall, Lake, McHenry and Will counties in Illinois and Lake County in Indiana. The Boston pack uses {source_link("boston")} for Essex, Middlesex, Norfolk, Plymouth and Suffolk counties plus the {source_link("harbor")}.</p><p>The dates and places matter when interpreting a seasonal rating. Chicago’s source was revised in 2021. The Harbor Islands checklist draws on observations through October 2017 and describes the islands within the park. Mass Audubon’s county lists come from its 2022 Bird-a-thon. Quick facts summarize each checklist’s ratings across the seasons it scores. “Spotted!” uses the rating for the date and station shown. A bird in Chicago’s unexpected-visitor appendix or on the park’s vagrant list can qualify when it has no seasonal score. Ties go to the most recent detection. If every bird in the interval is unrated, the card shows the most recent sighting and labels it unrated.</p></section>
 <section><h2>Natural history and measurements</h2><p>Each article opens with two sentences drawn from credited sources. Species names use the atlas spelling and capitalization. Select a citation number to see its source at the end of the article. Opening accounts draw on credited Wikipedia revisions, Wikipedia descriptions distributed in BirdNET+ Taxonomy, and National Park Service guides. Identification, habitat, behavior and fun facts include credited excerpts and adaptations from species accounts, individual USGS banding records, and findings from the research cited in each section. Descriptions adapted from {link("https://birdnet.cornell.edu/taxonomy/about","BirdNET+ Taxonomy")} and Wikipedia are shared under {link("https://creativecommons.org/licenses/by-sa/4.0/","CC BY-SA 4.0")}. These articles credit the contributors and link to the source species account. Family and order come from BirdNET-Go’s bundled Cornell/eBird taxonomy. When shown, mean mass and dietary categories come from {link("https://doi.org/10.6084/m9.figshare.16586228.v7","AVONET (Tobias and colleagues), dataset v7")}, under {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}. A mean describes the species across measured individuals. It can differ from the mass of a bird in either region.</p></section>
 <section><h2>Range maps</h2><p>Every map uses the same Albers equal-area view of the lower 48 states and nearby coastal waters. The legend identifies the colors used for each bird. Chicago and Boston are labeled for orientation.</p><p>Most seasonal ranges come from the {link("https://www.sciencebase.gov/catalog/item/5951527de4b062508e3b1e79","USGS Gap Analysis Project’s CONUS_2001 range maps")}. These maps describe seasonal use across watersheds. For species outside that coverage, the article identifies its original distribution map or the recorded observations used. Observation dots mark reported locations, and gaps can reflect uneven reporting. Each article credits its maps and gives the worldwide range account from {link("https://doi.org/10.2173/avilist.v2026","AviList v2026")}.</p></section>
-<section><h2>Photographs and recordings</h2><p>Every species article includes a larger photograph from the source credited on its page, bundled for offline viewing. Photo references link to the source description, original image and individual reuse terms. The compact regional photo-pack thumbnails supplied through {link("https://github.com/rawcomposition/avicommons","AviCommons")} remain available for dashboard compatibility. The atlas includes {sounds} credited field recordings from {link("https://doi.org/10.15468/qv0ksn","Xeno-canto")}. Each player gives the sound type from the recording record when available, together with the recordist, source and license. Check the location for each example. A recording may come from another part of the bird’s range.</p><p>Photo and audio licenses vary by work. Many recordings permit only noncommercial reuse. Each article links the individual media credits and licensing terms. {link("credits.json","Download the complete media credit list (JSON)")}</p></section>
+<section><h2>Photographs and recordings</h2><p>Every species article includes a larger photograph from the source credited on its page, bundled for offline viewing. Photo references link to the source description, original image and individual reuse terms. Activity, shared clips and the guide reuse the same 640-pixel photograph; the browser crops it for each view. Full-resolution photographs open at their credited online sources. The atlas includes {sounds} credited field recordings from {link("https://doi.org/10.15468/qv0ksn","Xeno-canto")}. Each player gives the sound type from the recording record when available, together with the recordist, source and license. Check the location for each example. A recording may come from another part of the bird’s range.</p><p>Photo and audio licenses vary by work. Many recordings permit only noncommercial reuse. Each article links the individual media credits and licensing terms. {link("credits.json","Download the complete media credit list (JSON)")}</p></section>
 </div>'''
     return sheet("Sources and credits",text,"",catalog)
 
@@ -480,10 +481,6 @@ def write():
         version = hashlib.sha256(pixels).hexdigest()[:16]
         range_path = f"species/images/{code}range-{version}.jpg"
         (DIST / range_path).write_bytes(pixels)
-        # Refresh legacy direct links in an existing unpacked installation.
-        previous = DIST / f"species/images/{code}range.jpg"
-        if previous.exists():
-            previous.write_bytes(pixels)
         a["nativeRange"] = dict(mapping, path=range_path)
         sources = {}
         for source in a["sources"]:
@@ -518,15 +515,11 @@ def write():
                     or hashlib.sha256(image.read_bytes()).hexdigest() != spectrum["sha256"]):
                 raise ValueError(f"Stale or invalid spectrogram for {code}; run field-guide/spectrograms.py")
             shutil.copyfile(image, article_dir / spectrum["path"])
-        if hashlib.sha256(b["image"].read_bytes()).hexdigest()!=b["sha256"]:
-            raise ValueError(f"Photo checksum mismatch for {code}")
-        shutil.copyfile(b["image"], article_dir / "images" / f"{code}.jpg")
         photo = b["articlePhoto"]
         photo_path = "species/images/" + photo["filename"]
-        if photo["image"] != b["image"]:
-            if hashlib.sha256(photo["image"].read_bytes()).hexdigest() != photo["sha256"]:
-                raise ValueError(f"Article photo checksum mismatch for {code}")
-            shutil.copyfile(photo["image"], DIST / photo_path)
+        if hashlib.sha256(photo["image"].read_bytes()).hexdigest() != photo["sha256"]:
+            raise ValueError(f"Article photo checksum mismatch for {code}")
+        shutil.copyfile(photo["image"], DIST / photo_path)
         emoji_path = f"species/emoji/{code}.png"
         emoji_small = f"species/emoji/{code}-32.png"
         shutil.copyfile(EMOJI / f"{code}-256.png", DIST / emoji_path)
@@ -569,7 +562,14 @@ def write():
             **{key: a[key] for key in ("habitatHeading", "behaviorHeading", "dietNote", "seasonalProse") if key in a},
             "seasonalRecords": seasons["species"].get(code, [])
         }
+    # This is generated output: keep only the current photo and map per bird.
+    images = {Path(record["photo"]).name for record in records.values()}
+    images.update(Path(record["nativeRange"]["path"]).name for record in records.values())
+    for path in (article_dir / "images").glob("*.jpg"):
+        if path.name not in images:
+            path.unlink()
     (DIST/"credits.json").write_text(json.dumps(credits,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (DIST / "preview-portraits.js").write_text(portrait_script(), encoding="utf-8")
     dataset = {"seasonalLegends": seasons["regions"], "rarityRegions": rarity["regions"], "species": records}
     (DIST/"articles.json").write_text(json.dumps(dataset,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     for region, filename in INDEX_FILES.items():

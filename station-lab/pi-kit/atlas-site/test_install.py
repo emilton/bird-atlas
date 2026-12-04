@@ -31,6 +31,9 @@ class InstallTests(unittest.TestCase):
             bundle = home / "new.pyz"
             with ZipFile(bundle, "w") as archive:
                 archive.writestr("server.py", "new")
+                archive.writestr("portal_priority.py", "new")
+                archive.writestr("portal_presence.py", "new")
+                archive.writestr("bird-atlas-portal-priority@.service", "new")
                 archive.writestr("site/atlas/index.html", "<html>new</html>")
             release = base / sha256(bundle.read_bytes()).hexdigest()[:16]
             @contextmanager
@@ -44,7 +47,9 @@ class InstallTests(unittest.TestCase):
                  patch.object(Path, "home", return_value=home), \
                  patch.object(installer.subprocess, "check_output", return_value="loaded"), \
                  patch.object(installer, "reload_service"), patch.object(installer, "urlopen", response), \
-                 patch.object(installer.time, "sleep"):
+                 patch.object(installer.time, "sleep"), \
+                 patch.object(installer, "native_priority", return_value=base/'native-backup') as native, \
+                 patch.object(installer, "restore_native_priority") as restore_native:
                 if healthy:
                     installer.install(bundle)
                     self.assertEqual((base / "current").resolve(), release)
@@ -52,17 +57,35 @@ class InstallTests(unittest.TestCase):
                     self.assertFalse((base / "obsolete").exists())
                     metadata = json.loads(next(base.glob("backups/*/previous.json")).read_text())
                     self.assertTrue(metadata["verified"])
+                    native.assert_called_once()
+                    restore_native.assert_not_called()
                 else:
                     with self.assertRaisesRegex(RuntimeError, "did not serve"):
                         installer.install(bundle)
                     self.assertEqual((base / "current").resolve(), base / "previous")
                     self.assertTrue((base / "obsolete").exists())
+                    restore_native.assert_called_once_with(release, base/'native-backup')
 
     def test_verified_deployment_keeps_previous_release(self):
         self.exercise(True)
 
     def test_failed_deployment_restores_previous_before_cleanup(self):
         self.exercise(False)
+
+    def test_reload_refreshes_an_installed_wlan_wrapper_and_skips_an_absent_one(self):
+        for installed in (True, False):
+            with self.subTest(installed=installed), \
+                 patch.object(Path, 'is_file', return_value=True), \
+                 patch.object(Path, 'read_bytes', return_value=b'Raspberry Pi Zero 2 W'), \
+                 patch('pwd.getpwuid') as account, \
+                 patch.object(installer.subprocess, 'check_output', return_value='loaded' if installed else 'not-found'), \
+                 patch.object(installer.subprocess, 'run') as run:
+                account.return_value.pw_name = 'birdnet'
+                installer.reload_service()
+                calls = [args.args[0] for args in run.call_args_list]
+                self.assertIn(['systemctl', '--user', 'restart', installer.SERVICE], calls)
+                self.assertEqual(['sudo', '-n', 'systemctl', 'try-restart',
+                                  'bird-atlas-wlan@birdnet.service'] in calls, installed)
 
 
 if __name__ == "__main__":

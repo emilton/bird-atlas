@@ -207,6 +207,10 @@ def validate():
     check("credits", credits.keys() == birds.keys(), "Credits do not cover the full index")
     data = read(DIST / "articles.json")["species"]
     check("articles", data.keys() == birds.keys(), "Offline article data and regional index disagree")
+    expected_images = {DIST / bird["photo"] for bird in data.values()}
+    expected_images.update(DIST / bird["nativeRange"]["path"] for bird in data.values())
+    check("images", set((DIST / "species/images").glob("*.jpg")) == expected_images,
+          "Expected only one current photograph and one range map per species; remove legacy or stale images")
     check("audio", audio.keys() <= birds.keys(), "Recording with no article")
     catalog = json.loads(index.catalog)
     check("catalog", [rec["code"] for rec in catalog] == list(birds), "Search catalog differs from species list")
@@ -334,8 +338,7 @@ def validate():
             check(code, spectrum["sourceSha256"] == record["sha256"] and hashlib.sha256(image).hexdigest() == spectrum["sha256"], "Spectrogram source or image changed")
             check(code, page.media.count(("img", spectrum["path"])) == 1 and data[code]["spectrogram"] == path, "Missing recording spectrogram")
             check(code, credit["spectrogram"]["derivedFrom"] == expected_credit["path"], "Missing spectrogram source attribution")
-    files = set(pages) | {DIST / name for name in ["credits.json", "articles.json", "README.txt"]}
-    files.update(DIST / "species/images" / f"{code}.jpg" for code in birds)
+    files = set(pages) | {DIST / name for name in ["credits.json", "articles.json", "README.txt", "preview-portraits.js"]}
     files.update((file.parent / url).resolve() for file, page in pages.items() for url in page.assets)
     print(f"Verified {len(birds)} two-sentence articles, source citations and backlinks, distinct fun facts, native range images, heading emoji and photos, {len(audio)} recordings and all local page links.")
     return sorted(files)

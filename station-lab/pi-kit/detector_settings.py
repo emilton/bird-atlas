@@ -214,6 +214,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if self.path == "/api/portal/presence":
+            import portal_presence
+            return portal_presence.serve(self)
         public_save = self.path == "/api/public/detector"
         if self.path != "/api/detector" and not public_save:
             return self.send_error(404)

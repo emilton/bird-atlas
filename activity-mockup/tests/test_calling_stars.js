@@ -5,6 +5,7 @@ const {test} = require("node:test");
 const vm = require("node:vm");
 const {JSDOM} = require("jsdom");
 const source = path.join(__dirname, "..");
+const portraitScript = require("./portrait-script.cjs")("portrait_script");
 
 function openPage(station = false, saved = null, hash = "", rarity = null, mode = null, microphones = null) {
   let html = fs.readFileSync(path.join(source, "index.html"), "utf8");
@@ -12,6 +13,7 @@ function openPage(station = false, saved = null, hash = "", rarity = null, mode 
   const dom = new JSDOM(html, {url: "http://bird-atlas/birds/" + hash, runScripts: "outside-only", pretendToBeVisual: true});
   const win = dom.window;
   win.evaluateForTest = script => vm.runInContext(script, dom.getInternalVMContext());
+  win.evaluateForTest(portraitScript);
   win.matchMedia = () => ({matches: true});
   win.HTMLElement.prototype.scrollIntoView = function () {};
   win.HTMLMediaElement.prototype.play = function () { this.playedForTest = true; return Promise.resolve(); };
@@ -27,7 +29,8 @@ function openPage(station = false, saved = null, hash = "", rarity = null, mode 
     let feed = fs.readFileSync(path.join(source, "../station-lab/pi-kit/atlas-site/station-feed.js"), "utf8");
     win.evaluateForTest(feed);
     win.startStationFeedForTest = win.startStationFeed;
-    win.startStationFeed = () => {};
+    win.stationStartsForTest = 0;
+    win.startStationFeed = () => { win.stationStartsForTest++; };
   }
   win.evaluateForTest(fs.readFileSync(path.join(source, "activity.js"), "utf8"));
   return {win, doc: win.document, close: () => win.close()};
@@ -98,6 +101,137 @@ function guessCorrect(doc) {
   const answer = /\/([^/]+)\.mp3$/.exec(doc.getElementById("booper-call").src)[1];
   doc.querySelector('.booper-bird[data-code="' + answer + '"]').click();
 }
+
+test("idle warmup prepares just four portraits, reuses them on entry, and respects Data Saver", () => {
+  for (const saveData of [false, true]) {
+    const page = openPage();
+    const {win, doc} = page;
+    try {
+      const images = [], NativeImage = win.Image;
+      win.Image = function (...args) { const image = new NativeImage(...args); images.push(image); return image; };
+      Object.defineProperty(win.navigator, "connection", {value:{saveData}, configurable:true});
+      const clock = fakeClock(win);
+      win.evaluateForTest(doc.querySelector('script[data-calling-warmup]').textContent);
+      win.dispatchEvent(new win.Event('load'));
+      clock.tick(1499);
+      assert.equal(images.length, 0);
+      clock.tick(1);
+      assert.equal(images.length, saveData ? 0 : 4);
+      assert.equal(doc.querySelectorAll('.booper-bird').length, 0);
+      assert.equal(doc.getElementById('booper-call').hasAttribute('src'), false);
+      if (!saveData) assert(images.every(image => image.fetchPriority === 'low'));
+      doc.getElementById('booper-nav').click();
+      assert.equal(images.length, 4, 'opening reuses the warm portraits');
+      assert(images.every(image => image.fetchPriority === 'auto'));
+      assert.deepEqual([...doc.querySelectorAll('.booper-bird img')], images);
+    } finally { page.close(); }
+  }
+});
+
+function mockFeedbackAudio(win) {
+  const records = {contexts:[], tones:[], puffs:[], filters:[]};
+  const parameter = () => ({value:0, events:[],
+    setValueAtTime(value, time) { this.events.push(['set', value, time]); },
+    linearRampToValueAtTime(value, time) { this.events.push(['linear', value, time]); },
+    exponentialRampToValueAtTime(value, time) { this.events.push(['exponential', value, time]); }
+  });
+  const node = () => ({disconnected:false, connect() {}, disconnect() { this.disconnected = true; }});
+  const source = () => ({...node(), frequency:parameter(), stops:[],
+    start(time) { this.startTime = time; }, stop(time) { this.stops.push(time); }
+  });
+  win.AudioContext = class {
+    constructor() { this.state = 'suspended'; this.currentTime = 1; this.sampleRate = 22050;
+      this.destination = {}; this.resumes = 0; records.contexts.push(this); }
+    resume() { this.resumes++; this.state = 'running'; return Promise.resolve(); }
+    suspend() { this.state = 'suspended'; return Promise.resolve(); }
+    createGain() { return {...node(), gain:parameter()}; }
+    createOscillator() { const tone = source(); records.tones.push(tone); return tone; }
+    createBuffer(channels, length) { return {getChannelData:() => new Float32Array(length)}; }
+    createBufferSource() { const air = source(); records.puffs.push(air); return air; }
+    createBiquadFilter() { const filter = {...node(), Q:parameter(), frequency:parameter()}; records.filters.push(filter); return filter; }
+  };
+  return records;
+}
+
+test("answer feedback makes a soft poof or short chime without restarting the bird call", () => {
+  const page = openPage();
+  const {win, doc} = page;
+  try {
+    const sounds = mockFeedbackAudio(win);
+    doc.getElementById('booper-nav').click();
+    assert.equal(sounds.contexts.length, 0, 'the audio context stays lazy until an answer click');
+    const audio = doc.getElementById('booper-call');
+    Object.defineProperty(audio, 'paused', {configurable:true, get:() => !audio.playedForTest});
+    audio.currentTime = 4.25;
+    const answer = /\/([^/]+)\.mp3$/.exec(audio.src)[1];
+    const wrong = doc.querySelector('.booper-bird:not([data-code="' + answer + '"])');
+    wrong.click();
+    assert.equal(sounds.puffs.length, 1);
+    assert.equal(sounds.tones.length, 0);
+    assert.equal(sounds.filters[0].type, 'lowpass');
+    assert(sounds.puffs[0].stops[0] - sounds.puffs[0].startTime < .2);
+    assert.equal(audio.currentTime, 4.25);
+    wrong.click();
+    assert.equal(sounds.puffs.length, 1, 'a dismissed bird cannot play feedback twice');
+    guessCorrect(doc);
+    assert.equal(sounds.tones.length, 12);
+    assert(sounds.tones.every(tone => tone.type === 'sine' && tone.stops[0] - tone.startTime < .6));
+    assert.equal(audio.currentTime, 4.25, 'the chime layers over the current bird call');
+    guessCorrect(doc);
+    assert.equal(sounds.tones.length, 12, 'a solved round cannot replay its chime');
+    Object.defineProperty(doc, 'hidden', {value:true, configurable:true});
+    doc.dispatchEvent(new win.Event('visibilitychange'));
+    assert(sounds.tones.every(tone => tone.disconnected));
+    assert.equal(sounds.contexts[0].state, 'suspended');
+  } finally { page.close(); }
+});
+
+test("feedback stops on exit", () => {
+  const page = openPage();
+  const {win, doc} = page;
+  try {
+    const sounds = mockFeedbackAudio(win);
+    doc.getElementById('booper-nav').click();
+    guessCorrect(doc);
+    doc.getElementById('calling-exit').click();
+    win.readView();
+    assert(sounds.tones.every(tone => tone.disconnected));
+    assert.equal(sounds.contexts[0].state, 'suspended');
+  } finally { page.close(); }
+});
+
+test("unavailable audio hardware does not prevent answering", () => {
+  const page = openPage();
+  const {win, doc} = page;
+  try {
+    win.AudioContext = class { constructor() { throw Error('audio hardware unavailable'); } };
+    doc.getElementById('booper-nav').click();
+    guessCorrect(doc);
+    assert.match(doc.querySelector('.booper-message').textContent, /That’s right/);
+  } finally { page.close(); }
+});
+
+test("opening fetches only this round's portraits and warms the next after an answer", () => {
+  const page = openPage();
+  const {win, doc} = page;
+  try {
+    const images = [], NativeImage = win.Image;
+    win.Image = function (...args) { const image = new NativeImage(...args); images.push(image); return image; };
+    doc.getElementById("booper-nav").click();
+    assert.equal(images.length, 4, "the background and first call do not compete with next-round portraits");
+    const audio = doc.getElementById("booper-call");
+    const answer = /\/([^/]+)\.mp3$/.exec(audio.src)[1];
+    doc.querySelector('.booper-bird:not([data-code="' + answer + '"])').click();
+    assert.equal(images.length, 4);
+    guessCorrect(doc);
+    assert.equal(images.length, 8);
+    assert(images.slice(4).every(image => image.fetchPriority === "low"));
+    const prepared = images.slice(4);
+    doc.getElementById("calling-next").click();
+    assert.equal(images.length, 8, "the next round reuses the prepared images");
+    assert.deepEqual([...doc.querySelectorAll(".booper-bird img")], prepared);
+  } finally { page.close(); }
+});
 
 test("Next bird skips an unanswered round and correct guesses advance after two seconds", () => {
   const page = openPage();
@@ -568,6 +702,66 @@ test("leaving a cold station game immediately loads Activity with the station's 
   } finally { page.close(); }
 });
 
+test("returning from Register after an in-flight day was discarded reloads immediately", async () => {
+  const page = openPage(true), {win, doc} = page;
+  try {
+    let finishDay, reads = 0;
+    const day = {date:"2026-12-04",today:"2026-12-04",state:"ready",zone:"CST",rows:[],species:{}};
+    const response = value => ({ok:true,status:200,headers:{get:()=>null},json:async()=>value});
+    win.fetch = async url => {
+      if (url.pathname.endsWith("/day")) {
+        reads++;
+        return reads === 1 ? new Promise(resolve => {finishDay = () => resolve(response(day));}) : response(day);
+      }
+      return response({state:"ready",zone:"CST",species:{},entries:[],total:0,first:null,last:null});
+    };
+    await win.startStationFeedForTest();
+    assert.equal(reads, 1);
+    doc.getElementById("register-nav").click();
+    finishDay();
+    for (let i=0;i<4;i++) await new Promise(setImmediate);
+    doc.getElementById("activity-nav").click();
+    for (let i=0;i<4;i++) await new Promise(setImmediate);
+    assert.equal(reads, 2, "returning starts a new day request without the 15-second poll");
+    assert.equal(doc.getElementById("page-title").textContent, "0 detections today");
+    assert.equal(doc.getElementById("time-slider").disabled, false);
+  } finally { page.close(); }
+});
+
+test("rapid Activity/Register switching queues a refresh behind an outstanding request", async () => {
+  const page = openPage(true), {win, doc} = page;
+  try {
+    let finishDay, reads = 0;
+    const day = {date:"2026-12-04",today:"2026-12-04",state:"ready",zone:"CST",rows:[],species:{}};
+    const response = value => ({ok:true,status:200,headers:{get:()=>null},json:async()=>value});
+    win.fetch = async url => {
+      if (url.pathname.endsWith("/day")) {
+        reads++;
+        return reads === 1 ? new Promise(resolve => {finishDay = () => resolve(response(day));}) : response(day);
+      }
+      return response({state:"ready",zone:"CST",species:{},entries:[],total:0,first:null,last:null});
+    };
+    await win.startStationFeedForTest();
+    for (let i=0;i<5;i++) {
+      doc.getElementById("register-nav").click();
+      doc.getElementById("activity-nav").click();
+    }
+    assert.equal(reads, 1, "tab clicks do not launch concurrent day requests");
+    finishDay();
+    for (let i=0;i<6;i++) await new Promise(setImmediate);
+    assert.equal(reads, 2, "one follow-up handles all rapid tab switches");
+    assert.equal(doc.getElementById("page-title").textContent, "0 detections today");
+    assert.equal(doc.getElementById("register").hidden, true);
+  } finally { page.close(); }
+});
+
+test("Activity starts discovery while the mode request is still pending", () => {
+  const page = openPage(true, null, "", null, {embedded:true,microphone:"primary"});
+  try {
+    assert.equal(page.win.stationStartsForTest, 1);
+  } finally { page.close(); }
+});
+
 test("a failed initial microphone discovery recovers through one bounded polling loop", async () => {
   let discoveries = 0, settingsWatchers = 0;
   const microphones = {
@@ -639,8 +833,8 @@ test("direct game links do not wait for the settings API and explain an autoplay
     win.HTMLMediaElement.prototype.play = () => Promise.reject(Object.assign(new Error("User gesture needed"), {name:"NotAllowedError"}));
     doc.getElementById("calling-listen").click();
     await new Promise(resolve => setImmediate(resolve));
-    assert.match(doc.querySelector(".booper-message").textContent, /Tap Listen to start the call/);
-    assert.equal(doc.getElementById("calling-listen").textContent, "Listen to the call");
+    assert.match(doc.querySelector(".booper-message").textContent, /Select Play call again to start the call/);
+    assert.equal(doc.getElementById("calling-listen").textContent, "Play call again");
     assert.equal(doc.querySelectorAll(".booper-bird").length, 4);
   } finally { page.close(); }
 });
@@ -690,5 +884,123 @@ test("only first-ever or starred detections alert; latest wins; historical days 
     assert.equal(doc.getElementById("latest-alert").hidden, true);
     await win.updateStationAlert({...data, date: "2026-12-02"});
     assert.equal(doc.getElementById("latest-alert").hidden, true);
+  } finally { page.close(); }
+});
+
+
+test("Register search sits above its card and intersects names, date ranges and stars without changing sort", () => {
+  const page = openPage(false, '["Cardinalis cardinalis"]');
+  const {win, doc} = page;
+  try {
+    const form = doc.getElementById("register-search-form"), field = doc.getElementById("register-search");
+    assert.equal(form.hidden, true);
+    assert(doc.getElementById("date-label").compareDocumentPosition(form) & win.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert(form.compareDocumentPosition(doc.getElementById("register")) & win.Node.DOCUMENT_POSITION_FOLLOWING);
+    win.setView("chicago", null, true);
+    assert.equal(form.hidden, false);
+    const sort = doc.getElementById("register-sort");
+    sort.value = "name"; sort.dispatchEvent(new win.Event("change"));
+    const visible = () => Array.from(doc.querySelectorAll(".species-entry:not([hidden])"), item => item.dataset.species);
+    const search = query => { field.value = query; field.dispatchEvent(new win.Event("input", {bubbles:true})); };
+    const before = {hash:win.location.hash, date:doc.getElementById("date-label").textContent};
+    search("  CARDINALIS cardinalis ");
+    assert.deepEqual(visible(), ["norcar"]);
+    assert.equal(doc.getElementById("register-count").textContent, "1 species");
+    assert.equal(win.location.hash, before.hash);
+    assert.equal(doc.getElementById("date-label").textContent, before.date);
+    assert.equal(sort.value, "name");
+    search("American Robin"); assert.deepEqual(visible(), ["amerob"]);
+    search("no such bird"); assert.deepEqual(visible(), []);
+    assert.match(doc.getElementById("empty-register").textContent, /No recorded birds match/);
+    search(""); assert.equal(visible().length, 10);
+    search("Robin");
+    doc.getElementById("register-from").value = "2026-05-20";
+    doc.getElementById("register-to").value = "2026-05-20";
+    doc.getElementById("register-period").value = "custom";
+    doc.getElementById("register-period").dispatchEvent(new win.Event("change"));
+    assert.deepEqual(visible(), ["amerob"]);
+    assert.equal(field.value, "Robin");
+    assert.equal(sort.value, "most");
+    sort.value = "starred"; sort.dispatchEvent(new win.Event("change"));
+    assert.deepEqual(visible(), []);
+    assert.match(doc.getElementById("empty-register").textContent, /No starred birds match/);
+    search("Northern Cardinal"); assert.deepEqual(visible(), ["norcar"]);
+    assert.equal(doc.getElementById("register-from").value, "2026-05-20");
+    assert.equal(doc.getElementById("register-to").value, "2026-05-20");
+    assert.equal(sort.value, "starred");
+    const submitted = new win.Event("submit", {bubbles:true, cancelable:true});
+    form.dispatchEvent(submitted); assert.equal(submitted.defaultPrevented, true);
+    assert.equal(win.location.hash.includes("q="), false);
+    win.setView("chicago", null);
+    assert.equal(form.hidden, true);
+  } finally { page.close(); }
+});
+
+test("connected Register search filters only the already loaded rows without an API call", async () => {
+  const page = openPage(true);
+  const {win, doc} = page;
+  try {
+    await Promise.resolve();
+    win.rememberSpecies({species:{"Turdus migratorius":["American Robin","amerob"],"Cardinalis cardinalis":["Northern Cardinal","norcar"]}});
+    win.evaluateForTest('station="station"; registerOpen=true;');
+    const bird = {count:2,first:["2026-12-03",100],last:["2026-12-03",200],maxConfidence:.9,recorded:0,calls:[]};
+    win.drawRegister({entries:[["Turdus migratorius",bird],["Cardinalis cardinalis",bird]],total:4});
+    let calls = 0;
+    win.fetch = () => { calls++; throw Error("Unexpected network request"); };
+    const field = doc.getElementById("register-search");
+    field.value = "Turdus"; field.dispatchEvent(new win.Event("input"));
+    assert.equal(calls, 0);
+    assert.deepEqual(Array.from(doc.querySelectorAll(".species-entry:not([hidden])"), item => item.dataset.species), ["Turdus migratorius"]);
+    assert.equal(doc.getElementById("register-count").textContent, "1 species");
+  } finally { page.close(); }
+});
+
+test("Activity and Register headers close the game even when the underlying view is unchanged", async () => {
+  for (const startRegister of [false, true]) for (const target of ["activity-nav", "register-nav"]) {
+    const page = openPage();
+    const {win, doc} = page;
+    try {
+      win.setView("chicago", null, startRegister);
+      let closed = 0;
+      win.addEventListener("bird-atlas-game-closed", () => closed++);
+      doc.getElementById("booper-nav").click();
+      await Promise.resolve();
+      assert.equal(doc.documentElement.classList.contains("booper-open"), true);
+      doc.getElementById(target).click();
+      assert.equal(doc.documentElement.classList.contains("booper-open"), false);
+      assert.equal(doc.getElementById("booper-call").hasAttribute("src"), false);
+      assert.equal(doc.getElementById("booper-call").playedForTest, false);
+      assert.equal(closed, 1);
+      const register = target === "register-nav";
+      assert.equal(win.location.hash, "#chicago/" + (register ? "register" : "day"));
+      assert.equal(doc.title, (register ? "Register" : "Activity") + " · Bird Atlas");
+      assert.equal(doc.getElementById("register-search-form").hidden, !register);
+    } finally { page.close(); }
+  }
+  const cold = openPage(true, null, "#booper");
+  try {
+    await Promise.resolve();
+    cold.doc.getElementById("activity-nav").click();
+    assert.equal(cold.win.location.hash, "#station/day");
+    assert.equal(cold.doc.documentElement.classList.contains("booper-open"), false);
+  } finally { cold.close(); }
+});
+
+test("game controls retain Back, Play call again, Next order and consistent replay/error language", async () => {
+  const page = openPage();
+  const {win, doc} = page;
+  try {
+    assert.deepEqual(Array.from(doc.querySelectorAll(".calling-controls button"), button => button.id),
+      ["calling-exit", "calling-listen", "calling-next"]);
+    doc.getElementById("booper-nav").click(); await Promise.resolve();
+    const listen = doc.getElementById("calling-listen");
+    assert.equal(listen.textContent, "Play call again");
+    win.HTMLMediaElement.prototype.play = () => Promise.reject(Object.assign(new Error("unavailable"), {name:"NotSupportedError"}));
+    listen.click(); await new Promise(resolve => setImmediate(resolve));
+    assert.equal(listen.textContent, "Play call again");
+    assert.match(doc.querySelector(".booper-message").textContent, /Select Play call again to retry/);
+    doc.getElementById("booper-call").dispatchEvent(new win.Event("error"));
+    assert.equal(listen.textContent, "Play call again");
+    assert.match(doc.querySelector(".booper-message").textContent, /Select Play call again to retry/);
   } finally { page.close(); }
 });

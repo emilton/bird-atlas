@@ -24,6 +24,9 @@ def build(dependencies):
         shutil.copy2(HERE / "install.sh", dest)
         shutil.copy2(HERE.parent / "recorder_config.py", dest)
         shutil.copy2(HERE.parent / "recorder_lifecycle.py", dest)
+        for name in ("portal_presence.py", "portal_priority.py", "station_mode.py"):
+            shutil.copy2(HERE.parent / name, dest)
+        shutil.copy2(HERE / "bird-atlas-portal-priority@.service", dest)
         shutil.copy2(ROOT / "output/station-oled/birdnet-oled.tar.gz", dest)
         shutil.copytree(HERE.parent / "codec-zero", dest / "codec-zero",
                         ignore=shutil.ignore_patterns("__pycache__", ".*"))

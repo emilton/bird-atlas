@@ -50,21 +50,21 @@ class BundlePrivacyTests(unittest.TestCase):
         self.check_rejected("site.pyz", site, "differs from its credited source")
 
     def test_current_station_mode_and_playback_modules_are_allowed(self):
-        for name in ("station_mode.py", "playback.py"):
+        for name in ("station_mode.py", "playback.py", "portal_presence.py", "portal_priority.py", "bird-atlas-portal-priority@.service"):
             with self.subTest(name=name):
                 check_site(BytesIO(self.website(name, b"")), {}, ())
 
     def test_standalone_clip_assets_are_allowed_but_unlisted_files_are_not(self):
-        for name in ("site/clip.html", "site/clip.js", "site/clip.css"):
+        for name in ("site/clip.html", "site/clip.js", "site/clip.css", "site/portal-presence.js"):
             with self.subTest(name=name):
                 check_site(BytesIO(self.website(name, b"")), {}, ())
         with self.assertRaisesRegex(ValueError, "unexpected website file"):
             check_site(BytesIO(self.website("site/clip-private.json", b"")), {}, ())
 
-    def test_unreleased_native_portal_priority_payloads_remain_rejected(self):
-        for name in ("portal_presence.py", "portal_priority.py", "bird-atlas-portal-priority@.service", "site/portal-presence.js"):
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unexpected website file"):
-                check_site(BytesIO(self.website(name, b"")), {}, ())
+    def test_current_guide_portrait_helper_is_allowed_but_other_helpers_are_not(self):
+        check_site(BytesIO(self.website("site/atlas/preview-portraits.js", b"const birdAtlasPortraits = {};")), {}, ())
+        with self.assertRaisesRegex(ValueError, "unexpected website file"):
+            check_site(BytesIO(self.website("site/atlas/preview-portraits-private.js", b"private fixture")), {}, ())
 
     def test_catalogued_wiki_spectrogram_is_allowed_and_checked(self):
         record = json.loads((ROOT / "field-guide/data/spectrograms.json").read_text())["norcar"]
@@ -77,6 +77,30 @@ class BundlePrivacyTests(unittest.TestCase):
     def test_unknown_spectrogram_paths_remain_rejected(self):
         name = "site/atlas/species/spectrograms/norcar-0000000000000000-v1.png"
         self.check_rejected("site.pyz", self.website(name, b""), "unexpected website file")
+
+    def test_legacy_thumbnail_is_no_longer_an_allowed_website_asset(self):
+        name = "site/atlas/species/images/norcar.jpg"
+        with self.assertRaisesRegex(ValueError, "unexpected website file"):
+            check_site(BytesIO(self.website(name, b"legacy thumbnail")), {"norcar": {}}, ())
+
+    def test_catalogued_photo_bytes_must_match_the_hash_in_its_approved_filename(self):
+        record = json.loads((ROOT / "field-guide/data/article-photos.json").read_text())["norcar"]
+        name = "site/atlas/species/images/norcar-" + record["sha256"][:16] + ".jpg"
+        image = (ROOT / "field-guide/media/photos/norcar.jpg").read_bytes()
+        check_site(BytesIO(self.website(name, image)), {"norcar": {}}, ())
+        with self.assertRaisesRegex(ValueError, "photograph differs"):
+            check_site(BytesIO(self.website(name, b"stale or replaced photograph")), {"norcar": {}}, ())
+
+    def test_all_current_game_assets_are_accepted_without_allowing_unreviewed_files(self):
+        assets = ROOT / "activity-mockup/assets"
+        self.assertTrue((assets / "booper-woodland.png").is_file())
+        for path in sorted(assets.iterdir()):
+            if not path.is_file() or path.name.startswith("."):
+                continue
+            with self.subTest(asset=path.name):
+                check_site(BytesIO(self.website("site/assets/" + path.name, path.read_bytes())), {}, ())
+        with self.assertRaisesRegex(ValueError, "unexpected website file"):
+            check_site(BytesIO(self.website("site/assets/unreviewed-game-image.png", b"private image")), {}, ())
 
     def test_private_marker_in_ordinary_files(self):
         marker = b"test-station.invalid"
