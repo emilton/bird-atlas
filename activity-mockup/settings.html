@@ -75,7 +75,7 @@
     while (response.status === 401) {
       if (!passwordPrompt) passwordPrompt = askPassword(!!stationPassword).finally(() => { passwordPrompt = null; });
       const password = await passwordPrompt;
-      if (password === null) throw Error("Changes have not been saved.");
+      if (password === null) throw Error("Settings password entry was canceled.");
       stationPassword = btoa(String.fromCharCode(...new TextEncoder().encode(password)));
       headers.set("X-Bird-Atlas-Password", stationPassword);
       response = await fetch(url, {...options, headers});
@@ -142,8 +142,10 @@
         if (etag) headers["If-Match"] = etag;
         const response = await settingsRequest("/api/detector", {method:"POST", headers, body:data, cache:"no-store"});
         if (response.status === 429) throw Error("Too many save attempts. Wait a minute and try again.");
-        if (!response.ok) throw Error((await response.json()).error || "Could not save bird detection settings.");
-        const value = await response.json();
+        let value;
+        try { value = await response.json(); } catch {}
+        if (!response.ok) throw Error(typeof value?.error === "string" && value.error.length <= 300
+          ? value.error : "Could not save bird detection settings. Check the station connection and try again.");
         if (!validProfile(value) || profileKey(value) !== profileKey(desired)) {
           const error = Error("The station did not confirm the requested bird confidence and audio settings. Your changes are still here; try saving again.");
           error.uncertain = true; throw error;

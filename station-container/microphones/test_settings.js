@@ -368,3 +368,64 @@ for (const [code, body, expected] of [
     assert.equal(page.calls.some(([,method])=>method==="POST"),false);
   } finally { page.close(); }
 });
+
+for (const partial of [false,true]) test("canceling a bird confidence password prompt preserves the draft and describes " + (partial ? "a partial save" : "an unsaved change") + " once", async () => {
+  const original = {window_s:3,overlap_s:1.5,threshold:.85,species_thresholds:{"Bubo virginianus":.8,"Columba livia":1}};
+  const password = "fixture station password", expected = Buffer.from(password).toString("base64");
+  const page = await settings({catalog:[["Bubo virginianus","Great Horned Owl"],["Columba livia","Rock Pigeon"]],initialProfile:original,
+    intercept:(url,options,state,response) => url==="/api/detector" && options.method==="POST" && options.headers.get("X-Bird-Atlas-Password")!==expected
+      ? response({error:"The settings password is required."},false,401) : null});
+  try {
+    const dialog = page.doc.getElementById("password-dialog");
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = value => { dialog.returnValue=value; dialog.open=false; dialog.dispatchEvent(new page.win.Event("close")); };
+    const input = page.doc.getElementById("cutoff-" + encodeURIComponent("Bubo virginianus"));
+    input.value = ".81";
+    if (partial) page.set("embedded-mode",true);
+    await page.clickSave();
+    assert.equal(dialog.open,true);
+    assert.deepEqual(page.state.profile,original);
+    page.doc.getElementById("password-cancel").click(); await flush();
+    assert.equal(page.doc.getElementById("status").textContent,
+      (partial ? "Some changes were saved. " : "Changes were not saved. ") + "Settings password entry was canceled.");
+    assert.equal(page.doc.getElementById("controls").disabled,false);
+    assert.equal(input.valueAsNumber,.81);
+    assert.deepEqual(page.state.profile,original);
+    assert.equal(page.state.mode.embedded,partial);
+    assert.equal(page.calls.filter(([url,method])=>url==="/api/detector" && method==="POST").length,1);
+    await page.clickSave();
+    assert.equal(dialog.open,true);
+    page.doc.getElementById("settings-password").value=password;
+    dialog.close("save"); await flush();
+    assert.equal(page.doc.getElementById("status").textContent,"Changes saved.");
+    assert.deepEqual(page.state.profile,{...original,species_thresholds:{"Bubo virginianus":.81,"Columba livia":1}});
+    assert.equal(page.calls.filter(([url,method,body])=>url==="/api/microphones/settings" && method==="POST" && body.id==="station-mode").length,partial ? 1 : 0);
+  } finally { page.close(); }
+});
+
+for (const [code,body,expected] of [
+  [502,"<html>Bad Gateway</html>",/Could not save bird detection settings.*station connection/],
+  [200,"<html>Bad Gateway</html>",/Some changes may have been saved.*did not confirm the requested bird confidence/],
+  [200,"{\"window_s\":3,",/Some changes may have been saved.*did not confirm the requested bird confidence/]
+]) test("bird confidence Save preserves the full draft after a non-JSON or malformed HTTP " + code + " response (" + body.length + " bytes)", async () => {
+  const original = {window_s:3,overlap_s:1.5,threshold:.85,species_thresholds:{"Bubo virginianus":.8,"Columba livia":1}};
+  let broken = true;
+  const page = await settings({catalog:[["Bubo virginianus","Great Horned Owl"],["Columba livia","Rock Pigeon"]],initialProfile:original,
+    intercept:(url,options) => broken && url==="/api/detector" && options.method==="POST"
+      ? new Response(body,{status:code,headers:{"Content-Type":"text/html"}}) : null});
+  try {
+    const input = page.doc.getElementById("cutoff-" + encodeURIComponent("Bubo virginianus"));
+    input.value=".81";
+    await page.clickSave();
+    assert.match(page.doc.getElementById("status").textContent,expected);
+    assert.doesNotMatch(page.doc.getElementById("status").textContent,/SyntaxError|expected pattern|Unexpected token|JSON/);
+    assert.equal(input.valueAsNumber,.81);
+    assert.deepEqual(page.state.profile,original);
+    const attempted = page.calls.find(([url,method])=>url==="/api/detector" && method==="POST")[2];
+    assert.deepEqual(attempted,{...original,species_thresholds:{"Bubo virginianus":.81,"Columba livia":1}});
+    broken=false;
+    await page.clickSave();
+    assert.equal(page.doc.getElementById("status").textContent,"Changes saved.");
+    assert.deepEqual(page.state.profile,attempted);
+  } finally { page.close(); }
+});
