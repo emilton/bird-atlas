@@ -63,7 +63,7 @@ class CodecZeroTest(unittest.TestCase):
                            if line.startswith("Environment="))
         settings = dict(entry.split("=",1) for entry in shlex.split(environment))
         self.assertEqual({key:settings[key] for key in ("BIRD_ATLAS_RECORDER_THREADS","GOMEMLIMIT","GOGC")},
-                         {"BIRD_ATLAS_RECORDER_THREADS":"2","GOMEMLIMIT":"96MiB","GOGC":"50"})
+                         {"BIRD_ATLAS_RECORDER_THREADS":"2","GOMEMLIMIT":"64MiB","GOGC":"50"})
 
     def test_mqtt_profile_is_private_and_updates_managed_configs(self):
         import detector_settings

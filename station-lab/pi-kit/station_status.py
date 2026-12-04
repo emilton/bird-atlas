@@ -11,10 +11,19 @@ import subprocess
 import threading
 import time
 from urllib.request import urlopen
+from urllib.error import URLError
 
 PROC = Path("/proc")
 CGROUP = Path("/sys/fs/cgroup")
 _previous_cpu = None
+# Status work runs in the coalesced background sampler. A one-second budget
+# falsely rejected a measured 1.077-second successful local health response.
+HEALTH_TIMEOUT_S = 3
+
+
+def health_failure(error):
+    reason = error.reason if isinstance(error, URLError) else error
+    return "Timed out" if isinstance(reason, TimeoutError) else "Unavailable"
 
 
 def contents(path):
@@ -145,12 +154,12 @@ def recorder_services(detector):
     audio_url = os.getenv("BIRD_ATLAS_AUDIO_HEALTH_URL")
     if audio_url:
         try:
-            with urlopen(audio_url, timeout=1) as response:
+            with urlopen(audio_url, timeout=HEALTH_TIMEOUT_S) as response:
                 sources = json.load(response)["sources"]
             healthy = sum(source.get("state") == "HEALTHY" for source in sources)
             services["Audio watchdog"] = f"{healthy} of {len(sources)} sources healthy" if sources else "No sources"
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            services["Audio watchdog"] = "Unavailable"
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            services["Audio watchdog"] = health_failure(error)
     database = os.getenv("BIRD_ATLAS_DATABASE")
     if database:
         try:
@@ -185,13 +194,18 @@ def snapshot(profile):
     hardware = hardware_readings(board_cpu())
     recorder_health = os.getenv("BIRD_ATLAS_RECORDER_HEALTH")
     if recorder_health:
+        failure = None
         try:
-            with urlopen(recorder_health, timeout=1) as response:
+            with urlopen(recorder_health, timeout=HEALTH_TIMEOUT_S) as response:
                 healthy = json.load(response).get("status") == "healthy"
             detector = "Running" if healthy else "Starting"
-        except (OSError, ValueError):
-            detector = "Unavailable"
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            failure = health_failure(error)
+            # A timed-out probe does not establish that the recorder has stopped.
+            detector = "Unknown" if failure == "Timed out" else "Unavailable"
         runs, services = [], recorder_services(detector)
+        if failure:
+            services["Recorder health"] = failure
     else:
         detector, runs = workloads()
         services = service_states()

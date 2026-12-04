@@ -1,9 +1,12 @@
 """Slow hardware/service collection must not consume the HTTP request budget."""
 import json
+import os
 import threading
 import time
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
+from urllib.error import URLError
 
 import detector_settings
 import station_status
@@ -12,6 +15,55 @@ import station_status
 PROFILE = {"window_s":3,"overlap_s":.75,"threshold":.6,"species_thresholds":{}}
 SAMPLE = {"model":"Test Pi","cpu_percent":13,"detector":"Running","runs":[],
           "services":{"SSH":"Unknown"},"saved":station_status.saved_settings(PROFILE)}
+
+
+class HealthStatusTests(unittest.TestCase):
+    def snapshot(self, url):
+        with patch.dict(os.environ, {"BIRD_ATLAS_RECORDER_HEALTH":url}, clear=True), \
+                patch.object(station_status, "board_cpu", return_value=0), \
+                patch.object(station_status, "hardware_readings", return_value={"model":"Test Pi"}):
+            return station_status.snapshot(PROFILE)
+
+    def test_success_after_old_one_second_deadline_is_not_unavailable(self):
+        class DelayedHealth(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+            def do_GET(self):
+                threading.Event().wait(1.1)
+                body = b'{"status":"healthy"}'
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+        server = HTTPServer(("127.0.0.1", 0), DelayedHealth)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            value = self.snapshot(f"http://127.0.0.1:{server.server_port}/health")
+            self.assertEqual(value["detector"], "Running")
+            self.assertNotIn("Recorder health", value["services"])
+        finally:
+            server.shutdown()
+            thread.join(2)
+            server.server_close()
+
+    def test_timed_out_probe_is_unconfirmed_and_visible(self):
+        with patch.object(station_status, "urlopen", side_effect=URLError(TimeoutError())):
+            value = self.snapshot("http://127.0.0.1/health")
+        self.assertEqual(value["detector"], "Unknown")
+        self.assertEqual(value["services"]["Recorder health"], "Timed out")
+
+    def test_connection_failure_remains_unavailable(self):
+        with patch.object(station_status, "urlopen", side_effect=ConnectionRefusedError()):
+            value = self.snapshot("http://127.0.0.1/health")
+        self.assertEqual(value["detector"], "Unavailable")
+        self.assertEqual(value["services"]["Recorder health"], "Unavailable")
+
+    def test_audio_watchdog_timeout_is_not_reported_as_a_confirmed_failure(self):
+        with patch.dict(os.environ, {"BIRD_ATLAS_AUDIO_HEALTH_URL":"http://127.0.0.1/audio"}, clear=True), \
+                patch.object(station_status, "urlopen", side_effect=TimeoutError()):
+            value = station_status.recorder_services("Running")
+        self.assertEqual(value["Audio watchdog"], "Timed out")
 
 
 class StatusSamplerTests(unittest.TestCase):

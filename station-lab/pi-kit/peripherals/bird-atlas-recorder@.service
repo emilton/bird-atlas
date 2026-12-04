@@ -12,7 +12,7 @@ SupplementaryGroups=audio
 WorkingDirectory=/home/%i/.local/share/bird-atlas
 RuntimeDirectory=bird-atlas-recorder-%i
 RuntimeDirectoryMode=0755
-Environment=BIRDNET_IMAGE_PACKS_ONLY=true BIRD_ATLAS_RECORDER_THREADS=2 GOMEMLIMIT=96MiB GOGC=50
+Environment=BIRDNET_IMAGE_PACKS_ONLY=true BIRD_ATLAS_RECORDER_THREADS=2 GOMEMLIMIT=64MiB GOGC=50
 ExecCondition=/usr/bin/python3 /home/%i/birdnet-pi-test/codec-zero/codec_zero.py check --wait 6
 ExecStartPre=/usr/bin/python3 /home/%i/birdnet-pi-test/codec-zero/codec_zero.py mixer mic --card-file /run/bird-atlas-recorder-%i/card
 ExecStartPre=/usr/bin/python3 /home/%i/birdnet-pi-test/codec-zero/codec_zero.py configure --managed /home/%i/.config/bird-atlas/recorder/field.yaml
