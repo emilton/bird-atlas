@@ -9,7 +9,7 @@ Use the private bookmark [Bird Atlas](http://bird-atlas/). Its relative redirect
 | Consumer | Example service on Linux | Observation store |
 | --- | --- | --- |
 | Private bookmark | Dedicated Tailscale device → private nginx → Compose atlas on loopback port 8765 | Compose volume `bird-atlas-station_data`, file `observations.db` |
-| Public Bird Atlas | Sites worker → HTTPS origin → nginx on loopback port 8798 | The same Compose API and clips. Static files come from the installed release’s `atlas/site`. |
+| Online Bird Atlas | Forwarding worker → HTTPS origin → loopback proxy → the same website as the private bookmark | The same combined microphone histories, selector, settings and saved clips. |
 | Home Assistant camera integration | Native BirdNET-Go and its forwarding timer. The companion Atlas listens on loopback port 18765. | `~/.local/share/birdnet-go/birdnet.db` and its sibling `clips/` |
 
 Both recorders use the home camera. Each owns its profile, filtering policy, recordings and retention worker. The register totals can differ. Use the private bookmark to change the thresholds for the station shown on the public site. Status shows the recorder process, audio watchdog and most recent stored detection. A quiet recording period can have fresh audio and an older last detection.
@@ -93,3 +93,47 @@ Run the release check from a client that can reach the bookmark after an upgrade
 python3 verify.py http://bird-atlas/ --require-recording
 python3 verify.py "https://${BIRD_ATLAS_PUBLIC_HOST}/" --require-recording
 ```
+
+## Compare microphones on the home server
+
+At the private bookmark, open **Settings → Microphones** to refresh connected capture inputs, name a microphone and turn monitoring on or off. The primary input is the configured camera audio stream. Additional inputs use their physical ALSA port and PCM device, so two identical microphones can be named independently. Reconnect a USB microphone to its original port to continue its history.
+
+**Live feed** streams the selected input. Listening to a USB microphone pauses its analyzer and resumes it on disconnect if monitoring is still enabled. The camera can keep running during a preview. In Activity or Register, select an input or **All**. The All view shows combined activity for the selected hour, day or register date range. It counts distinct species and uses the highest-confidence report when different microphones detect the same species within five seconds. Select a microphone to see its individual counts. For a listening comparison, choose an interval when both inputs were monitoring.
+
+**Settings → Station mode → Embedded mode** limits monitoring to the selected saved microphone and one BirdNET detector. Choose Save changes to apply it. Enhanced playback and live web spectrogram generation are disabled in both the UI and server. Who’s Calling? runs in the browser and remains available, with its media loaded only when opened. Switching back to full mode restores the saved monitoring preferences without removing recordings or history. The mode is stored separately from confidence settings in `station-mode.json` beside the detector profile.
+
+**Playback → Original / Enhanced** applies to the featured recording and saved calls in the register. Enhanced is the initial full-mode listening preference and is remembered in this browser. It makes a temporary WAV copy with a 100 Hz high-pass filter, light spectral noise reduction and a fixed, peak-safe loudness adjustment. Original files and detector audio are unchanged. Copies are generated on demand, with one encoder at a time and a disposable cache limited to 32 clips or 64 MiB. If enhancement is unavailable, select Original. Both addresses use the same playback service.
+
+Full mode shows a 320 × 112 monochrome spectrogram beside the selected recording's confidence and title. It covers the whole clip from 0–8 kHz and follows the Original/Enhanced preference. Images use the existing recording endpoint with `?spectrogram=1&playback=original` (or `enhanced`), share the single FFmpeg encoder limit, and have a disposable cache capped at 128 images or 4 MiB. Embedded mode hides these web images and rejects generation requests. The independent OLED spectrogram continues in both modes. Wiki field recordings have pre-rendered images bundled with their articles, so opening them requires no audio processing.
+
+The camera keeps its original database and clips. Each enabled local input runs its own BirdNET process with its own SQLite database and clips under `~/.local/share/bird-atlas-microphones/state/<input>/data`. Pausing preserves that history. All analyzers share one confidence profile. Saving changes restarts the active analyzers together. Additional analyzers inherit the primary BirdNET model, position and detection filters. One retention worker serves all monitored stores. During concurrent monitoring, the controller searches for matches only when new detections arrive and keeps the decisions in a secondary database. A paused or disconnected input’s history can use saved matches. A one-microphone station runs no matcher. Both addresses open the same microphone UI and combined history. Online settings changes and live-feed grants use the existing station password; the private bookmark can also use the owner's verified tailnet identity.
+
+The extension's installer publishes the one home website. It adds a Compose override on first installation and restarts the recorder, virtual display and retention worker only when runtime configuration or backend files change. Static dashboard updates preserve the running containers. Run it again after replacing the base home release. The recorder runs unprivileged with access to the sound devices. The embedded kit uses its existing single-recorder installation.
+
+<a id="update-both-home-dashboards"></a>
+
+## Update the home website
+
+Stars in Activity and Register are shared by the station. **Settings → Phone alerts** enables Web Push separately on each device using the existing station password. On iPhone, open the online HTTPS site in Safari, choose Share → Add to Home Screen, then open that icon and enable notifications. Android supports enrollment from a compatible browser. The private `http://bird-atlas/` bookmark retains its hostname and can manage stars; phone enrollment uses the online address.
+
+Alerts link to the exact microphone, date and saved clip. Only new recordings of starred species trigger alerts, with a 15-minute pause per species and device. Old detections are not replayed after starring or subscribing. The player’s Play button starts audio. Settings includes a test alert and a per-device off switch; expired subscriptions are removed automatically.
+
+`bird-atlas-push.service` runs outside the detector containers and polls the shared day API only while devices are subscribed. The installer prepares pinned dependencies in `push-runtime-*`. Keep `state/push/vapid.pem` and `state/push/push.sqlite3` private and preserve them through upgrades and rollback: they hold the sender identity, shared stars, subscription management-token hashes and delivery receipts. The service unit and previous enabled/active state are included in restore metadata. Writes reuse the station password or verified-owner authorization; a subscribed browser also receives a per-device management token.
+
+Build the paired release from the source checkout:
+
+```sh
+python3 -B station-container/microphones/package.py
+```
+
+Transfer `output/bird-atlas-home-microphones.tar.gz` to a new staging directory on the home server, extract it there, and run `python3 -B install.py` as the station account. The bundle includes one `site/` directory for Activity/Register, Settings, Status and artwork. The online gateway forwards to this same site through the bookmark gateway; it has no separate website files. The installer verifies the shared revision and assets at both addresses, compares combined day/register data and playback, and restores the previous pointer and both gateway configurations if verification fails.
+
+Run the installed checker after deployment or to diagnose drift:
+
+```sh
+python3 -B ~/.local/share/bird-atlas-microphones/current/install.py --check
+```
+
+Also open the online HTTPS address and test the day buttons and microphone selector. Both addresses must show the same build and selected microphone data. Artwork URLs carry content versions as well as the main JavaScript and CSS. The forwarding worker needs a separate publication only when its route allowlist changes.
+
+Installation and rollback use the base `.home-release.lock` followed by the microphone `.install.lock`. Successful releases save both gateway configurations, the Compose override, the previous dashboard link and base rollback metadata under `backups/home-site-before-dashboard-*`. Cleanup keeps the current and previous dashboard releases and any backend directory still mounted by the recorder, then applies base-release and Docker build-cache retention. The base gateway renderer preserves the paired includes when regenerating configuration.

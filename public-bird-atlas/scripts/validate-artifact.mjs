@@ -31,10 +31,12 @@ globalThis.fetch = async (url, options) => {
 const origin = "https://public.example";
 const request = (path, options) => workerModule.default.fetch(new Request(origin + path, options));
 try {
-  for (const path of ["/", "/station-feed.js", "/atlas/guide-0123456789abcdef.css", "/atlas/species/norcar.html",
+  for (const path of ["/", "/station-feed.js", "/push.js", "/push-sw.js", "/manifest.json", "/api/push/config", "/atlas/guide-0123456789abcdef.css", "/atlas/species/norcar.html",
                       "/api/activity/day", "/api/activity/register?from=2026-12-01&to=2026-12-01",
                       "/api/activity/calls?species=Columba+livia", "/api/status", "/api/display/current.png",
-                      "/atlas/settings.html", "/api/detector", "/api/detector/history"]) {
+                      "/atlas/settings.html", "/api/detector", "/api/detector/history", "/api/microphones/stations",
+                      "/api/microphones/settings", "/api/microphones/all/day?date=2026-12-02",
+                      "/api/microphones/all/register", "/api/microphones/94cdf093b4465649/recordings/42?playback=enhanced"]) {
     assert.equal((await request(path)).status, 200);
     assert.equal(new URL(forwarded.url).pathname + new URL(forwarded.url).search, "/live" + path);
   }
@@ -55,6 +57,25 @@ try {
   assert.equal(new URL(forwarded.url).pathname, "/live/settings-save");
   assert.equal(forwarded.headers.get("If-Match"), "test");
   assert.equal(forwarded.headers.get("X-Bird-Atlas-Password"), "test");
+  for (const action of ["settings", "listen", "stop"]) {
+    const path = "/api/microphones/" + action;
+    assert.equal((await request(path, {method:"POST", headers:{Origin: "https://elsewhere.example"},body:"{}"})).status, 403);
+    assert.equal((await request(path, {method:"POST", headers:{Origin:origin,"Content-Type":"application/json","X-Bird-Atlas-Password":"test","X-Atlas-Owner":"1"},body:"{}"})).status, 200);
+    assert.equal(new URL(forwarded.url).pathname, "/live" + path);
+    assert.equal(forwarded.headers.get("X-Bird-Atlas-Password"), "test");
+    assert.equal(forwarded.headers.has("X-Atlas-Owner"), false);
+  }
+  for (const action of ["subscribe", "unsubscribe", "stars", "test", "status"]) {
+    const path = "/api/push/" + action;
+    assert.equal((await request(path, {method:"POST", headers:{Origin:"https://elsewhere.example"}, body:"{}"})).status, 403);
+    assert.equal((await request(path, {method:"POST", headers:{Origin:origin, "Content-Type":"application/json", "X-Bird-Atlas-Password":"test", "X-Atlas-Owner":"1"},body:"{}"})).status, 200);
+    assert.equal(new URL(forwarded.url).pathname, "/live" + path);
+    assert.equal(forwarded.headers.get("X-Bird-Atlas-Password"), "test");
+    assert.equal(forwarded.headers.has("X-Atlas-Owner"), false);
+  }
+  assert.equal((await request("/api/push/config", {method:"POST",headers:{Origin:origin}})).status, 405);
+  assert.equal((await request("/push.js?v=test")).headers.get("Cache-Control"), "no-store");
+  assert.equal((await request("/push-sw.js")).headers.get("Cache-Control"), "no-store");
 } finally {
   globalThis.fetch = upstreamFetch;
 }

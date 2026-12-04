@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/norcar.png">
   <link rel="stylesheet" href="../field-guide/assets/mast.css">
   <link rel="stylesheet" href="activity.css">
+  <link rel="stylesheet" href="booper.css">
   <script defer src="sample.js"></script>
   <script defer src="booper.js"></script>
   <script defer src="activity.js"></script>
@@ -22,20 +23,28 @@
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.78 5.64 6.22.9-4.5 4.39 1.06 6.2L12 17.2l-5.56 2.93 1.06-6.2L3 9.54l6.22-.9Z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4.5 12 7.5L8 19.5z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></symbol>
 </defs></svg>
 <header class="mast"><div class="mast-inner">
   <a id="brand" class="brand" href="#chicago/day"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-sound"/></svg></span>Bird Atlas</a>
-  <nav aria-label="Main navigation"><a id="activity-nav" class="current" href="#chicago/day" aria-current="page"><svg class="icon"><use href="#i-bars"/></svg>Activity</a><a id="register-nav" href="#chicago/register">Register</a><a id="atlas-nav" href="../field-guide/dist/index-chicago.html"><svg class="icon"><use href="#i-book"/></svg>Index</a><a href="status.html">Status</a><a class="settings-nav" href="settings.html">Settings</a><a id="booper-nav" href="#booper">Booper!</a></nav>
+  <nav aria-label="Main navigation"><a id="activity-nav" class="current" href="#chicago/day" aria-current="page"><svg class="icon"><use href="#i-bars"/></svg>Activity</a><a id="register-nav" href="#chicago/register">Register</a><a id="atlas-nav" href="../field-guide/dist/index-chicago.html"><svg class="icon"><use href="#i-book"/></svg>Index</a><a href="status.html">Status</a><a class="settings-nav" href="settings.html">Settings</a><a id="booper-nav" href="#booper">Who’s Calling?</a></nav>
   <span class="local"><svg class="icon"><use href="#i-chip"/></svg>Offline ready</span>
 </div></header>
 <main id="main">
   <div class="intro">
-    <div class="context"><label class="station"><svg class="icon"><use href="#i-pin"/></svg><select id="station" aria-label="Sample station region"><option value="chicago">Greater Chicago</option><option value="boston">Greater Boston</option></select><svg class="icon down"><use href="#i-down"/></svg></label><span class="sample" id="sample-label">Sample day</span></div>
-    <div><h1 id="page-title" tabindex="-1">Daily detections</h1><p class="date"><span id="date-label"></span> · <span id="zone">Chicago local time</span></p></div>
-    <dl class="metrics"><div><dt>Species detected</dt><dd id="species-total">—</dd></div><div><dt>Peak hour</dt><dd id="peak">—</dd></div></dl>
+    <div class="context"><label class="station"><svg class="icon"><use href="#i-pin"/></svg><select id="station" aria-label="Sample station region"><option value="chicago">Greater Chicago</option><option value="boston">Greater Boston</option></select><svg class="icon down"><use href="#i-down"/></svg></label>
+      <div class="station-day"><span class="sample" id="sample-label">Sample day</span>
+        <button id="latest-alert" class="latest-alert" type="button" hidden></button>
+        <div class="day-navigation" role="group" aria-label="Browse activity by day" hidden>
+          <button id="day-previous" type="button" aria-label="Yesterday, previous day" title="Previous day" disabled><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg><span>Yesterday</span></button>
+          <button id="day-next" type="button" aria-label="Tomorrow, next day" title="Next day" disabled><span>Tomorrow</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="activity-summary"><h1 id="page-title" tabindex="-1">Daily detections</h1><p class="date"><span id="date-label"></span> · <span id="zone">Chicago local time</span></p></div>
   </div>
   <noscript>Enable JavaScript in this browser to explore the sample observations.</noscript>
   <section class="card timeline" aria-labelledby="timeline-title">
@@ -47,24 +56,26 @@
   </section>
   <div class="workspace">
     <section class="card chart-card" aria-labelledby="chart-title">
-      <div class="chart-head"><div><h2 id="chart-title" tabindex="-1">Most detected birds</h2><p id="chart-note"></p></div>
+      <div class="chart-head"><div><h2 id="chart-title" tabindex="-1">Detected birds</h2><p id="chart-note"></p></div>
+        <label class="chart-sort">Sort by<select id="chart-sort"><option value="rarity" selected>Rarity</option><option value="most">Most spotted</option><option value="starred">Starred</option></select></label>
       </div>
       <div id="plots" class="plots" role="group" aria-label="Counts by species"></div>
     </section>
-    <section class="card recording" id="recording" aria-label="Featured bird and reference recording">
+    <section class="card recording" id="recording" tabindex="-1" aria-label="Featured bird and reference recording">
       <div id="no-recording" hidden><svg class="icon"><use href="#i-sound"/></svg><h2>No recording</h2><p>Choose a time with detections to hear a bird.</p></div>
       <div id="detail">
         <div class="portrait"><img id="photo" alt=""><div class="portrait-shade"></div>
           <span class="recording-tag" id="feature-label">Spotted!</span>
           <div class="portrait-title"><h2><a id="record-name"></a></h2><i id="latin"></i><p id="record-time"></p></div>
         </div>
-        <div class="sound-body"><p id="record-rarity"></p><div class="sound-head"><h3>Reference recording</h3><span>Spectrogram · 0–8 kHz</span></div>
-          <div class="spectrum" id="spectrum"><img id="spectrum-img" alt=""><div class="playhead" id="playhead"></div></div>
+        <div class="sound-body"><div class="recording-summary"><div class="recording-labels"><p id="record-rarity"></p><div class="sound-head"><h3>Reference recording</h3><span>Spectrogram · 0–8 kHz</span></div></div>
+          <div class="spectrum" id="spectrum" data-recording-spectrum><img id="spectrum-img" alt="Recording spectrogram, time left to right and frequency from 0 to 8 kHz bottom to top" width="320" height="112"><div class="playhead" id="playhead"></div></div></div>
           <div class="player"><button class="play" id="play" aria-label="Play reference recording"><svg class="icon"><use id="play-icon" href="#i-play"/></svg></button>
             <input type="range" id="seek" aria-label="Recording position" min="0" max="1" step="0.01" value="0">
             <span class="duration" id="duration"></span>
           </div>
           <audio id="audio" preload="none"></audio><p id="audio-error" role="status" hidden></p>
+          <a id="save-clip" class="save-clip" hidden download>Save clip</a>
           <details><summary>Recording and photo credits</summary><div id="credits"></div></details>
         </div>
       </div>
@@ -74,11 +85,11 @@
     <div class="log-head"><div><div class="log-title"><h2 id="log-title" tabindex="-1">Detection log</h2><span id="log-count"></span></div>
       <p id="log-status" aria-live="polite"></p></div>
       <div class="log-actions"><label>Sort by<select id="log-sort">
-        <option value="confidence">Highest confidence</option>
+        <option value="rarity" selected>Rarity</option><option value="confidence">Confidence</option>
         <option value="most">Most spotted</option><option value="least">Least spotted</option>
-        <option value="last">Last spotted</option><option value="first">First spotted</option>
+        <option value="last">Newest first</option><option value="first">Oldest first</option>
         <option value="name">Name (A–Z)</option>
-      </select></label><button type="button" id="log-clear" hidden>Show all species</button>
+      </select></label><button type="button" id="log-clear" hidden>Clear bird filter</button>
       <a id="log-back" href="#chicago/day" hidden>View full day</a></div></div>
     <table><thead><tr><th scope="col">Time <span id="tz-short">CDT</span></th><th scope="col">Species</th><th scope="col">Recording</th><th scope="col" class="spectrum-column">Spectrogram</th></tr></thead><tbody id="log-body"></tbody></table>
     <p id="empty-log" class="empty-log" hidden>No detections in this hour.</p>
@@ -99,16 +110,24 @@
       </div>
       <label>Sort by<select id="register-sort">
         <option value="most">Most spotted</option><option value="least">Least spotted</option>
-        <option value="last">Last spotted</option><option value="first">First spotted</option>
-        <option value="name">Name (A–Z)</option><option value="confidence">Highest confidence</option>
+        <option value="last" selected>Last spotted</option><option value="first">First spotted</option>
+        <option value="name">Name (A–Z)</option><option value="confidence">Highest confidence</option><option value="starred">Starred</option>
       </select></label></div></div>
     <ul id="species-register" aria-label="Recorded species"></ul>
     <p id="empty-register" class="empty-log" role="status" hidden></p>
   </section>
   <footer>Sample observations use credited field recordings from the offline Bird Atlas.</footer>
 </main>
-<main id="booper" aria-label="Booper! Tap a bird to hear its call" tabindex="-1">
-  <div class="booper-glade"></div>
-  <audio id="booper-call" preload="none"></audio>
+<!--booper:start-->
+<main id="booper" aria-label="Who’s Calling? Bird call guessing game" tabindex="-1">
+  <header class="booper-heading"><h1>Who’s Calling?</h1><p class="booper-message" role="status" aria-live="polite">Listen to the call, then choose a bird.</p></header>
+  <div class="booper-glade" role="group" aria-label="Choose one of four birds"></div>
+  <div class="calling-controls">
+    <button id="calling-listen" type="button">Listen to the call</button>
+    <button id="calling-next" type="button">Next bird</button>
+    <button id="calling-exit" type="button">Back to birds</button>
+  </div>
+  <audio id="booper-call" preload="none" playsinline></audio>
 </main>
+<!--booper:end-->
 </body></html>

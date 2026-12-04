@@ -8,6 +8,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import threading
 import time
 from urllib.request import urlopen
 
@@ -163,13 +164,25 @@ def recorder_services(detector):
     return services
 
 
-def snapshot(profile):
-    cpu = board_cpu()
+def saved_settings(profile):
+    return {"window_s":profile["window_s"],"overlap_s":profile["overlap_s"],"threshold":profile["threshold"],
+            "override_count":len(profile["species_thresholds"])}
+
+
+def hardware_readings(cpu=None):
     mem = {row[0].rstrip(":"): int(row[1]) for row in map(str.split, contents(PROC / "meminfo").splitlines())
            if len(row) >= 2 and row[1].isdigit()}
     temp = number(contents(Path("/sys/class/thermal/thermal_zone0/temp")))
     uptime = number(contents(PROC / "uptime").partition(" ")[0])
     disk = shutil.disk_usage("/")
+    return {"model": contents(PROC / "device-tree/model") or os.getenv("BIRD_ATLAS_STATION_NAME", "Bird Atlas station"), "uptime_s": uptime,
+            "cpu_percent": cpu, "temperature_c": None if temp is None else temp / 1000,
+            "mem_available_kib": mem.get("MemAvailable"), "mem_total_kib": mem.get("MemTotal"),
+            "disk_free_bytes": disk.free, "disk_total_bytes": disk.total}
+
+
+def snapshot(profile):
+    hardware = hardware_readings(board_cpu())
     recorder_health = os.getenv("BIRD_ATLAS_RECORDER_HEALTH")
     if recorder_health:
         try:
@@ -182,10 +195,83 @@ def snapshot(profile):
     else:
         detector, runs = workloads()
         services = service_states()
-    return {"model": contents(PROC / "device-tree/model") or os.getenv("BIRD_ATLAS_STATION_NAME", "Bird Atlas station"), "uptime_s": uptime,
-            "cpu_percent": cpu, "temperature_c": None if temp is None else temp / 1000,
-            "mem_available_kib": mem.get("MemAvailable"), "mem_total_kib": mem.get("MemTotal"),
-            "disk_free_bytes": disk.free, "disk_total_bytes": disk.total,
+    return {**hardware,
             "detector": detector, "runs": runs, "services": services,
-            "saved": {"window_s":profile["window_s"],"overlap_s":profile["overlap_s"],"threshold":profile["threshold"],
-                      "override_count":len(profile["species_thresholds"])}}
+            "saved": saved_settings(profile)}
+
+
+class StatusSampler:
+    """Coalesce slow status work without making HTTP requests wait for it.
+
+    Sampling is requested by a page read, never a periodic background loop. A
+    blocked systemctl/proc read cannot create more workers or exhaust web threads.
+    """
+    def __init__(self, refresh_s=10, clock=None):
+        self.refresh_s = refresh_s
+        self.clock = clock or time.monotonic
+        self.lock = threading.Lock()
+        self.value = None
+        self.sampled_at = None
+        self.completed = None
+        self.captured = None
+        self.started = None
+        self.next_due = 0
+        self.pending = False
+        self.error = None
+
+    def _refresh(self, profile):
+        captured = self.clock()
+        sampled_at = datetime.now().astimezone().isoformat(timespec="seconds")
+        try:
+            value = snapshot(profile)
+        except Exception as error:
+            with self.lock:
+                self.error = "Status sampling failed (" + type(error).__name__ + ")."
+                self.next_due = self.clock() + self.refresh_s
+                self.pending = False
+            return
+        with self.lock:
+            self.value = value
+            self.sampled_at = sampled_at
+            self.captured = captured
+            self.completed = self.clock()
+            self.next_due = self.completed + self.refresh_s
+            self.error = None
+            self.pending = False
+
+    def get(self, profile):
+        now = self.clock()
+        with self.lock:
+            if not self.pending and (self.started is None or now >= self.next_due):
+                self.started = now
+                self.pending = True
+                # Only the profile scalars/count are consumed, and keep their
+                # snapshot independent from a caller's later form edits.
+                captured = {**profile, "species_thresholds": dict(profile["species_thresholds"])}
+                threading.Thread(target=self._refresh, args=(captured,), daemon=True,
+                                 name="bird-atlas-status-sample").start()
+            value = dict(self.value) if self.value is not None else None
+            sampled_at, completed, captured = self.sampled_at, self.completed, self.captured
+            pending, started, error = self.pending, self.started, self.error
+        if value is None:
+            # No PID walk, subprocess, health request or CPU sampling sleep on
+            # the first HTTP request. Unknown workload is not reported as Idle.
+            value = {**hardware_readings(), "detector":"Unknown", "runs":[],
+                     "services":{"Status sampler":"Collecting" if pending else "Unavailable"}}
+        value["saved"] = saved_settings(profile)
+        value["sampled_at"] = sampled_at
+        value["sample_age_s"] = round(max(0, now - captured), 1) if captured is not None else None
+        value["sample_state"] = ("delayed" if pending and now - started >= 3 else
+                                 "collecting" if completed is None and pending else
+                                 "unavailable" if completed is None else
+                                 "refreshing" if pending else "stale" if error else "current")
+        if error:
+            value["sample_error"] = error
+        return value
+
+
+_sampler = StatusSampler()
+
+
+def cached_snapshot(profile):
+    return _sampler.get(profile)

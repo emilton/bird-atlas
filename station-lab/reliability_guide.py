@@ -126,6 +126,7 @@ def run(start, end, interval, out):
                 row.update(visit(code))
             except (OSError, ValueError, RuntimeError, KeyError) as exc:
                 row.update(ok=False, error=str(exc))
+            row["finished"] = time.time()
             print(json.dumps(row, allow_nan=False), file=stream)
             successes += row["ok"]
     summary = dict(planned=len(slots), played=successes, missed_or_failed=len(slots) - successes)

@@ -1,0 +1,33 @@
+services:
+  recorder:
+    user: "__UID__:__GID__"
+    group_add:
+      - "__AUDIO_GID__"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    device_cgroup_rules: ["c 116:* rw"]
+    stop_grace_period: 90s
+    environment:
+      PYTHONPATH: /opt/atlas:/opt/station-site
+      PYTHONUNBUFFERED: "1"
+      BIRD_ATLAS_STATION_MODE: /microphones/station-mode.json
+      BIRD_ATLAS_PUBLIC_ORIGIN: __PUBLIC_ORIGIN__
+    command: [python3, /opt/microphones/server.py]
+    volumes:
+      - /proc/asound:/run/atlas-asound:ro
+      - /dev/snd:/dev/snd
+      - __STATE__:/microphones
+      - __RELEASE__:/opt/microphones:ro
+      - __ATLAS__:/opt/station-site:ro
+    healthcheck:
+      test: [CMD, python3, -c, "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/microphones/control.sock')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  retention:
+    command: [python3, /opt/microphones/retain.py]
+    environment:
+      PYTHONPATH: /opt/atlas
+    volumes:
+      - __STATE__:/microphones
+      - __RELEASE__:/opt/microphones:ro

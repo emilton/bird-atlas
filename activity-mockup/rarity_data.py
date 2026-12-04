@@ -8,9 +8,14 @@ sys.path.insert(0, str(GUIDE))
 from rarity import rarity_catalog, rating_on
 
 
-def add_ratings(sample):
+def seasonal_catalog(species):
+    """Share the atlas's checked rarity scale with live and offline dashboards."""
     seasons = json.loads((GUIDE / "data/seasons.json").read_text())
-    catalog = rarity_catalog(seasons, sample["species"])
+    return rarity_catalog(seasons, species)
+
+
+def add_ratings(sample):
+    catalog = seasonal_catalog(sample["species"])
     sample["rarity"] = {}
     for station, rows in sample["stations"].items():
         region = catalog["regions"][station]

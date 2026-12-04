@@ -99,11 +99,15 @@ def configure(kit, data, output, *, managed=False):
     from recorder_config import station_config
     import mqtt_setup
 
+    worker_setting = os.environ.get("BIRD_ATLAS_RECORDER_THREADS")
+    if worker_setting is not None and not re.fullmatch(r"[1-4]", worker_setting):
+        raise ValueError("BIRD_ATLAS_RECORDER_THREADS must be an integer from 1 to 4.")
+    threads = int(worker_setting) if worker_setting is not None else 3
     profile = detector_settings.read()
     data = data.resolve()
     config = station_config(data, profile, streams=[], sources=[
         {"name": "Codec Zero microphone", "device": CARD_NAME, "samplerate": RATE, "gain": 0}
-    ], model={"backend": "onnx", "threads": 3, "modelpath": str(station.DATA / "BirdNET_INT8_ARM.onnx"),
+    ], model={"backend": "onnx", "threads": threads, "modelpath": str(station.DATA / "BirdNET_INT8_ARM.onnx"),
               "labelpath": str(station.LABELS), "onnxruntimepath": str(station.ort_path()),
               "rangefilter": {"modelpath": str(station.DATA / "BirdNET_MData_V2.onnx")}})
     data.mkdir(parents=True, exist_ok=True)
@@ -116,16 +120,29 @@ def configure(kit, data, output, *, managed=False):
             # Only the thresholds belong to the atlas settings page.
             import yaml
             previous = yaml.safe_load(output.read_text())
+            # The embedded recorder owns one local input. Home-hub cameras and
+            # additional capture devices must never become dependencies here.
+            rt = previous["realtime"]
+            sources = config["realtime"]["audio"]["sources"]
+            input_changed = (rt["audio"].get("source", "") != "" or rt["audio"].get("sources") != sources
+                             or bool(rt.get("rtsp", {}).get("streams")) or bool(rt.get("rtsp", {}).get("urls")))
+            rt["audio"].update(source="", sources=sources)
+            rt.setdefault("rtsp", {}).update(streams=[], urls=[])
+            models_changed = previous.get("models", {}).get("enabled") != ["birdnet"]
+            previous.setdefault("models", {})["enabled"] = ["birdnet"]
             mqtt_changed = mqtt_setup.apply(previous, mqtt_profile)
             birdnet = previous["birdnet"]
+            workers_changed = worker_setting is not None and birdnet.get("threads") != threads
             overrides = previous["realtime"]["species"].get("config") or {}
             previous["realtime"]["species"]["config"] = overrides
             thresholds = config["realtime"]["species"]["config"]
-            if (not mqtt_changed and birdnet["threshold"] == profile["threshold"] and birdnet["overlap"] == profile["overlap_s"]
+            if (not input_changed and not models_changed and not mqtt_changed and not workers_changed and birdnet["threshold"] == profile["threshold"] and birdnet["overlap"] == profile["overlap_s"]
                     and {k: v["threshold"] for k, v in overrides.items() if "threshold" in v}
                     == {k: v["threshold"] for k, v in thresholds.items()}):
                 return
             birdnet.update(threshold=profile["threshold"], overlap=profile["overlap_s"])
+            if worker_setting is not None:
+                birdnet["threads"] = threads
             for name, options in list(overrides.items()):
                 if name not in thresholds:
                     options.pop("threshold", None)

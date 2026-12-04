@@ -1,0 +1,11 @@
+<section class="card mic-card" id="microphone-settings" aria-labelledby="microphone-heading">
+<div class="status-bar"><h2 id="microphone-heading">Microphones</h2><button id="scan-mics" type="button" class="secondary">Refresh inputs</button></div>
+<div id="mic-list"></div><p id="mic-status" role="status" aria-live="polite"></p>
+</section>
+<style>
+.mic-row{display:grid;grid-template-columns:minmax(12rem,1fr) auto;align-items:center;column-gap:1rem;border-top:1px solid var(--border);padding:1rem 0 .65rem}
+.mic-row label{font-size:.92rem}.mic-row input[type=text]{display:block;box-sizing:border-box;width:min(100%,21rem);padding:.45rem .6rem;border:1px solid #8c9f90;border-radius:5px;margin:.25rem 0}
+.mic-row small{overflow-wrap:anywhere}.mic-row .actions{justify-content:flex-end}.mic-row input[type=checkbox]{accent-color:var(--green)}.mic-row a{font-size:.9rem}.mic-card h2{margin:0}
+.mic-player,.mic-player label{display:flex;align-items:center;gap:.5rem}.mic-player{flex-wrap:wrap;gap:1rem;font-variant-numeric:tabular-nums}.mic-player input[type=range]{width:7rem;margin:0}
+@media(max-width:650px){.mic-row{grid-template-columns:1fr}.mic-row .actions{justify-content:flex-start;margin:.5rem 0}}
+</style>

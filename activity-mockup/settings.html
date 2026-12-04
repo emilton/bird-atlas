@@ -2,36 +2,48 @@
 <html lang="en" data-device="preview">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Detector settings · Bird Atlas</title>
+<title>Settings · Bird Atlas</title>
 <link rel="stylesheet" href="../field-guide/assets/mast.css"><link rel="stylesheet" href="station.css">
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="mast-inner">
 <a class="brand" href="index.html"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></svg></span>Bird Atlas</a>
-<nav aria-label="Main navigation"><a class="atlas-nav" href="index.html#chicago/day">Activity</a><a class="atlas-nav" href="index.html#chicago/register">Register</a><a class="atlas-nav" href="../field-guide/dist/index-chicago.html">Index</a><a href="status.html">Status</a><a class="current" aria-current="page" href="settings.html">Settings</a><a class="atlas-nav" href="index.html#booper">Booper!</a></nav>
+<nav aria-label="Main navigation"><a class="atlas-nav" href="index.html#chicago/day">Activity</a><a class="atlas-nav" href="index.html#chicago/register">Register</a><a class="atlas-nav" href="../field-guide/dist/index-chicago.html">Index</a><a href="status.html">Status</a><a class="current" aria-current="page" href="settings.html">Settings</a><a class="atlas-nav" href="index.html#booper">Who’s Calling?</a></nav>
 </div></header>
-<main id="main"><header class="page-heading"><h1>Detector settings</h1><p id="scope">Prepare a profile to download or review on your Pi.</p></header>
+<main id="main"><header class="page-heading"><h1>Settings</h1><p id="scope">Configure audio and bird detection.</p></header>
 <form id="profile"><fieldset id="controls" disabled>
-<section class="card" aria-label="Detection defaults"><div class="defaults">
+<section class="card" id="station-mode-settings" aria-labelledby="mode-heading">
+<h2 id="mode-heading">Station mode</h2>
+<div id="station-mode-form"><fieldset id="mode-controls" disabled>
+<label class="mode-toggle"><input type="checkbox" id="embedded-mode" aria-describedby="mode-help"> Embedded mode</label>
+<p id="mode-help">Uses one microphone and disables enhanced playback and spectrogram processing.</p>
+<div id="embedded-microphone-row"><label for="embedded-microphone">Microphone for embedded mode</label>
+<select id="embedded-microphone"><option value="primary">Station microphone</option></select></div>
+</fieldset><p id="mode-status" role="status" aria-live="polite"></p></div></section>
+<section class="card" id="audio-settings" aria-labelledby="audio-heading"><h2 id="audio-heading">Audio settings</h2>
+<div id="settings-playback-control"><label for="settings-playback">Recording playback on this device</label>
+<select id="settings-playback"><option value="original">Original</option><option value="enhanced">Enhanced</option></select></div>
 <div><label for="overlap">Window overlap</label><div class="stepper">
 <input id="overlap" type="number" min="0" max="2.9" step="any" value="0.75" required aria-describedby="window-help"><span>s</span>
 <div class="step-buttons"><button type="button" id="up" aria-label="Increase overlap" title="Increase overlap">▴</button><button type="button" id="down" aria-label="Decrease overlap" title="Decrease overlap">▾</button></div></div>
 <small id="window-help">BirdNET uses a fixed 3-second window.</small></div>
-<div><div class="label-line"><label for="global">Global confidence</label><output for="global" id="global-value">0.60</output></div>
-<input id="global" type="range" min="0" max="1" step=".01" value="0.60" aria-describedby="confidence-help">
-<small id="confidence-help">Higher values filter out more detections.</small></div>
-</div><p id="cadence"></p></section>
-<section class="card" aria-labelledby="bird-heading"><h2 id="bird-heading">Per-bird confidence</h2><p id="inherit"></p>
+<p id="cadence"></p></section>
+<!--microphone-settings-->
+<!--phone-alert-settings-->
+<section class="card" aria-labelledby="bird-heading"><h2 id="bird-heading">Bird detection</h2>
+<div class="confidence-default"><div class="label-line"><label for="global">Default confidence</label><output for="global" id="global-value">0.60</output></div>
+<input id="global" type="range" min="0" max="1" step=".01" value="0.60"></div>
 <div class="search"><div><label for="search">Find a bird</label><input id="search" type="search" list="matches" autocomplete="off" placeholder="Common or scientific name" aria-describedby="search-note"><datalist id="matches"></datalist></div>
 <button id="add" class="secondary" type="button">Add bird</button></div><small id="search-note" role="status"></small>
-<div id="overrides"></div><small id="empty">No individual cutoffs set.</small></section>
-<div class="actions"><button id="save" type="submit">Download profile</button><a id="connected" href="http://127.0.0.1:8765/settings.html" target="_blank" rel="noopener">Review on USB-connected Pi</a></div>
+<div id="overrides" role="region" aria-label="Individual bird confidence overrides" tabindex="0"></div><small id="empty">All birds use the default confidence.</small></section>
+<details class="card" id="history" hidden><summary>Settings history</summary><ol id="events"></ol></details>
+<div class="actions settings-actions"><button id="save" type="submit">Save changes</button><a id="connected" href="http://127.0.0.1:8765/settings.html" target="_blank" rel="noopener">Review on USB-connected Pi</a></div>
 </fieldset><p role="status" id="status"></p></form>
 <dialog id="password-dialog" aria-labelledby="password-title">
-<form method="dialog"><h2 id="password-title">Save detector settings</h2>
+<form method="dialog"><h2 id="password-title">Station settings</h2>
 <label for="settings-password">Settings password</label><input id="settings-password" type="password" autocomplete="current-password" required>
-<p id="password-error" role="status"></p><div class="actions"><button value="save">Save changes</button>
+<p id="password-error" role="status"></p><div class="actions"><button value="save">Continue</button>
 <button type="button" class="secondary" id="password-cancel">Cancel</button></div></form></dialog>
-<details class="card" id="history" hidden><summary>Settings history</summary><ol id="events"></ol></details></main>
+</main>
 <script type="application/json" id="catalog"></script>
 <script>
 (async () => {
@@ -54,12 +66,95 @@
       dialog.showModal(); input.focus();
     });
   }
+  let stationPassword, passwordPrompt;
+  async function settingsRequest(url, options) {
+    const headers = new Headers(options.headers);
+    if (stationPassword) headers.set("X-Bird-Atlas-Password", stationPassword);
+    let response = await fetch(url, {...options, headers});
+    while (response.status === 401) {
+      if (!passwordPrompt) passwordPrompt = askPassword(!!stationPassword).finally(() => { passwordPrompt = null; });
+      const password = await passwordPrompt;
+      if (password === null) throw Error("Changes have not been saved.");
+      stationPassword = btoa(String.fromCharCode(...new TextEncoder().encode(password)));
+      headers.set("X-Bird-Atlas-Password", stationPassword);
+      response = await fetch(url, {...options, headers});
+    }
+    return response;
+  }
+  window.birdAtlasSettingsRequest = settingsRequest;
+  const sections = new Map();
+  let submitting = false;
+  window.birdAtlasSettings = {
+    register(name, section) { sections.set(name, section); },
+    notice: status
+  };
+  async function saveChanges(event) {
+    event.preventDefault();
+    if (submitting || !form.reportValidity()) return;
+    if (search.value.trim() && !addBird()) return;
+    const order = ["Station mode", "Microphones", "Bird detection", "Audio playback", "Phone alerts"];
+    const changed = Array.from(sections).filter(([, section]) => section.changed()).sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
+    if (!changed.length) { status("No changes to save."); return; }
+    try { for (const [, section] of changed) section.validate?.(); }
+    catch (error) { status(error.message); return; }
+    // A notification subscription must begin in this Save changes gesture.
+    // Start preparation before the first await, then write only if it succeeds.
+    const prepared = new Map();
+    for (const [name, section] of changed) {
+      try { prepared.set(name, Promise.resolve(section.prepare?.())); }
+      catch (error) { prepared.set(name, Promise.reject(error)); }
+    }
+    const completed = new Set(), notes = [];
+    submitting = true; $("controls").disabled = true; status("Saving changes…");
+    try {
+      await Promise.all(prepared.values());
+      for (const [name, section] of changed) {
+        const note = await section.save(await prepared.get(name));
+        completed.add(name); if (note) notes.push(note);
+      }
+      window.history.replaceState(null,"",location.pathname);
+      status("Changes saved." + (notes.length ? " " + notes.join(" ") : ""));
+    } catch (error) {
+      const prefix = (completed.size || error.saved) ? "Some changes were saved. " : error.uncertain ? "Some changes may have been saved. " : "Changes were not saved. ";
+      status(prefix + (error.message || "Check the station connection and try again."));
+    } finally {
+      for (const [name, section] of changed) if (!completed.has(name))
+        prepared.get(name).then(value => section.cancel?.(value)).catch(() => {});
+      $("controls").disabled = false; submitting = false;
+      window.dispatchEvent(new Event("bird-atlas-settings-saved"));
+    }
+  }
+  form.onsubmit = saveChanges;
   const format = value => Number.isInteger(value * 100) ? value.toFixed(2) : String(value);
   const inRange = (n,max) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= max;
-  let birds, common, etag;
+  let birds, common, etag, savedProfile;
+  window.birdAtlasSettings.register("Bird detection", {
+    changed: () => !!savedProfile && profileKey(profile()) !== savedProfile,
+    validate() { if (!validProfile(profile())) throw Error("Check the bird detection settings."); },
+    async save() {
+      const data = JSON.stringify(profile());
+      if (connected) {
+        const headers = {"Content-Type":"application/json"};
+        if (etag) headers["If-Match"] = etag;
+        const response = await settingsRequest("/api/detector", {method:"POST", headers, body:data, cache:"no-store"});
+        if (response.status === 429) throw Error("Too many save attempts. Wait a minute and try again.");
+        if (!response.ok) throw Error((await response.json()).error || "Could not save bird detection settings.");
+        const value = await response.json();
+        if (!validProfile(value)) throw Error("The station did not confirm the bird detection settings.");
+        etag = response.headers.get("ETag"); show(value);
+        savedProfile = profileKey(profile()); await historyList();
+      } else {
+        localStorage.setItem("bird-atlas-detector", data); savedProfile = profileKey(profile());
+        return "Bird detection settings are saved on this device.";
+      }
+    }
+  });
   function profile() {
     return {window_s:3, overlap_s:overlap.valueAsNumber, threshold:global.valueAsNumber,
       species_thresholds:Object.fromEntries(Array.from(rows, ([name,input]) => [name,input.valueAsNumber]))};
+  }
+  function profileKey(value) {
+    return JSON.stringify({...value, species_thresholds:Object.fromEntries(Object.entries(value.species_thresholds).sort(([a], [b]) => a.localeCompare(b, "en")))});
   }
   function validProfile(p) {
     return p && p.window_s === 3 && inRange(p.overlap_s,2.9) && inRange(p.threshold,1)
@@ -74,7 +169,6 @@
     $("cadence").textContent = overlap.validity.valid
       ? "One prediction every " + Number(step.toFixed(3)) + " seconds · " + Number((60 / step).toFixed(1)) + " per minute"
       : "Choose an overlap from 0 to 2.9 seconds.";
-    $("inherit").textContent = global.validity.valid ? "Birds without an individual cutoff use the global value of " + format(global.valueAsNumber) + "." : "Choose a global confidence from 0 to 1.";
     $("empty").hidden = rows.size > 0;
     if (!connected) {
       const p = profile();
@@ -109,8 +203,8 @@
     readout.textContent = format(input.valueAsNumber);
     input.oninput = () => { readout.textContent = format(input.valueAsNumber); };
     label.htmlFor = input.id; input.setAttribute("aria-label", common.get(name) + " confidence");
-    remove.type = "button"; remove.className = "secondary"; remove.textContent = "Remove"; remove.setAttribute("aria-label","Remove cutoff for " + common.get(name));
-    remove.onclick = () => { rows.delete(name); row.remove(); render(); status(common.get(name) + " will use global confidence."); search.focus(); };
+    remove.type = "button"; remove.className = "secondary"; remove.textContent = "Remove"; remove.setAttribute("aria-label","Remove confidence override for " + common.get(name));
+    remove.onclick = () => { rows.delete(name); row.remove(); render(); status(common.get(name) + " will use the default confidence."); search.focus(); };
     row.append(label,input,readout,remove); $("overrides").append(row); rows.set(name,input);
     return input;
   }
@@ -133,13 +227,14 @@
   function addBird() {
     const query = normalize(search.value);
     const matches = birds.filter(pair => [...pair, choice(pair)].some(value => normalize(value) === query));
-    if (matches.length !== 1) { $("search-note").textContent = "Choose a bird from the suggestions or enter its full name."; search.focus(); return; }
-    if (!global.reportValidity()) return;
+    if (matches.length !== 1) { $("search-note").textContent = "Choose a bird from the suggestions or enter its full name."; search.focus(); return false; }
+    if (!global.reportValidity()) return false;
     const [name,english] = matches[0];
     const existing = rows.has(name);
     const input = rows.get(name) || addRow(name,global.valueAsNumber);
     search.value = ""; search.oninput(); render(); input.focus();
-    status(existing ? english + " already has a cutoff." : "Set the confidence for " + english + ".");
+    status(existing ? english + " already has a confidence override." : "Set the confidence for " + english + ".");
+    return true;
   }
   $("add").onclick = addBird;
   search.onkeydown = event => { if (event.key === "Enter") { event.preventDefault(); addBird(); } };
@@ -164,8 +259,8 @@
         }
         const change = event.changes;
         if (change.overlap_s) line("Window overlap",change.overlap_s,n => n + " s");
-        if (change.threshold) line("Global confidence",change.threshold,format);
-        for (const [name,pair] of Object.entries(change.species_thresholds || {})) line(common.get(name) || name,pair,n => n === null ? "global" : format(n));
+        if (change.threshold) line("Default confidence",change.threshold,format);
+        for (const [name,pair] of Object.entries(change.species_thresholds || {})) line(common.get(name) || name,pair,n => n === null ? "default" : format(n));
         list.append(li);
       }
       if (!recent.length) list.textContent = "No saved changes yet.";
@@ -173,8 +268,8 @@
   }
   try {
     if (connected) {
-      $("scope").textContent = "Saved settings take effect at the start of the next monitoring session.";
-      $("connected").hidden = true; $("save").textContent = "Save on this station";
+      $("scope").hidden = true;
+      $("connected").hidden = true;
     }
     const embedded = $("catalog").textContent.trim();
     birds = embedded ? JSON.parse(embedded) : await readJSON("detector-birds.json");
@@ -185,6 +280,7 @@
       if (!r.ok) throw Error();
       current = await r.json(); etag = r.headers.get("ETag");
       if (!validProfile(current)) throw Error();
+      savedProfile = profileKey(current);
       const fragment = new URLSearchParams(location.hash.slice(1));
       const legacy = new URLSearchParams(location.search).get("overlap");
       if (fragment.has("profile")) {
@@ -208,38 +304,11 @@
         }
       } catch {}
     }
-    show(current); $("controls").disabled = false;
-  } catch { status("Could not load detector settings. Reload to retry."); return; }
-  form.onsubmit = async event => {
-    event.preventDefault(); if (!form.reportValidity()) return;
-    if (search.value.trim()) { addBird(); return; }
-    const data = JSON.stringify(profile());
-    if (connected) {
-      $("controls").disabled = true;
-      try {
-        const headers = {"Content-Type":"application/json"};
-        if (etag) headers["If-Match"] = etag;
-        const save = () => fetch("/api/detector",{method:"POST",headers,body:data,cache:"no-store"});
-        let r = await save();
-        while (r.status === 401) {
-          const password = await askPassword(!!headers["X-Bird-Atlas-Password"]);
-          if (password === null) { status("Changes have not been saved."); return; }
-          headers["X-Bird-Atlas-Password"] = btoa(String.fromCharCode(...new TextEncoder().encode(password)));
-          r = await save();
-        }
-        if (r.status === 429) throw Error("Too many save attempts. Wait a minute and try again.");
-        if (!r.ok) throw Error((await r.json()).error || "Could not save the profile.");
-        etag = r.headers.get("ETag"); show(await r.json());
-        window.history.replaceState(null,"",location.pathname);
-        status("Saved on this station for the next monitoring session."); await historyList();
-      } catch (e) { status(e.message || "Check the station connection and try again."); }
-      finally { $("controls").disabled = false; }
-    } else {
-      try { localStorage.setItem("bird-atlas-detector",data); } catch {}
-      const a = document.createElement("a"), url = URL.createObjectURL(new Blob([data+"\n"],{type:"application/json"}));
-      a.href=url; a.download="bird-atlas-detector.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
-      status("Profile downloaded. Review it on the USB-connected Pi to apply these settings.");
-    }
-  };
+    show(current); savedProfile ||= profileKey(profile()); $("controls").disabled = false;
+  } catch {
+    status("Could not load bird detection settings. Reload to retry.");
+    $("controls").disabled = false;
+    for (const id of ["overlap", "global", "search", "add", "up", "down"]) $(id).disabled = true;
+  }
 })();
 </script></body></html>

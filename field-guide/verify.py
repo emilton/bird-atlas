@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import struct
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -18,6 +19,9 @@ class Page(HTMLParser):
         self.links = []
         self.assets = []
         self.media = []
+        self.active_link = None
+        self.linked_images = []
+        self.photo_links = []
         self.styles = []
         self.paragraphs = []
         self.scripts = []
@@ -53,6 +57,12 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "a":
+            self.active_link = attrs.get("href")
+            if attrs.get("class") == "photo-link":
+                self.photo_links.append(attrs)
+        if tag == "img" and self.active_link:
+            self.linked_images.append((attrs.get("src"), self.active_link))
         key = attrs.get("id", "")
         if tag == "article":
             self.in_article = True
@@ -150,6 +160,8 @@ class Page(HTMLParser):
             self.paragraphs.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.active_link = None
         if tag == "dt":
             self.in_fact_label = False
         if tag == "dl":
@@ -183,6 +195,8 @@ def check(file, condition, message):
 def validate():
     birds = load_birds()
     audio = read(DATA / "audio.json")
+    spectra = read(DATA / "spectrograms.json")
+    check("spectrograms", spectra.keys() == audio.keys(), "Spectrogram coverage differs from recordings")
     credits = read(DIST / "credits.json")
     pages = {file: Page(file) for file in DIST.rglob("*.html")}
     expected_pages = {DIST / "species" / (code + ".html") for code in birds}
@@ -230,7 +244,13 @@ def validate():
         check(code, required <= page.ids, "Missing article section")
         image = bird["articlePhoto"]
         photo = "species/images/" + image["filename"]
+        check(code, image["width"] == 640 and image["height"] > 0,
+              "Article photographs must be 640 pixels wide")
         check(code, page.media.count(("img", "images/" + image["filename"])) == 1, "Article photo differs from species")
+        check(code, page.linked_images.count(("images/" + image["filename"], image["originalURL"])) == 1 and
+              len(page.photo_links) == 1 and page.photo_links[0].get("target") == "_blank" and
+              {"noopener", "noreferrer"} <= set(page.photo_links[0].get("rel", "").split()),
+              "Article photo must open its full-resolution original in a protected new tab")
         check(code, hashlib.sha256((DIST / photo).read_bytes()).hexdigest() == image["sha256"], "Photo checksum mismatch")
         credit = credits[code]
         record = data[code]
@@ -281,7 +301,8 @@ def validate():
         check(code, page.article_order == ["overview", "panel", "entry"], "Incorrect article reading order")
         check(code, "identification" in page.ids and
               page.panel_items == ["figure", "voice", "Quick facts", "In the same family"], "Incorrect article panel order")
-        check(code, not page.external_outside_refs, "External source link outside the references")
+        check(code, page.external_outside_refs == [image["originalURL"]],
+              "Only the full-resolution photo link may appear outside the references")
         check(code, all(f"ref-{i}" in page.ids for i in range(1, len(page.reference_urls) + 1)),
               "Skipped reference number")
         for marker, target in page.footnotes.items():
@@ -289,8 +310,13 @@ def validate():
                   "Citation or its return link is missing")
         check(code, record["article"] == "species/" + code + ".html" and record["photo"] == photo, "Article data paths differ")
         check(code, credit["photo"]["path"] == photo, "Photo credit path differs")
+        check(code, all(credit["photo"][key] == image[key] for key in
+                        ("width", "height", "sha256", "imageURL", "originalURL", "licenseURL")),
+              "Photo provenance differs from its source record")
         check(code, all(record[key].strip() for key in ("overview", "habitat", "behavior")), "Missing article prose")
         check(code, credit["photo"]["source"] in page.links and credit["photo"]["licenseURL"] in page.links, "Missing photo credit")
+        check(code, credit["photo"]["originalURL"] in page.links, "Missing original photograph link")
+        check(code, credit["photo"].get("attribution") == image.get("attribution"), "Missing requested photo attribution")
         check(code, all(source["url"] in page.links for source in credit["textSources"]), "Missing article source")
         recordings = [src for kind, src in page.media if kind == "audio"]
         expected = [audio[code]["path"]] if code in audio else []
@@ -301,6 +327,13 @@ def validate():
             record = audio[code]
             check(code, record["sourceURL"] in page.links and record["licenseURL"] in page.links, "Missing audio credit")
             check(code, hashlib.sha256((DIST / expected_credit["path"]).read_bytes()).hexdigest() == record["sha256"], "Recording checksum mismatch")
+            spectrum = spectra[code]
+            path = "species/" + spectrum["path"]
+            image = (DIST / path).read_bytes()
+            check(code, image[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', image[16:24]) == (320, 112), "Invalid spectrogram dimensions")
+            check(code, spectrum["sourceSha256"] == record["sha256"] and hashlib.sha256(image).hexdigest() == spectrum["sha256"], "Spectrogram source or image changed")
+            check(code, page.media.count(("img", spectrum["path"])) == 1 and data[code]["spectrogram"] == path, "Missing recording spectrogram")
+            check(code, credit["spectrogram"]["derivedFrom"] == expected_credit["path"], "Missing spectrogram source attribution")
     files = set(pages) | {DIST / name for name in ["credits.json", "articles.json", "README.txt"]}
     files.update(DIST / "species/images" / f"{code}.jpg" for code in birds)
     files.update((file.parent / url).resolve() for file, page in pages.items() for url in page.assets)

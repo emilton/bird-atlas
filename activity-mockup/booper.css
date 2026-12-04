@@ -1,0 +1,108 @@
+/* Optional whole-screen listening game; embedded stations omit it entirely. */
+#booper {display:none}
+.booper-open,.booper-open body {overflow:hidden; overscroll-behavior:none}
+.booper-open body > :is(.skip,.mast,#main) {display:none}
+#booper:target,.booper-open #booper {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:12px;
+  position:fixed; z-index:10; inset:0; max-width:none; margin:0; overflow:auto; overflow-x:hidden;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+          max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:linear-gradient(#c8eee82b,#315f2726),#60794e url("assets/booper-woodland.png") center/cover no-repeat;
+  outline:0; touch-action:manipulation; isolation:isolate; font-family:var(--sans);
+}
+.booper-heading {position:relative; z-index:1; text-align:center}
+.booper-heading h1 {color:#fff5cf; font:850 clamp(28px,6vw,46px)/1.1 var(--sans); letter-spacing:-.04em; text-shadow:0 3px 0 #356042,0 5px 12px #203c3a80}
+.booper-message {display:grid; place-content:center; margin:.5rem 0 0; height:2.6em; color:white; font-size:clamp(16px,3.5vw,19px); font-weight:700; line-height:1.3; text-shadow:0 1px 4px #193523,0 1px 8px #193523; text-wrap:balance}
+.booper-glade {position:relative; display:grid; width:100%; min-height:0; grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr)); gap:12px; max-width:740px; margin:0 auto}
+.booper-glade > div {position:relative; min-width:0; min-height:0; container-type:size; --pad:#f8d789; --rim:#fff0bb}
+.booper-glade > div:nth-child(2) {--pad:#a6ddeb; --rim:#def6ff}
+.booper-glade > div:nth-child(3) {--pad:#eeb5ca; --rim:#ffe5ef}
+.booper-glade > div:nth-child(4) {--pad:#c2dc98; --rim:#f0f8c8}
+.booper-bird {display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; width:100%; height:100%; min-height:100px; padding:5px; margin:0; border:0; border-radius:24px; background:transparent; color:#193d31; touch-action:manipulation}
+.booper-portrait {position:relative; display:grid; place-items:center; width:min(100%,calc(100cqh - 5rem)); max-width:220px; aspect-ratio:1; flex-shrink:0; border-radius:50%; background:radial-gradient(circle at 40% 30%,#ffffff70,transparent 65%),var(--pad); border:4px solid var(--rim); box-shadow:0 6px 0 #244b3940,0 8px 20px #17362430}
+.booper-bird img {position:relative; z-index:1; height:90%; object-fit:contain; filter:drop-shadow(0 4px 2px #31412640)}
+.booper-name {max-width:100%; padding:.35em .7em; border-radius:1.2em; background:#fff9e9; box-shadow:0 2px 6px #11231340; font:750 clamp(14px,3vmin,19px)/1.2 var(--sans); text-align:center; text-wrap:balance}
+.booper-label {display:grid; place-items:center; flex-shrink:0; width:100%; height:3.1em; font-size:clamp(14px,3vmin,19px)}
+@media (hover:hover) {.booper-bird:not([aria-disabled=true]):hover .booper-portrait {border-color:white}}
+.booper-bird[aria-disabled=true] {cursor:default}
+.calling-tried {pointer-events:none}
+.calling-tried .booper-portrait,.calling-correct .booper-portrait {background:transparent; border-color:transparent; box-shadow:none}
+.calling-tried img {animation:calling-poof-bird .24s ease-out forwards}
+.calling-tried .booper-name {opacity:0; transition:opacity .15s}
+.calling-cloud {position:absolute; z-index:2; inset:-16%; pointer-events:none}
+.calling-cloud > span {
+  position:absolute; left:50%; top:50%; width:var(--size); aspect-ratio:1;
+  border:1px solid #71836945; border-radius:46% 54% 57% 43% / 53% 43% 57% 47%;
+  background:radial-gradient(ellipse at 34% 25%,#fffdf2 0 27%,#f4f0df 56%,#d5d3bf 78%,#b7bfaa 100%);
+  box-shadow:inset 3px 4px 8px #ffffff90,0 3px 5px #34452b25;
+  opacity:0; will-change:transform,opacity; animation:calling-cloud-puff 1s cubic-bezier(.12,.65,.3,1) var(--delay) both;
+}
+.calling-cloud > span:nth-child(3n) {border-radius:57% 43% 42% 58% / 44% 57% 43% 56%}
+.calling-correct .booper-portrait::after {
+  content:""; position:absolute; inset:-15%; pointer-events:none;
+  background:linear-gradient(145deg,#fffbd5,#ffe06e 60%,#f6bb43);
+  clip-path:polygon(50% 0%,61.8% 33.8%,98% 34.5%,69.1% 56.2%,79.4% 91%,50% 70.5%,20.6% 91%,30.9% 56.2%,2% 34.5%,38.2% 33.8%);
+  animation:calling-star .7s cubic-bezier(.2,.8,.3,1) both;
+}
+.calling-correct img {animation:calling-star-bird .7s cubic-bezier(.2,.8,.3,1) both}
+.calling-correct .booper-name {background:#fff0a4}
+@keyframes calling-poof-bird {
+  0% {transform:scale(1); opacity:1}
+  25% {transform:scale(.88,1.1); opacity:1}
+  55% {transform:scale(1.25,.9); opacity:1}
+  100% {transform:scale(1.5); opacity:0}
+}
+@keyframes calling-cloud-puff {
+  0% {transform:translate(-50%,-50%) scale(.12); opacity:0}
+  12% {opacity:1}
+  40% {transform:translate(calc(-50% + var(--x)*.65),calc(-50% + var(--y)*.65)) scale(1) rotate(var(--turn)); opacity:1}
+  65% {opacity:.95}
+  100% {transform:translate(calc(-50% + var(--x)),calc(-70% + var(--y))) scale(1.55) rotate(var(--turn)); opacity:0}
+}
+@keyframes calling-cloud-fade {
+  0%,55% {opacity:1}
+  100% {opacity:0}
+}
+@keyframes calling-star {
+  0% {transform:scale(.35) rotate(-18deg); opacity:0}
+  55% {transform:scale(1.15) rotate(6deg); opacity:1}
+  100% {transform:scale(1) rotate(0); opacity:1}
+}
+@keyframes calling-star-bird {
+  0% {transform:scale(1)}
+  55% {transform:scale(1.3)}
+  100% {transform:scale(1.12)}
+}
+.calling-controls {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:56px; gap:10px; width:100%; max-width:520px; margin:0 auto; padding-top:4px}
+.calling-controls button {min-width:0; min-height:48px; padding:.4rem .5rem; border:2px solid #fff5cf; border-radius:999px; background:#fff9e9; color:#193d31; font-weight:750; font-size:16px; line-height:1.15; box-shadow:0 3px 8px #11231340}
+#calling-next {font-variant-numeric:tabular-nums}
+#calling-listen {background:#204c3e; color:#fff9e9}
+#calling-exit {background:#193d31d9; color:#fff9e9}
+.booper-bird:focus-visible,.calling-controls button:focus-visible {outline:4px solid white; outline-offset:4px}
+@media (orientation:landscape) and (max-height:600px) {
+  #booper:target,.booper-open #booper {gap:4px; padding-block:8px}
+  .booper-heading h1 {font-size:26px}
+  .booper-message {font-size:16px; height:2.6em; margin-top:3px}
+  .booper-glade {grid-template:1fr/repeat(4,minmax(0,1fr)); max-width:1000px}
+  .booper-name {font-size:14px}
+  .booper-label {font-size:14px}
+  .calling-controls {grid-auto-rows:48px}
+  .calling-controls button {min-height:44px; padding:.2rem .4rem; font-size:14px}
+}
+@media (max-width:360px) {
+  .booper-message {height:3.9em}
+  .booper-label {height:4.3em}
+  .booper-portrait {width:min(100%,calc(100cqh - 6rem))}
+  .calling-controls {gap:6px}
+  .calling-controls button {font-size:14px; padding-inline:.3rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .booper-portrait,.calling-tried .booper-name {transition:none}
+  .calling-cloud > span {
+    transform:translate(calc(-50% + var(--x)*.55),calc(-50% + var(--y)*.55));
+    animation:calling-cloud-fade 1s ease-out both;
+  }
+  .calling-tried img,.calling-correct img,.calling-correct .booper-portrait::after {animation:none}
+  .calling-tried img {opacity:0}
+  .calling-correct img {transform:scale(1.12)}
+}

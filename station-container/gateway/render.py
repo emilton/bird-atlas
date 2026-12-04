@@ -1,5 +1,6 @@
 """Render the Ubuntu gateway configuration into a staging directory."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -31,6 +32,28 @@ def render(output, owner, hostname, public_host="atlas.example.invalid"):
                                                .replace("__LOCATIONS__", str(locations)),
         "bird-activity-demo/live-locations.conf": rules.read_text().replace("__PUBLIC_HOST__", public_host).replace("__STATION_SITE__", str(release / "atlas/site")),
     }
+    microphones = Path.home() / ".local/share/bird-atlas-microphones/current"
+    if (microphones / "private.conf").is_file():
+        name = "bird-atlas-link/nginx.conf"
+        anchor = "        location = / { return 302 /birds/; }"
+        files[name] = files[name].replace(anchor, f"        include {microphones}/private.conf;\n" + anchor)
+    if (microphones / "dashboard-manifest.json").is_file():
+        # Re-rendering the base gateways must preserve the paired dashboard.
+        if not (microphones / "public.conf").is_file():
+            raise ValueError("The paired public dashboard configuration is missing.")
+        name = "bird-activity-demo/live-locations.conf"
+        manifest = json.loads((microphones / "dashboard-manifest.json").read_text())
+        legacy = f"include {release}/gateway/camera-history.conf;"
+        paired = f"include {microphones}/public.conf;"
+        lines = [line for line in files[name].splitlines() if line.strip() not in (legacy, paired)]
+        files[name] = (paired + "\n" if manifest.get("schema") == 2 else "\n".join(lines).rstrip() + "\n\n" + paired + "\n")
+        if manifest.get("schema") == 2:
+            name = "bird-activity-demo/nginx.conf"
+            anchor = '        "POST:/live/settings-save" 1;'
+            for route in ("settings", "listen", "stop"):
+                entry = f'        "POST:/live/api/microphones/{route}" 1;'
+                if entry not in files[name]:
+                    files[name] = files[name].replace(anchor, anchor + "\n" + entry)
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     for name, content in files.items():
         dest = output / name

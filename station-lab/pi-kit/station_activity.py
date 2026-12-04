@@ -12,7 +12,7 @@ import sqlite3
 from urllib.parse import parse_qs
 from zoneinfo import ZoneInfo
 
-from retention import clip_path
+from retention import GRACE, clip_path
 
 BIRDS = """FROM detections d JOIN labels l ON l.id=d.label_id
 JOIN label_types t ON t.id=l.label_type_id LEFT JOIN taxonomic_classes c ON c.id=l.taxonomic_class_id
@@ -67,7 +67,7 @@ def media(root, name):
         return None
 
 
-def read_activity(view, params, db, clips, zone, now=None):
+def read_activity(view, params, db, clips, zone, now=None, *, matches=None):
     now = now or datetime.now(zone)
     today = now.date()
     start = day_param(params["from"]) if "from" in params else None
@@ -77,8 +77,11 @@ def read_activity(view, params, db, clips, zone, now=None):
     result = {"source":"station", "state":"waiting", "date":today.isoformat(),
               "zone":now.astimezone(zone).tzname(), "species":{}}
     if view == "day":
-        result["rows"] = []
-        start = end = today
+        start = end = day_param(params["date"]) if "date" in params else today
+        if start > today:
+            raise ValueError("Choose today or an earlier date.")
+        local_noon = datetime.combine(start, time(12), tzinfo=zone).astimezone(zone)
+        result.update(rows=[], date=start.isoformat(), today=today.isoformat(), zone=local_noon.tzname())
     elif view == "register":
         result.update(entries=[], total=0, first=None, last=None)
     elif view == "calls":
@@ -89,7 +92,13 @@ def read_activity(view, params, db, clips, zone, now=None):
         raise ValueError("Unknown activity view.")
     if not db.is_file():
         return result
-    qry, args = BIRDS, []
+    birds, base_args = BIRDS, []
+    if matches:
+        # Probe the (station,detection) primary key for the selected rows rather
+        # than loading every historical duplicate ID into a temporary set.
+        birds += " AND NOT EXISTS (SELECT 1 FROM matched.atlas_match_members m WHERE m.station=? AND m.detection=d.id AND m.winner=0)"
+        base_args.append(matches[1])
+    qry, args = birds, list(base_args)
     if start:
         qry += " AND d.detected_at >= ?"
         args.append(midnight(start, zone))
@@ -97,20 +106,26 @@ def read_activity(view, params, db, clips, zone, now=None):
         qry += " AND d.detected_at < ?"
         args.append(midnight(end + timedelta(days=1), zone))
     with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro", uri=True, timeout=.6)) as con:
+        if matches:
+            con.execute("ATTACH DATABASE ? AS matched", (matches[0].resolve().as_uri() + "?mode=ro",))
         con.execute("PRAGMA query_only=ON")
         con.execute("BEGIN")
         if view == "day":
             sql = "SELECT d.id,l.scientific_name,d.detected_at,d.confidence,d.clip_name "+qry+" ORDER BY d.detected_at DESC,d.id DESC"
             names = set()
+            clip_cutoff = now.timestamp() - GRACE
             for ident, name, epoch, score, clip in con.execute(sql,args):
                 day, second = stamp(epoch, zone)
                 names.add(name)
-                result["rows"].append([second,name,day,ident,bool(media(clips,clip)),score])
+                recorded = epoch > clip_cutoff and bool(media(clips,clip))
+                result["rows"].append([second,name,day,ident,recorded,score])
             result["species"] = metadata(names)
         elif view == "register":
-            total, first, last = con.execute("SELECT count(*),min(d.detected_at),max(d.detected_at) "+BIRDS).fetchone()
-            result.update(total=total, first=stamp(first,zone)[0] if first is not None else None,
-                          last=stamp(last,zone)[0] if last is not None else None)
+            # A ranged register still needs all-time bounds for its date controls.
+            # For All time, derive those bounds from the grouped rows already read.
+            ranged = start is not None or end is not None
+            bounds = (con.execute("SELECT count(*),min(d.detected_at),max(d.detected_at) "+birds, base_args).fetchone()
+                      if ranged else None)
             sql = """SELECT l.scientific_name,count(*),min(d.detected_at),max(d.detected_at),max(d.confidence),
                      sum(CASE WHEN coalesce(d.clip_name,'')<>'' THEN 1 ELSE 0 END) """
             names = []
@@ -118,6 +133,15 @@ def read_activity(view, params, db, clips, zone, now=None):
                 names.append(name)
                 result["entries"].append([name,{"count":count,"first":stamp(first,zone),"last":stamp(last,zone),
                                                 "recorded":recorded,"maxConfidence":peak}])
+            if not ranged:
+                total = sum(entry["count"] for _, entry in result["entries"])
+                first = min((entry["first"][0] for _, entry in result["entries"]), default=None)
+                last = max((entry["last"][0] for _, entry in result["entries"]), default=None)
+                result.update(total=total, first=first, last=last)
+            else:
+                total, first, last = bounds
+                result.update(total=total, first=stamp(first,zone)[0] if first is not None else None,
+                              last=stamp(last,zone)[0] if last is not None else None)
             result["species"] = metadata(names)
         else:
             sql = "SELECT d.id,d.detected_at,d.confidence,d.clip_name "+qry+""" AND l.scientific_name=?
@@ -131,7 +155,27 @@ def read_activity(view, params, db, clips, zone, now=None):
     return result
 
 
-def serve_audio(handler, ident, db, clips, head=False):
+def recording_options(query):
+    options = parse_qs(query, keep_blank_values=True, max_num_fields=3)
+    if (options.keys() - {"playback", "spectrogram", "download"}
+            or options.get("playback", ["original"]) not in (["original"], ["enhanced"])
+            or options.get("spectrogram", ["1"]) != ["1"]
+            or options.get("download", ["1"]) != ["1"]
+            or ("download" in options and ("spectrogram" in options or options.get("playback") == ["enhanced"]))):
+        raise ValueError("Choose playback, a spectrogram, or download the original clip.")
+    return options.get("playback") == ["enhanced"], "spectrogram" in options, "download" in options
+
+
+def recording_transform(enhanced, spectrum):
+    if not enhanced and not spectrum:
+        return None
+    import playback
+    if spectrum:
+        return lambda source: playback.SPECTROGRAM_CACHE.open(source, enhanced=enhanced)
+    return playback.CACHE.open
+
+
+def serve_audio(handler, ident, db, clips, head=False, *, transform=None, download=False):
     if not db.is_file():
         return handler.send_error(404)
     with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro", uri=True, timeout=.6)) as con:
@@ -140,7 +184,7 @@ def serve_audio(handler, ident, db, clips, head=False):
     if not path:
         return handler.send_error(404)
     try:
-        stream = path.open("rb")
+        stream = transform(path) if transform else path.open("rb")
     except FileNotFoundError:
         return handler.send_error(404)
     with stream:
@@ -159,11 +203,14 @@ def serve_audio(handler, ident, db, clips, head=False):
                 return
         length = last-first+1
         handler.send_response(206 if partial else 200)
-        handler.send_header("Content-Type",mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+        handler.send_header("Content-Type",mimetypes.guess_type(stream.name)[0] or "application/octet-stream")
         handler.send_header("X-Content-Type-Options","nosniff")
         handler.send_header("Content-Length",str(length))
         handler.send_header("Accept-Ranges","bytes")
         handler.send_header("Cache-Control","private, no-store")
+        if download:
+            filename = re.sub(r"[^A-Za-z0-9._-]", "-", path.name)[-160:]
+            handler.send_header("Content-Disposition", 'attachment; filename="' + filename + '"')
         if partial:
             handler.send_header("Content-Range",f"bytes {first}-{last}/{size}")
         handler.end_headers()
@@ -205,7 +252,13 @@ def serve(handler, url):
     try:
         match = re.fullmatch(r"/api/activity/recordings/([0-9]{1,18})",url.path)
         if match:
-            return serve_audio(handler,int(match[1]),db,clips,handler.command=="HEAD")
+            enhanced, spectrum, download = recording_options(url.query)
+            if enhanced or spectrum:
+                import station_mode
+                if station_mode.read()["embedded"]:
+                    return handler.send(409, "application/json", b'{"error":"Enhanced playback and web spectrograms are disabled in embedded mode."}')
+            transform = recording_transform(enhanced, spectrum)
+            return serve_audio(handler,int(match[1]),db,clips,handler.command=="HEAD", transform=transform, download=download)
         view = url.path.removeprefix("/api/activity/")
         if view not in {"day","register","calls"}:
             return handler.send_error(404)
@@ -220,5 +273,5 @@ def serve(handler, url):
         send_activity(handler, 200, tag, json.dumps(result, allow_nan=False).encode())
     except (ValueError, OverflowError):
         handler.send(400,"application/json",b'{"error":"Invalid activity request."}')
-    except (OSError, sqlite3.Error, KeyError):
+    except (OSError, sqlite3.Error, KeyError, RuntimeError):
         handler.send(503,"application/json",b'{"error":"The recorder database or station configuration is unavailable."}')

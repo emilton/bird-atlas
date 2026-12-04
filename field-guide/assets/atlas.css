@@ -78,6 +78,10 @@ h3{font-weight:650;font-size:1.06rem}
 .player p{font-size:.91rem;line-height:1.5}
 .player .note{margin-top:.4rem;font-size:.83rem;color:var(--muted)}
 .clip-title{color:#263d31;font-weight:620}
+.player .recording-summary{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.player .recording-summary>div{min-width:0;flex:1}
+.player .recording-summary h2{font-size:clamp(1.25rem,2vw,1.65rem)}
+.player .recording-spectrum{display:block;flex:0 0 46%;width:46%;max-width:160px;height:auto;aspect-ratio:20/7;border:1px solid var(--line);border-radius:4px;background:white}
 .seas-wrap{overflow-x:auto}
 .seasons{border-collapse:collapse;width:100%;font: .87rem/1.35 var(--sans);margin:.3rem 0}
 .seasons th,.seasons td{border:1px solid var(--line);padding:.32rem .45rem;text-align:left}

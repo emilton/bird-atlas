@@ -23,3 +23,9 @@ inputs/
 !/output/pdf/BirdNET-field-station-build-guide.pdf
 !/output/pdf/BirdNET-enclosure-drill-template.pdf
 !/output/pdf/BirdNET-field-station-horn-and-drill-addendum.pdf
+
+# Local measurements and generated fabrication files.
+/outputs/
+
+# Development-only JavaScript dependencies.
+/node_modules/

@@ -10,6 +10,7 @@ from reliability_reboots import checkpoint_clips, stable_gap, station_recoveries
 from reliability_soak import summarize_client
 from reliability_pi_hub import fixture_health_error, summarize_visits
 from datetime import datetime, timezone
+from reliability import sd_fault_messages
 
 
 def iso(stamp):
@@ -17,6 +18,11 @@ def iso(stamp):
 
 
 class RebootTests(unittest.TestCase):
+    def test_sd_guard_distinguishes_storage_faults_from_normal_recovery_and_wifi(self):
+        self.assertEqual(sd_fault_messages('mmc0: new high speed SDHC card\nEXT4-fs (mmcblk0p2): recovery complete\nmmc1: timeout waiting for hardware interrupt\nmmc0: host does not support reading read-only switch, assuming write-enable'), [])
+        for line in ('mmc0: timeout waiting for hardware interrupt', 'mmcblk0: error -84 transferring data',
+                     'EXT4-fs error (device mmcblk0p2): bad block', 'Buffer I/O error on dev mmcblk0p2'):
+            self.assertEqual(sd_fault_messages(line), [line])
     def test_playing_an_old_clip_cannot_certify_live_capture(self):
         row = {"clip_id": 7, "recorder": "Running", "audio": "1 of 1 sources healthy"}
         self.assertIsNone(fixture_health_error(row, 240))

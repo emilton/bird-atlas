@@ -86,15 +86,12 @@ def load_birds():
             bird["regions"].append(region)
             bird["regionalEvidence"][region] = row["checklistSources"]
     originals = read(DATA / "article-photos.json")
+    if originals.keys() != birds.keys():
+        raise ValueError("Article photographs must cover every species exactly once")
     for code, bird in birds.items():
-        photo = {key: bird[key] for key in
-                 ("image", "sha256", "authorName", "photoURL", "licenseCode", "licenseName", "licenseURL")}
-        photo.update(width=320, height=240, provider="AviCommons", filename=f"{code}.jpg")
-        if code in originals:
-            source = originals[code]
-            photo.update(source, image=HERE / "media/photos" / f"{code}.jpg",
-                         filename=f'{code}-{source["sha256"][:16]}.jpg')
-        bird["articlePhoto"] = photo
+        source = originals[code]
+        bird["articlePhoto"] = dict(source, image=HERE / "media/photos" / f"{code}.jpg",
+                                    filename=f'{code}-{source["sha256"][:16]}.jpg')
     return dict(sorted(birds.items(), key=lambda x: x[1]["commonName"].casefold()))
 
 class Citations:
@@ -234,7 +231,9 @@ def audio_section(record, subject, cue, refs):
     note = f'<p class="note">{esc(record["note"])}</p>' if record.get("note") else ""
     cite = refs.add(record["sourceURL"], f'{record.get("source", "Field recording")} · {subject}',
                     credit="Recording by " + record["recorder"] + ".", license=record["license"], licenseUrl=record["licenseURL"])
-    return f'''<div class="panel-block player" id="voice"><h2>Field recording</h2><p class="clip-title">{esc(kind[:1].upper()+kind[1:])}</p>
+    spectrum = record["spectrogram"]
+    return f'''<div class="panel-block player" id="voice"><div class="recording-summary"><div><h2>Field recording</h2><p class="clip-title">{esc(kind[:1].upper()+kind[1:])}</p></div>
+<img class="recording-spectrum" src="{esc(spectrum)}" width="320" height="112" loading="lazy" alt="{esc(subject)} recording spectrogram, time left to right and frequency from 0 to 8 kHz bottom to top" title="Full field recording · 0–8 kHz"></div>
 <audio controls preload="metadata" aria-label="{esc(subject)} field recording" src="{esc(path)}">{link(path, "Open recording")}</audio>
 <p>{esc(record["recorder"])}{cite}</p><p class="note">{esc(when_where)}</p>{note}</div>'''
 
@@ -271,9 +270,14 @@ def rarity_facts(code, catalog, refs):
 def infobox(b, audio, traits, article, cue, refs, rarity, neighbors):
     photo = b["articlePhoto"]
     cite = refs.add(photo["photoURL"], "Photograph · " + b["commonName"],
-                    credit=f'Photograph by {photo["authorName"]}, via {photo["provider"]}.',
-                    license=photo["licenseName"], licenseUrl=photo["licenseURL"])
-    figure = (f'<figure><img width="{photo["width"]}" height="{photo["height"]}" src="images/{photo["filename"]}" alt="{esc(b["commonName"])}">'
+                    credit=f'{photo.get("attribution", "Photograph by " + photo["authorName"])}. Via {photo["provider"]}.'
+                           + (" Resized for this atlas." if photo.get("processing") else ""),
+                    license=photo["licenseName"], licenseUrl=photo["licenseURL"],
+                    originalURL=photo["originalURL"], originalLabel="Original photograph")
+    figure = (f'<figure><a class="photo-link" href="{esc(photo["originalURL"])}" target="_blank" rel="noopener noreferrer" '
+              f'aria-label="Open full-resolution photo of {esc(b["commonName"])} (opens in a new tab)" '
+              f'title="Open full-resolution image" style="display:block;cursor:zoom-in">'
+              f'<img width="{photo["width"]}" height="{photo["height"]}" src="images/{photo["filename"]}" alt="{esc(b["commonName"])}"></a>'
               f'<figcaption class="photo-note">Photo by {esc(photo["authorName"])}{cite}</figcaption></figure>')
     player = audio_section(audio, b["commonName"], cue, refs)
     family = f'{b["familyCommon"]} ({b["family"]})' if b["familyCommon"] else b["family"]
@@ -392,7 +396,7 @@ def index(birds, catalog, region):
     featured = []
     for k in (["norcar","sancra","comeid"] if region == "all" else []):
         b = birds[k]
-        featured.append(f'<a href="species/{k}.html"><img src="species/images/{k}.jpg" width="160" height="116" alt=""><span>{species_name(b, "species/")}<i>{esc(b["scientificName"])}</i></span></a>')
+        featured.append(f'<a href="species/{k}.html"><img src="species/images/{b["articlePhoto"]["filename"]}" width="160" height="116" alt=""><span>{species_name(b, "species/")}<i>{esc(b["scientificName"])}</i></span></a>')
     groups = defaultdict(list)
     for b in scoped:
         groups[b["commonName"][0].upper()].append(b)
@@ -424,7 +428,7 @@ def about(count, sounds, catalog):
 <section><h2>Regional coverage</h2><p>Chicago follows the {source_link("chicago")}, covering Cook, DuPage, Grundy, Kane, Kendall, Lake, McHenry and Will counties in Illinois and Lake County in Indiana. The Boston pack uses {source_link("boston")} for Essex, Middlesex, Norfolk, Plymouth and Suffolk counties plus the {source_link("harbor")}.</p><p>The dates and places matter when interpreting a seasonal rating. Chicago’s source was revised in 2021. The Harbor Islands checklist draws on observations through October 2017 and describes the islands within the park. Mass Audubon’s county lists come from its 2022 Bird-a-thon. Quick facts summarize each checklist’s ratings across the seasons it scores. “Spotted!” uses the rating for the date and station shown. A bird in Chicago’s unexpected-visitor appendix or on the park’s vagrant list can qualify when it has no seasonal score. Ties go to the most recent detection. If every bird in the interval is unrated, the card shows the most recent sighting and labels it unrated.</p></section>
 <section><h2>Natural history and measurements</h2><p>Each article opens with two sentences drawn from credited sources. Species names use the atlas spelling and capitalization. Select a citation number to see its source at the end of the article. Opening accounts draw on credited Wikipedia revisions, Wikipedia descriptions distributed in BirdNET+ Taxonomy, and National Park Service guides. Identification, habitat, behavior and fun facts include credited excerpts and adaptations from species accounts, individual USGS banding records, and findings from the research cited in each section. Descriptions adapted from {link("https://birdnet.cornell.edu/taxonomy/about","BirdNET+ Taxonomy")} and Wikipedia are shared under {link("https://creativecommons.org/licenses/by-sa/4.0/","CC BY-SA 4.0")}. These articles credit the contributors and link to the source species account. Family and order come from BirdNET-Go’s bundled Cornell/eBird taxonomy. When shown, mean mass and dietary categories come from {link("https://doi.org/10.6084/m9.figshare.16586228.v7","AVONET (Tobias and colleagues), dataset v7")}, under {link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")}. A mean describes the species across measured individuals. It can differ from the mass of a bird in either region.</p></section>
 <section><h2>Range maps</h2><p>Every map uses the same Albers equal-area view of the lower 48 states and nearby coastal waters. The legend identifies the colors used for each bird. Chicago and Boston are labeled for orientation.</p><p>Most seasonal ranges come from the {link("https://www.sciencebase.gov/catalog/item/5951527de4b062508e3b1e79","USGS Gap Analysis Project’s CONUS_2001 range maps")}. These maps describe seasonal use across watersheds. For species outside that coverage, the article identifies its original distribution map or the recorded observations used. Observation dots mark reported locations, and gaps can reflect uneven reporting. Each article credits its maps and gives the worldwide range account from {link("https://doi.org/10.2173/avilist.v2026","AviList v2026")}.</p></section>
-<section><h2>Photographs and recordings</h2><p>The atlas uses regional photo-pack thumbnails supplied through {link("https://github.com/rawcomposition/avicommons","AviCommons")}. Selected articles use the photographer’s wider image from the original source credited on the page. The atlas includes {sounds} credited field recordings from {link("https://doi.org/10.15468/qv0ksn","Xeno-canto")}. Each player gives the sound type from the recording record when available, together with the recordist, source and license. Check the location for each example. A recording may come from another part of the bird’s range.</p><p>Photo and audio licenses vary by work. Many permit only noncommercial reuse. Each article links the individual media credits and licensing terms. {link("credits.json","Download the complete media credit list (JSON)")}</p></section>
+<section><h2>Photographs and recordings</h2><p>Every species article includes a larger photograph from the source credited on its page, bundled for offline viewing. Photo references link to the source description, original image and individual reuse terms. The compact regional photo-pack thumbnails supplied through {link("https://github.com/rawcomposition/avicommons","AviCommons")} remain available for dashboard compatibility. The atlas includes {sounds} credited field recordings from {link("https://doi.org/10.15468/qv0ksn","Xeno-canto")}. Each player gives the sound type from the recording record when available, together with the recordist, source and license. Check the location for each example. A recording may come from another part of the bird’s range.</p><p>Photo and audio licenses vary by work. Many recordings permit only noncommercial reuse. Each article links the individual media credits and licensing terms. {link("credits.json","Download the complete media credit list (JSON)")}</p></section>
 </div>'''
     return sheet("Sources and credits",text,"",catalog)
 
@@ -432,6 +436,9 @@ def write():
     birds = load_birds()
     articles = read(DATA / "articles.json")
     audio = read(DATA / "audio.json")
+    spectra = read(DATA / "spectrograms.json")
+    if spectra.keys() != audio.keys():
+        raise ValueError("Run field-guide/spectrograms.py to cover every recording")
     seasons = read(DATA / "seasons.json")
     regional_notes = read(DATA / "regional-notes.json")
     additions = read(DATA / "field-notes.json")
@@ -447,7 +454,7 @@ def write():
     missing = [code for code in birds if any(not (EMOJI / f"{code}-{size}.png").is_file() for size in (32, 256))]
     if missing:
         raise ValueError(f"Missing emoji for {len(missing)} species, including {', '.join(missing[:5])}")
-    for folder in ("audio", "images", "emoji"):
+    for folder in ("audio", "images", "emoji", "spectrograms"):
         (article_dir / folder).mkdir(parents=True, exist_ok=True)
     search_rows = [dict(name=b["commonName"], latin=b["scientificName"], code=code,
                         aliases=sorted(b["aliases"] - {b["commonName"], b["scientificName"]}),
@@ -499,6 +506,13 @@ def write():
             target = article_dir / path
             if not target.exists() or not target.samefile(original):
                 shutil.copyfile(original, target)
+            spectrum = spectra[code]
+            image = HERE / "media" / spectrum["path"]
+            if (spectrum["sourceSha256"] != audio_record["sha256"]
+                    or Path(spectrum["path"]).parent != Path("spectrograms")
+                    or hashlib.sha256(image.read_bytes()).hexdigest() != spectrum["sha256"]):
+                raise ValueError(f"Stale or invalid spectrogram for {code}; run field-guide/spectrograms.py")
+            shutil.copyfile(image, article_dir / spectrum["path"])
         if hashlib.sha256(b["image"].read_bytes()).hexdigest()!=b["sha256"]:
             raise ValueError(f"Photo checksum mismatch for {code}")
         shutil.copyfile(b["image"], article_dir / "images" / f"{code}.jpg")
@@ -518,10 +532,22 @@ def write():
             neighbors=(family[idx+1:]+family[:idx])[:3]
         else:
             neighbors=[]
-        page=article_page(b,a,audio_record,traits.get(code),listening.get(code),seasons,neighbors,catalog,rarity)
+        article_audio = dict(audio_record, spectrogram=spectra[code]["path"]) if audio_record else None
+        page=article_page(b,a,article_audio,traits.get(code),listening.get(code),seasons,neighbors,catalog,rarity)
         (DIST / "species" / (code+".html")).write_text(page,encoding="utf-8")
         sound = dict(audio_record, path="species/"+audio_record["path"]) if audio_record else None
-        credits[code]={"name":b["commonName"],"photo":{"photographer":photo["authorName"],"licenseAsListed":photo["licenseCode"],"licenseURL":photo["licenseURL"],"source":photo["photoURL"],"path":photo_path},"audio":sound,"nativeRange":a["nativeRange"],"textSources":a["sources"]}
+        photo_credit = {"photographer": photo["authorName"], "provider": photo["provider"],
+                        "licenseAsListed": photo["licenseCode"], "licenseURL": photo["licenseURL"],
+                        "source": photo["photoURL"], "originalURL": photo["originalURL"],
+                        "imageURL": photo["imageURL"], "width": photo["width"], "height": photo["height"],
+                        "sha256": photo["sha256"], "path": photo_path}
+        photo_credit.update({key: photo[key] for key in
+                             ("sourceTitle", "sourceWidth", "sourceHeight", "retrievedAt", "attribution", "resolutionNote",
+                              "inputSHA256", "inputWidth", "inputHeight", "processing")
+                             if key in photo})
+        credits[code]={"name":b["commonName"],"photo":photo_credit,"audio":sound,"nativeRange":a["nativeRange"],"textSources":a["sources"]}
+        credits[code]["spectrogram"] = dict(spectra[code], path="species/" + spectra[code]["path"],
+                                            derivedFrom=sound["path"]) if sound else None
         records[code] = {
             "commonName": b["commonName"], "scientificName": b["scientificName"],
             "family": b["family"], "familyCommon": b["familyCommon"], "order": b["order"],
@@ -532,6 +558,7 @@ def write():
             "listening": listening.get(code), "traits": traits.get(code),
             "photo": photo_path, "emoji": emoji_path, "emojiSmall": emoji_small,
             "recording": sound["path"] if sound else None,
+            "spectrogram": "species/" + spectra[code]["path"] if sound else None,
             "sources": a["sources"], "checklistEvidence": b["regionalEvidence"],
             "regionalNote": regional_notes.get(code),
             **{key: a[key] for key in ("habitatHeading", "behaviorHeading", "dietNote", "seasonalProse") if key in a},

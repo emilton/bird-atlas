@@ -10,6 +10,7 @@ import sqlite3
 import subprocess
 import time
 import wave
+from reliability import sd_fault_messages
 
 
 def stable_gap(times, start, end, pauses=()):
@@ -105,7 +106,7 @@ def dispatch(planfile):
     if os.statvfs("/").f_flag & os.ST_RDONLY or int(Path("/sys/fs/ext4/mmcblk0p2/errors_count").read_text()) > plan["ext4_baseline"]:
         stop("Root filesystem is read-only or ext4 reported new errors")
     disk_log = subprocess.check_output(["journalctl","-b","-k","-q","--no-pager"],text=True).lower()
-    if any(text in disk_log for text in ("buffer i/o error","ext4-fs error","mmcblk0: error","i/o error, dev mmcblk0")):
+    if sd_fault_messages(disk_log):
         stop("Kernel reported a storage error")
     markers = out/"reboot-events"
     old = sorted(markers.glob("*.json"))

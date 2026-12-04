@@ -1,0 +1,15 @@
+{
+  "name": "bird-atlas-development-tests",
+  "private": true,
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test activity-mockup/tests/*.js station-container/microphones/test_*.js",
+    "test:guide": "node field-guide/tests/index.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

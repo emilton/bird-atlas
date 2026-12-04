@@ -38,6 +38,7 @@ def install(bundle):
     release = BASE / digest.hexdigest()[:16]
     current = BASE / "current"
     previous = current.readlink() if current.is_symlink() else None
+    backup = None
     with tempfile.TemporaryDirectory(dir=BASE) as stage:
         staging = Path(stage)
         if not release.exists():
@@ -48,7 +49,7 @@ def install(bundle):
                     path = Path(member.filename)
                     if path == Path("__main__.py"):
                         continue
-                    if path.is_absolute() or ".." in path.parts or (str(path) not in {"server.py", "station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py", "detector-birds.json"} and path.parts[:1] != ("site",)):
+                    if path.is_absolute() or ".." in path.parts or (str(path) not in {"server.py", "station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py", "detector-birds.json", "station_mode.py", "playback.py"} and path.parts[:1] != ("site",)):
                         raise ValueError(f"Unexpected archive entry {path}")
                     dest = staging / "release" / path
                     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -63,6 +64,22 @@ def install(bundle):
             os.replace(cfg.name, DROP)
         link = staging / "next"
         try:
+            if previous is not None and current.resolve() != release:
+                # Confirm the retained release is usable before replacing it.
+                with urlopen("http://127.0.0.1:8765/api/activity/day", timeout=8) as resp:
+                    if json.load(resp).get("state") not in {"ready", "waiting"}:
+                        raise RuntimeError("The previous station release did not pass its health check.")
+                backup = BASE / "backups" / ("site-before-" + time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+                backup.mkdir(parents=True, mode=0o700)
+                shutil.copyfile(DROP, backup / "80-offline-atlas.conf")
+                config = Path.home() / ".config/bird-atlas"
+                if config.is_dir():
+                    shutil.copytree(config, backup / "configuration")
+                codec = Path.home() / "birdnet-pi-test/codec-zero/codec_zero.py"
+                if codec.is_file():
+                    shutil.copyfile(codec, backup / "codec_zero.py")
+                (backup / "previous.json").write_text(json.dumps({"previous_release": str(previous),
+                    "current_release": str(release), "verified": False}, indent=2) + "\n")
             link.symlink_to(release)
             link.replace(current)
             reload_service()
@@ -74,6 +91,17 @@ def install(bundle):
                     with urlopen("http://127.0.0.1:8765/api/activity/day", timeout=8) as resp:
                         activity = json.load(resp)
                     if activity.get("source") == "station" and activity.get("state") in {"ready", "waiting"}:
+                        if backup:
+                            metadata = backup / "previous.json"
+                            data = json.loads(metadata.read_text())
+                            data["verified"] = True
+                            metadata.write_text(json.dumps(data, indent=2) + "\n")
+                        protected = {release.resolve(), Path(previous).resolve() if previous and Path(previous).is_absolute()
+                                     else (BASE / previous).resolve() if previous else release.resolve()}
+                        for candidate in BASE.iterdir():
+                            if (candidate.is_dir() and not candidate.is_symlink() and candidate.resolve() not in protected
+                                    and (candidate / "site").is_dir() and (candidate / "server.py").is_file()):
+                                shutil.rmtree(candidate)
                         print(f"Serving release {release.name} at http://127.0.0.1:8765/birds/")
                         return
                 except OSError:
@@ -95,6 +123,7 @@ def install(bundle):
 
 if __name__ == "__main__":
     BASE.mkdir(parents=True, exist_ok=True)
-    with (BASE / ".install.lock").open("a") as lock:
+    with (BASE / ".home-release.lock").open("a") as release_lock, (BASE / ".install.lock").open("a") as lock:
+        fcntl.flock(release_lock, fcntl.LOCK_EX)
         fcntl.flock(lock, fcntl.LOCK_EX)
         install(Path(sys.argv[0]).resolve())

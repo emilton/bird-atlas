@@ -1,0 +1,21 @@
+# Optional home-server override when the microphone extension is installed.
+# Keep the public API scoped to the camera; the extension also serves dated days.
+location ^~ /live/api/activity/recordings/ {
+    proxy_pass http://unix:__MICROPHONE_SOCKET__:/api/microphones/primary/recordings/;
+    proxy_pass_request_headers off;
+    proxy_pass_request_body off;
+    proxy_set_header Host 127.0.0.1;
+    proxy_set_header Content-Length "";
+    proxy_set_header Range $http_range;
+    proxy_buffering off;
+    proxy_read_timeout 70s;
+}
+location = /live/api/activity/day {
+    proxy_pass http://unix:__MICROPHONE_SOCKET__:/api/microphones/primary/day;
+    proxy_pass_request_headers off;
+    proxy_pass_request_body off;
+    proxy_set_header Host 127.0.0.1;
+    proxy_set_header Content-Length "";
+    proxy_set_header If-None-Match $http_if_none_match;
+    proxy_buffering off;
+}

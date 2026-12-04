@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 HERE = Path(__file__).resolve().parent
 DASHBOARD = HERE.parents[2] / "activity-mockup"
 sys.path.insert(0, str(DASHBOARD))
-from site_assets import MAST, activity_script, control_page, guide_navigation
+from site_assets import activity_script, activity_styles, control_page, dashboard_features, guide_navigation, station_mode_support
 
 OUT = HERE.parents[2] / "output"
 BUNDLE = OUT / "bird-atlas-pi.pyz"
@@ -36,7 +36,7 @@ def shared_assets(page):
     return files, replacements
 
 
-def station_home(source, assets):
+def station_home(source, assets, *, embedded=False):
     page = (source / "index.html").read_text()
     if page.count("<body>") != 1 or page.count('src="sample.js"') != 1:
         raise ValueError("The station home template has changed")
@@ -44,6 +44,7 @@ def station_home(source, assets):
     page = page.replace('  <link rel="stylesheet" href="../field-guide/assets/mast.css">\n', "")
     page = page.replace('src="sample.js"', 'src="station-feed.js"')
     page = page.replace('  <script defer src="booper.js"></script>\n', "")
+    page = page.replace('  <link rel="stylesheet" href="booper.css">\n', "")
     # The public CDN caches these paths. A changed asset needs a fresh URL in the HTML.
     for name, content in assets.items():
         version = sha256(content).hexdigest()[:16]
@@ -58,10 +59,13 @@ def station_home(source, assets):
     page = page.replace("explore the sample observations", "view station observations")
     page = page.replace("Sample observations use credited field recordings from the offline Bird Atlas.",
                         "Sightings and saved calls come from this station.")
+    if embedded:
+        page = page.replace('<body data-source="station"', '<body data-embedded data-source="station"')
+        page = page.replace('<label class="station">', '<label class="station" hidden>')
     return page
 
 
-def package(bundle):
+def package(bundle, *, embedded=True):
     bundle.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=bundle.parent) as stage:
         dest = Path(stage) / bundle.name
@@ -73,14 +77,16 @@ def package(bundle):
             species = json.loads(source.read("bird-atlas/articles.json"))["species"]
             assets = {
                 "activity.js": activity_script(species).encode(),
-                "activity.css": (MAST + (DASHBOARD / "activity.css").read_text()).encode(),
+                "activity.css": activity_styles().encode(),
                 "station-feed.js": (HERE / "station-feed.js").read_bytes(),
             }
-            target.writestr("site/index.html", station_home(DASHBOARD, assets))
+            home = station_home(DASHBOARD, assets, embedded=embedded).replace('<body ', '<body data-enhanced-playback ', 1)
+            target.writestr("site/index.html", station_mode_support(home, embedded=embedded))
             for name, content in assets.items():
                 target.writestr("site/" + name, content)
-            for name in ("station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py"):
+            for name in ("station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py", "station_mode.py"):
                 target.write(HERE.parent / name, name)
+            target.write(HERE.parents[2] / "station-container/microphones/playback.py", "playback.py")
             target.write(DASHBOARD / "detector-birds.json", "detector-birds.json")
             for path in sorted((DASHBOARD / "assets").iterdir()):
                 if path.is_file() and not path.name.startswith("."):
@@ -90,7 +96,7 @@ def package(bundle):
                 page = page.replace("#chicago/", "#station/").replace('href="index-chicago.html"', 'href="index.html"')
                 page = page.replace('data-device="preview"', 'data-device="connected"')
                 page = page.replace('[hidden],html[data-device=connected] .atlas-nav', '[hidden]')
-                target.writestr(f"site/atlas/{name}.html", page)
+                target.writestr(f"site/atlas/{name}.html", station_mode_support(page, embedded=embedded))
             for member in source.infolist():
                 path = PurePosixPath(member.filename).relative_to("bird-atlas")
                 data = source.read(member)
@@ -101,7 +107,7 @@ def package(bundle):
                         if page.count(original) != 1:
                             raise ValueError(f"{path} has a different stylesheet or search catalog")
                         page = page.replace(original, template.replace("@", prefix))
-                    data = page.replace('preload="metadata"', 'preload="none"').encode()
+                    data = station_mode_support(page.replace('preload="metadata"', 'preload="none"'), embedded=embedded).encode()
                 target.writestr("site/atlas/" + str(path), data)
             target.write(HERE / "server.py", "server.py")
             target.write(HERE / "install.py", "__main__.py")
@@ -122,4 +128,7 @@ def package(bundle):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=BUNDLE)
-    package(parser.parse_args().output)
+    parser.add_argument("--embedded", action=argparse.BooleanOptionalAction, default=True,
+                        help="start in embedded mode; saved Settings can change it (default: enabled for Pi)")
+    args = parser.parse_args()
+    package(args.output, embedded=args.embedded)

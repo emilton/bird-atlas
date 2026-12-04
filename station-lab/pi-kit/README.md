@@ -97,9 +97,13 @@ Commands return zero on success. Each run uses a fresh output directory for its 
 
 ### Offline Bird Atlas website
 
+For an existing installation, use the [upgrade procedure](../../UPGRADING.md#existing-raspberry-pi). It includes the native recorder startup adapter, both USB and WLAN service reloads, preserved data and post-upgrade checks.
+
+Pi packages start in embedded mode by default (`atlas-site/package.py --embedded`). Settings → Station mode saves the resource mode separately from confidence thresholds. Embedded mode uses one local microphone and one detector, disables enhanced playback and live web spectrogram generation. The browser-only Who’s Calling? game remains available and initializes only when opened. The native recorder clears additional audio sources and camera streams from its managed configuration on startup. The home-server setting selects one saved microphone and preserves the other inputs and their histories for full mode.
+
 The [Pi website installer](../../output/bird-atlas-pi.pyz) adds the station Activity dashboard and both regional field guides to the existing private settings service. It includes the species search, photos, range maps, reference audio and credits. Activity reads the station's sightings and shows a waiting state until the recorder database is available. Settings and Status use the Pi's own API. Article pages share one stylesheet and search script, and the server streams the requested audio bytes from the SD card.
 
-On the Pi, start with the ARM64 kit and its enabled settings service (instructions below). Copy the installer and its [checksum](../../output/bird-atlas-pi.pyz.sha256) into a folder on the SD card, such as your home directory. Allow 520 MiB free for the installer, the extracted release, and working space. Then run:
+On the Pi, start with the ARM64 kit and its enabled settings service (instructions below). Copy the installer and its [checksum](../../output/bird-atlas-pi.pyz.sha256) into a folder on the SD card, such as your home directory. Allow at least 1 GiB free for the current approximately 273 MB installer, 317 MB extracted site and safe activation staging. Recording storage needs additional space. Then run:
 
 ```sh
 sha256sum -c bird-atlas-pi.pyz.sha256
@@ -112,7 +116,15 @@ Activity refreshes every 15 seconds while open. The species guide, range maps, r
 
 To regenerate the installer after a site edit, rebuild the field guide, run `python3 -B field-guide/verify.py --archive`, then run `python3 station-lab/pi-kit/atlas-site/package.py` from the project root. All web content is prepared before installation.
 
-Repeated upgrades keep previous releases for rollback. On Raspberry Pi OS, the following optional command shares identical static site files across those releases. The recorder database, captured clips, and detector settings live outside these directories.
+The website build defaults to `--embedded`. Full-mode assets remain on disk so the saved setting can restore them without rebuilding; the game initializes only when opened, and embedded mode does not permit enhanced audio processing or live web spectrogram generation. The identification guide, portraits, reference calls and station controls remain available. Pass `--no-embedded` to start another host in full mode. The home-server packager starts in full mode and keeps its installer separate from the Pi installer.
+
+For the production Pi, plan for one microphone and one BirdNET model. Inference threads are workers within that single detector, not additional audio feeds. Keep unrelated DNS services out of the recording workload. Tune thread and Go memory settings from measured inference time, available memory, active swapping and web response time rather than CPU-core count alone.
+
+The native Codec Zero service supplies the embedded profile `BIRD_ATLAS_RECORDER_THREADS=2`, `GOMEMLIMIT=96MiB` and `GOGC=50`. Its startup adapter applies the explicit two-worker setting while retaining the saved confidence thresholds and overlap. This is the provisional Zero 2 W profile exercised with one paced recorded input; it is not a claim of physical microphone validation or an optimum for every Pi. The Go memory limit does not cap native inference-library allocations. Manual benchmark defaults and the home/Mac runtime are unchanged.
+
+On a station using the phone Wi-Fi portal, also restart its `bird-atlas-wlan@<user>.service` after a site update. The portal imports the installed server at startup; restarting only the USB settings service can leave WLAN serving the previous release. Verify that USB and WLAN return the current Activity script and guide assets before removing older releases.
+
+Upgrades retain the current site and one verified previous release for rollback. Restore metadata and configuration snapshots are saved under `~/.local/share/bird-atlas-site/backups/site-before-*/`. Deployment and cleanup share `.home-release.lock`. On Raspberry Pi OS, the following optional command shares identical static site files across those releases. The recorder database, captured clips, and detector settings live outside these directories.
 
 ```sh
 cd ~/.local/share/bird-atlas-site
@@ -134,7 +146,7 @@ systemctl --user enable --now bird-atlas-settings.service
 
 On the Mac, open `Pi Detector Settings.command` with the Pi connected over USB. The settings page uses the station’s SSH key and saves a detector profile for subsequent live and replay sessions. The starting baseline uses a fixed three-second window, 0.75 seconds of overlap and 0.60 global confidence. Find a bird by common or scientific name to set an individual cutoff from 0 to 1. Remove its entry to inherit the global value. Settings history on the Pi shows the last 50 saved changes. You can also download a profile from the public Bird Atlas settings panel, copy it onto the Pi and run `python3 detector_settings.py --import-profile bird-atlas-detector.json` from the kit. The stored profile lives at `~/.config/bird-atlas/detector.json`. A one-run override such as `python3 station.py live --overlap 0.75` takes precedence.
 
-The Settings page has confidence sliders and an overlap stepper in 0.05-second increments. The USB-connected Status page shows whole-board CPU usage, CPU temperature, available RAM, storage, uptime, service states and the current workload. It refreshes every 10 seconds while visible and shows the saved settings separately from the current run. The public Status page can read these metrics from the USB-connected Mac’s loopback tunnel. If the browser blocks local requests, use **Open USB-connected status**.
+The Settings page has confidence sliders and an overlap stepper in 0.05-second increments. The USB-connected Status page shows whole-board CPU usage, CPU temperature, available RAM, storage, uptime, service states and the current workload. It refreshes every 10 seconds while visible and shows the saved settings separately from the current run. Status collection is lazy: a request starts at most one background job per web process, with a 10-second reuse period after collection finishes and no periodic sampling loop. The first response does not wait for process and service checks. Responses include the sample time, age and collection state; the page labels delayed or failed refreshes and shows when the readings were taken. Saved settings are read afresh for each response. The public Status page can read these metrics from the USB-connected Mac’s loopback tunnel. If the browser blocks local requests, use **Open USB-connected status**.
 
 ## Annotated field recordings and temperature testing
 

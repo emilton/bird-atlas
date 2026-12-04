@@ -20,26 +20,34 @@ a {color: var(--green); text-underline-offset: .2em}
 .skip:focus {top: .5rem}
 main {max-width: 1264px; margin: auto; padding-inline: clamp(18px,4.3vw,62px)}
 main {padding-bottom: 1.5rem}
-.intro {display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; margin: 2.15rem 0 1.65rem; gap: .55rem 1rem}
-.context {grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:.45rem .75rem}
-.register-view .workspace,.register-view .timeline,.register-view .metrics {display:none}
-.register-view .intro {grid-template-columns:1fr}
-.station {display: inline-flex; align-items: center; position: relative; color: var(--green)}
+.intro {display:flex; flex-wrap:wrap; align-items:flex-end; margin:2.15rem 0 1.65rem; gap:.55rem 1rem}
+.context {flex:0 0 100%; min-width:0; display:flex; align-items:center; gap:.75rem}
+.activity-summary {flex:1 1 auto; min-width:0}
+.playback-mode {display:grid; grid-template-columns:auto auto; align-items:center; gap:.25rem .6rem; max-width:19rem; font-size:.875rem}
+.playback-mode label {font-weight:600}
+.playback-mode select {font:inherit; color:var(--green); background:var(--surface); border:1px solid #becbbb; border-radius:6px; min-height:2.5rem; padding:.35rem .55rem}
+.playback-mode small {grid-column:1 / -1; color:var(--muted); line-height:1.4}
+.station-day,.day-navigation {display:inline-flex; align-items:center; gap:.5rem}
+.station-day {flex:1 1 auto; white-space:nowrap}
+.day-navigation {flex:none; margin-inline-start:auto}
+.day-navigation button {width:auto; height:auto; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.3rem; padding:.45rem .6rem; border:1px solid #cbd6ce; border-radius:6px; background:#f7f9f5; color:var(--green); font-size:.875rem; font-weight:600; line-height:1.25; white-space:nowrap}
+.day-navigation button:enabled:hover {background:#e8efea}
+.day-navigation button:disabled {opacity:.35; cursor:default}
+.register-view .day-navigation {display:none}
+@media (pointer:coarse) {.day-navigation button {min-height:44px}}
+.register-view .workspace,.register-view .timeline {display:none}
+.station {display: inline-flex; align-items: center; position: relative; min-width:0; color: var(--green)}
 .station>.icon:first-child {position: absolute; left: 0; width: .98rem}
 .station .down {position: absolute; right: 0; width: .95rem}
-.station select {appearance: none; color: var(--green); font-weight: 650; background: transparent; border: 0; padding: .2rem 1.2rem .2rem 1.24rem; font-size: .89rem}
-.sample {font-size: .75rem; color: #465b45; background: #e5ecdb; padding: .12rem .55rem; border-radius: 4px; font-weight: 650}
+.station select {appearance: none; field-sizing:content; min-width:0; text-overflow:ellipsis; color: var(--green); font-weight: 650; background: transparent; border: 0; padding: .2rem 1.2rem .2rem 1.24rem; font-size: .89rem}
+.sample {display:inline-flex; align-items:center; min-height:44px; border:1px solid #dae3dc; padding:.45rem .7rem; border-radius:6px; color:#496052; background:#edf2ed; font-size:.875rem; font-weight:600; line-height:1.25}
 h1,h2 {font-family: var(--serif); font-weight: 600; letter-spacing: -.04em; line-height: 1.07}
 h1 {font-size: clamp(2.65rem,4.15vw,3.6rem)}
 h2 {font-size: clamp(1.55rem,2.35vw,2rem)}
 .date,.chart-head p,.log-head p {color: var(--muted); font-size: .9rem}
 .date {margin-top: .42rem}
-.metrics {display: flex; align-self: end; margin-bottom: .25rem}
-.metrics div {border-left: 1px solid #cdd5c8; padding-inline: clamp(15px,2.4vw,35px)}
-.metrics div:last-child {padding-right: 0}
-.metrics dt,.sound-head>span,th {font-size: .78rem; color: var(--muted)}
-.metrics dt {font-size: .86rem}
-.metrics dd {font: 600 clamp(1.7rem,2.7vw,2.45rem)/1.2 var(--serif); letter-spacing: -.05em}
+.date span {display:inline-block; max-width:100%}
+.sound-head>span,th {font-size: .78rem; color: var(--muted)}
 .workspace {display: grid; grid-template-columns: minmax(0,2.35fr) minmax(285px,1fr); align-items: stretch; gap: 1rem}
 .card {background: var(--surface); border: 1px solid var(--rule); border-radius: 13px; overflow: hidden}
 .chart-card {container: species-chart / inline-size; padding: 1.35rem 1.55rem 1rem}
@@ -74,6 +82,11 @@ h2 {font-size: clamp(1.55rem,2.35vw,2rem)}
 .portrait-title p {font-size:.78rem; margin-top:.2rem; font-variant-numeric:tabular-nums}
 .sound-body {padding: .85rem 1.05rem .75rem}
 .sound-head h3 {font-weight: 650; font-size: .95rem}
+.recording-summary {display:flex; align-items:center; justify-content:space-between; gap:.65rem; min-width:0}
+.recording-labels {flex:1; min-width:0}
+.recording-summary .spectrum {flex:0 0 46%; width:46%; max-width:160px; height:auto; aspect-ratio:20/7; margin:0; background:#fff}
+.recording-summary .spectrum img {object-fit:fill}
+.recording-summary #record-rarity {margin-bottom:.35rem}
 .spectrum {margin-top: .45rem; height: 75px; position: relative; border: 1px solid #d4dacd; background: #f9f9f7; overflow: hidden; border-radius: 4px}
 .spectrum img {width: 100%; height: 100%; display: block}
 .playhead {position: absolute; inset: 0 auto 0 0; width: 2px; background: #2b5c45}
@@ -89,6 +102,13 @@ details p {margin: .35rem 0; line-height: 1.45}
 #no-recording>.icon {width: 32px; height: 32px; color: #6a866d}
 #no-recording p,#audio-error {color: var(--muted); font-size: .88rem}
 .log {margin-top: 1rem}
+@media(min-width:721px) {
+  /* The ranked list and complete log share the same left-column edges. */
+  .log {width:min(calc((100% - 1rem) * .7014925373),calc(100% - 285px - 1rem))}
+}
+@media(min-width:721px) and (max-width:900px) {
+  .log {width:min(calc((100% - 1rem) * .6153846154),calc(100% - 235px - 1rem))}
+}
 .log-head {padding: 1.12rem 1.55rem}
 .log-title {display: flex; align-items: center; gap: .6rem}
 .log-title>span {border-radius: 12px; padding: .1rem .55rem; font-weight: 650; font-size: .8rem; color: #3e5848; background: #e8eee3}
@@ -108,6 +128,9 @@ tr.selected {background: #f1f6ed; box-shadow: inset 3px 0 #5e8063}
 .listen:hover,.play:hover {filter: brightness(.92)}
 .bird-cell {width:fit-content; color:var(--green); text-decoration:none}
 .bird-cell:hover strong,.bird-cell:focus-visible strong {text-decoration:underline}
+.bird-selection {border:0; padding:0; background:transparent; font:inherit; text-align:left}
+#recording {scroll-margin-top:1rem; align-self:start}
+#recording:focus {outline:none}
 .spectrum-column {text-align:right}
 .mini-spectrum {display:block; margin-left:auto; width:clamp(66px,13vw,132px); height:auto; border:1px solid #ced6c8; border-radius:4px; background:white}
 .empty-log,.log-foot,footer {font-size: .84rem; color: var(--muted)}
@@ -126,7 +149,6 @@ footer {padding: .85rem 0}
   .workspace {grid-template-columns: minmax(0,1fr)}
   .chart-card {padding-inline: 1.1rem}
   .intro {margin: 1.3rem 0; align-items: start}
-  .metrics div {padding-inline: .7rem}
   .recording #detail {display:grid; height:auto; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
   .portrait {display:flex; flex-direction:column; justify-content:space-between; gap:1.5rem; min-height:12rem; padding:.8rem 1rem}
   .portrait>img {inset:0}
@@ -141,11 +163,7 @@ footer {padding: .85rem 0}
 }
 @media(max-width: 520px) {
   main {padding-inline: 12px}
-  .intro {grid-template-columns:1fr; gap:.9rem}
-  .metrics {align-self: stretch; margin: 0}
-  .metrics div {flex: 1; padding-left: 1rem}
-  .metrics div:first-child {border: 0; padding-left: 0}
-  .metrics dt {font-size: .79rem}
+  .activity-summary {flex-basis:100%}
   .chart-card {padding: .95rem .74rem .7rem}
   .chart-head p {font-size: .8rem; max-width: 14rem}
   .plot {height: 190px; --labels: 42px}
@@ -172,7 +190,7 @@ footer {padding: .85rem 0}
 }
 @media(max-width: 365px) {
   .context {gap:.25rem}
-  .sample {font-size:.68rem; padding-inline:.3rem}
+  .sample {padding-inline:.6rem}
 }
 
 #chart-title {scroll-margin-top: 1rem}
@@ -186,9 +204,8 @@ footer {padding: .85rem 0}
   .row-audio a {display:inline-flex; align-items:center; min-height:44px; min-width:30px}
 }
 @media(max-width:520px) {
-  h1 {font-size:clamp(2.05rem,8.7vw,2.85rem)}
+  h1 {font-size:clamp(1.5rem,8vw,2.65rem)}
   .intro {gap:.55rem}
-  .metrics div {flex:0 1 auto; padding-right:1.15rem}
   .listen {min-width:35px; min-height:44px; border-radius:8px}
   .row-audio {gap:.28rem}
   .log-head {align-items:center}
@@ -196,6 +213,14 @@ footer {padding: .85rem 0}
 }
 
 /* A narrow chart uses horizontal bars so species names stay readable. */
+.plot.species-list {min-width:0; height:auto; margin:.65rem 0 0}
+.species-list .grid {display:none}
+.species-list .bars {position:static; display:flex; flex-direction:column; gap:0}
+.species-list .bar {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 1.7rem; column-gap:1rem; min-height:44px; border-top:1px solid #e9ede4; text-align:left}
+.species-list .bar-name {position:static; grid-column:1; grid-row:1; padding:0; font-size:.86rem; line-height:1.16; max-width:none; text-wrap:initial; overflow-wrap:normal}
+.species-list .pillar {grid-column:2; grid-row:1; justify-self:start; align-self:center; width:var(--height); height:5px; border-radius:2px}
+.species-list .bar img {width:28px; height:28px; left:100%; top:50%; bottom:auto; transform:translate(-50%,-50%)}
+.species-list .count {position:static; grid-column:3; grid-row:1; margin:0; font-size:.88rem; text-align:right}
 @container species-chart (max-width:650px) {
   .plots {margin:.65rem 0}
   .plot {height:auto; margin:0}
@@ -295,60 +320,45 @@ footer {padding: .85rem 0}
   .register-controls select,.register-dates input,#register-year {height:44px; width:100%}
 }
 
-/* The woodland is the entire play surface. Keep dashboard controls out of the tab order. */
-#booper {display:none}
-.booper-open, .booper-open body {overflow:hidden; overscroll-behavior:none}
-.booper-open body > :is(.skip,.mast,#main) {display:none}
-#booper:target, .booper-open #booper {
-  display:block; position:fixed; z-index:10; inset:0; max-width:none; margin:0; overflow:hidden;
-  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
-          max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
-  background:#60794e url("assets/booper-woodland.png") center / cover no-repeat;
-  outline:0; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+/* Stars are separate buttons so choosing a favorite never selects the bird. */
+.context {flex-wrap:wrap}
+.station-day {flex-wrap:wrap; min-width:0; white-space:normal}
+.latest-alert {display:inline-flex; align-items:center; min-height:44px; max-width:100%; padding:.45rem .7rem; border:1px solid #c9d8ce; border-radius:6px; background:#e7efe9; color:#315744; font-size:.875rem; font-weight:600; line-height:1.25; text-align:left; text-wrap:balance}
+.latest-alert:hover {background:#dce9df}
+.bird-star {display:inline-grid; place-items:center; flex:none; width:40px; height:44px; padding:0; border:0; border-radius:6px; color:#b1b9b3; background:transparent; line-height:1}
+.bird-star .icon {display:block; width:22px; height:22px; stroke-width:1.6; fill:none}
+.bird-star[aria-pressed=true] {color:#947635}
+.bird-star[aria-pressed=true] .icon {fill:currentColor}
+.bird-star:hover {background:#edf2ed; color:#728777}
+.bird-star[aria-pressed=true]:hover {color:#806327}
+.bird-identity {display:flex; align-items:center; min-width:0; gap:.15rem}
+.bird-identity .bird-cell {min-width:0}
+.species-entry>.bird-identity {grid-column:1}
+.chart-head {flex-wrap:wrap; align-items:flex-start}
+.chart-sort {display:grid; gap:.2rem; font-size:.875rem; color:var(--muted); font-weight:600}
+.save-clip {display:inline-flex; align-items:center; min-height:44px; margin:.35rem 0; color:var(--green); font-weight:600}
+.chart-sort select {appearance:none; padding:.35rem 1.8rem .35rem .55rem; min-height:44px; border:1px solid #becbbb; border-radius:6px; background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23204c3e' stroke-width='1.6'/%3E%3C/svg%3E") right .6rem center/.65rem no-repeat; color:var(--green); font:inherit}
+.species-list .bar-row {display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; border-top:1px solid #e9ede4}
+.species-list .bar {width:100%; border:0; grid-template-columns:minmax(0,1.8fr) minmax(2rem,1fr) 2.5rem; gap:.65rem; padding-block:.25rem}
+.species-list .bar-name {display:flex; align-items:center; gap:.35rem; min-width:0; font-size:.9rem}
+.species-list .bar img {position:static; flex:none; width:30px; height:30px; transform:none}
+.species-list .pillar {max-width:100%}
+@media(max-width:760px) {.species-entry>.bird-identity {grid-column:1/3}}
+@media(max-width:520px) {
+  .latest-alert,.sample {min-height:44px}
+  .species-list .bar {grid-template-columns:minmax(0,1fr) minmax(1rem,.3fr) 2rem; gap:.35rem}
+  .species-list .bar-name {font-size:.875rem}
+  .chart-sort select {min-height:44px}
 }
-.booper-glade {display:grid; width:100%; height:100%; grid-template:repeat(2,minmax(0,1fr)) / repeat(3,minmax(0,1fr))}
-@media (orientation:portrait) {
-  .booper-glade {grid-template:repeat(3,minmax(0,1fr)) / repeat(2,minmax(0,1fr))}
-}
-.booper-glade > div {position:relative; min-width:0; min-height:0; container-type:size}
-.booper-bird {
-  position:absolute; left:var(--x); top:var(--y); translate:calc(0% - var(--x)) calc(0% - var(--y));
-  display:flex; flex-direction:column; align-items:center; width:clamp(140px,44vmin,232px); max-width:100%; max-height:100%;
-  padding:4px; margin:0; border:0; background:transparent; color:#193d31;
-  touch-action:manipulation; -webkit-tap-highlight-color:transparent; transform-origin:50% 70%;
-  animation:booper-arrive .48s cubic-bezier(.22,.85,.26,1.16) both;
-}
-.booper-portrait {
-  position:relative; width:100%; aspect-ratio:1; min-height:0; pointer-events:none;
-  /* Reserve the same label space for every species, including a three-line name. */
-  max-height:calc(100cqh - 4.25rem);
-}
-.booper-bird img {
-  position:absolute; inset-inline:0; margin-inline:auto; bottom:8%; width:var(--head-size); height:var(--head-size); object-fit:contain;
-  transform-origin:50% 72%; animation:booper-sway 2.6s ease-in-out infinite;
-  pointer-events:none; filter:drop-shadow(0 1px 1px #fffbe4) drop-shadow(0 3px 4px #18281180);
-}
-.booper-name {
-  flex:none; max-width:100%; padding:.3em .7em .35em; border-radius:1em; background:#fff9e9;
-  box-shadow:0 2px 6px #11231355; font:700 clamp(14px,2.9vmin,20px)/1.14 var(--sans);
-  text-align:center; overflow-wrap:anywhere; text-wrap:balance;
-}
-.booper-bird.singing .booper-name {background:#214737; color:#fffbe9}
-.booper-bird.singing img {animation:booper-song 1.3s ease-in-out infinite}
-.booper-bird.leaving {animation:booper-leave .26s ease-in both; pointer-events:none}
-@keyframes booper-arrive {from {opacity:0; transform:scale(.2)} to {opacity:1; transform:scale(1)}}
-@keyframes booper-leave {to {opacity:0; transform:scale(.15)}}
-@keyframes booper-sway {
-  0%, 100% {transform:rotate(-6deg) scale(.94)}
-  50% {transform:rotate(6deg) scale(1.07)}
-}
-@keyframes booper-song {
-  0%, 100% {transform:rotate(-10deg) scale(.84)}
-  25% {transform:rotate(14deg) scale(1.04)}
-  50% {transform:rotate(2deg) scale(1.26)}
-  75% {transform:rotate(-14deg) scale(1.02)}
-}
-@media (prefers-reduced-motion: reduce) {
-  .booper-bird, .booper-bird img, .booper-bird.singing img, .booper-bird.leaving {animation:none}
-  .booper-bird.leaving {visibility:hidden}
+
+.station {min-height:44px}
+.station select {min-height:44px}
+.day-navigation .icon {width:.875rem; height:.875rem}
+@media(max-width:720px) {
+  .station-day {display:contents}
+  .latest-alert {order:1; flex-basis:100%}
+  .context {gap:.375rem}
+  .sample {padding-inline:.5rem}
+  .day-navigation {gap:.375rem}
+  .day-navigation button {gap:.25rem; padding-inline:.45rem}
 }

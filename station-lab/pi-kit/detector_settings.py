@@ -13,8 +13,6 @@ import math
 import os
 from pathlib import Path
 import tempfile
-import time
-import threading
 from screen_preview import current_frame, frame_path
 import station_status
 from urllib.parse import urlsplit
@@ -151,7 +149,6 @@ def write(data, expected=None):
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 8
-    status_lock = threading.Lock()
 
     def send(self, status, mime, content, etag=None):
         self.send_response(status)
@@ -200,16 +197,15 @@ class Handler(BaseHTTPRequestHandler):
             origin = self.headers.get("Origin")
             if origin and origin not in (DASHBOARD, "http://" + self.headers["Host"]):
                 return self.send_error(403)
-            with self.status_lock:
-                now = time.monotonic()
-                if now >= getattr(self.server, "status_expiry", 0):
-                    self.server.status_json = json.dumps(station_status.snapshot(read()), allow_nan=False).encode()
-                    self.server.status_expiry = now + 2
-                payload = self.server.status_json
+            payload = json.dumps(station_status.cached_snapshot(read()), allow_nan=False).encode()
             self.send(200, "application/json", payload)
         elif self.path == "/api/detector":
             active = read()
             self.send(200, "application/json", json.dumps(active).encode(), revision(active))
+        elif self.path == "/api/detector?station-mode=1":
+            import station_mode
+            active = station_mode.read()
+            self.send(200, "application/json", json.dumps(active).encode(), station_mode.revision(active))
         elif self.path == "/api/detector/history":
             self.send(200, "application/json", json.dumps(state()[1][::-1]).encode())
         elif self.path == "/detector-birds.json":
@@ -253,7 +249,18 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             if self.headers.get_content_type() != "application/json" or not 0 < size <= 1024 * 1024:
                 raise ValueError("Expected a JSON detector profile.")
-            data = write(json.loads(self.rfile.read(size)), self.headers.get("If-Match"))
+            body = json.loads(self.rfile.read(size))
+            if isinstance(body, dict) and set(body) == {"station_mode"}:
+                import station_mode
+                try:
+                    data = station_mode.write(body["station_mode"], self.headers.get("If-Match"))
+                except station_mode.ModeChanged as error:
+                    return self.send(412, "application/json", json.dumps({"error": str(error)}).encode())
+                import sys
+                if "playback" in sys.modules:
+                    sys.modules["playback"].set_enabled(not data["embedded"])
+                return self.send(200, "application/json", json.dumps(data).encode(), station_mode.revision(data))
+            data = write(body, self.headers.get("If-Match"))
         except ProfileChanged as error:
             return self.send(412, "application/json", json.dumps({"error": str(error)}).encode())
         except (TypeError, ValueError) as error:

@@ -1,151 +1,216 @@
 "use strict";
 
+// Retain the original fragment so existing bookmarks still open the game.
 function createBooper(atlasRoot) {
   const scene = document.getElementById("booper");
   const glade = scene.querySelector(".booper-glade");
+  const message = scene.querySelector(".booper-message");
   const player = document.getElementById("booper-call");
-  const perches = Array.from({length: 6}, () => glade.appendChild(document.createElement("div")));
-  // The release embeds all playable pairs. The source demo uses its own local sample birds.
+  const listen = document.getElementById("calling-listen");
+  const next = document.getElementById("calling-next");
   const birds = typeof booperBirds === "undefined"
     ? Object.entries(sample.species).map(([code, bird]) => [code, bird.name, bird.massGrams]) : booperBirds;
-  let deck = [];
-  let singing = null;
-  let stalledAt = 0;
-  let timer = null;
   let open = false;
+  let answer = null;
+  let solved = false;
   let previousTitle;
-  let requestedFullscreen = false;
+  let previousHash = "#station/day";
+  let audioVersion = 0;
+  let nextTimer;
+  let upcoming;
 
+  function cancelNext() {
+    clearTimeout(nextTimer);
+    next.textContent = "Next bird";
+  }
+  function advance() {
+    round(true);
+    listen.focus({preventScroll: true});
+  }
+  function scheduleNext() {
+    cancelNext();
+    if (!open || !solved || document.hidden) return;
+    const deadline = Date.now() + 2000;
+    function tick() {
+      if (!open || document.hidden) return;
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) { advance(); return; }
+      next.textContent = "Next bird (" + Math.ceil(remaining / 1000) + ")";
+      nextTimer = setTimeout(tick, Math.min(1000, remaining));
+    }
+    tick();
+  }
+
+  function stop() {
+    audioVersion++;
+    player.pause();
+    listen.textContent = "Listen again";
+  }
+  async function play() {
+    if (!open || !answer || document.hidden) return;
+    stop();
+    const version = audioVersion;
+    player.currentTime = 0;
+    try {
+      await player.play();
+      if (version !== audioVersion) return;
+      listen.textContent = "Replay the call";
+    } catch (error) {
+      if (version === audioVersion && error.name !== "AbortError") {
+        listen.textContent = "Listen to the call";
+        message.textContent = error.name === "NotAllowedError" ?
+          "Tap Listen to start the call, then choose a bird." : "This recording could not play. Try Listen again.";
+      }
+    }
+  }
+  function shuffled(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  function prepareRound() {
+    const pool = birds.filter(([code]) => code !== answer?.[0]);
+    const choices = shuffled(pool.length >= 4 ? pool : birds).slice(0, 4);
+    const portraits = choices.map(([code]) => {
+      const image = new Image(256, 256);
+      image.decoding = "async";
+      image.src = atlasRoot + "species/emoji/" + code + ".png";
+      image.decode?.().catch(() => {});
+      return image;
+    });
+    return {choices, portraits};
+  }
+  function round(autoplay = false) {
+    cancelNext();
+    stop();
+    const {choices, portraits} = upcoming || prepareRound();
+    upcoming = null;
+    if (choices.length < 4) {
+      message.textContent = "Four bird recordings are needed to play.";
+      listen.disabled = true;
+      return;
+    }
+    answer = choices[Math.floor(Math.random() * choices.length)];
+    solved = false;
+    message.textContent = "Listen to the call, then choose a bird.";
+    listen.textContent = "Listen to the call";
+    player.src = atlasRoot + "species/audio/" + answer[0] + ".mp3";
+    glade.replaceChildren(...choices.map(([code, name, mass], index) => {
+      const perch = document.createElement("div");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "booper-bird";
+      button.dataset.code = code;
+      button.setAttribute("aria-label", name);
+      const portrait = document.createElement("span");
+      portrait.className = "booper-portrait";
+      const head = portraits[index];
+      head.alt = "";
+      head.draggable = false;
+      head.style.width = Math.min(94, Math.max(70, 70 + 2 * Math.log2((mass || 30) / 3))) + "%";
+      portrait.append(head);
+      const label = document.createElement("span");
+      label.className = "booper-name";
+      label.textContent = name;
+      const labelSlot = document.createElement("span");
+      labelSlot.className = "booper-label";
+      labelSlot.append(label);
+      button.append(portrait, labelSlot);
+      button.onclick = () => {
+        if (solved || button.getAttribute("aria-disabled") === "true") return;
+        if (code !== answer[0]) {
+          const cloud = document.createElement("span");
+          cloud.className = "calling-cloud";
+          cloud.setAttribute("aria-hidden", "true");
+          for (const [x, y, size, turn, delay] of [
+            [-42, -46, 56, -14, 0], [28, -58, 50, 18, 20],
+            [68, -22, 54, 32, 10], [58, 38, 58, -16, 35],
+            [12, 70, 52, 22, 45], [-48, 54, 56, -28, 15],
+            [-74, 2, 52, 14, 30], [-10, -4, 74, -10, 0]
+          ]) {
+            const puff = document.createElement("span");
+            puff.style.cssText = `--x:${x}%;--y:${y}%;--size:${size}%;--turn:${turn}deg;--delay:${delay}ms`;
+            cloud.append(puff);
+          }
+          let remainingPuffs = cloud.childElementCount;
+          cloud.addEventListener("animationend", () => { if (--remainingPuffs === 0) cloud.remove(); });
+          portrait.append(cloud);
+          button.classList.add("calling-tried");
+          button.setAttribute("aria-disabled", "true");
+          button.tabIndex = -1;
+          message.textContent = "Try another bird. You can listen again!";
+          if (document.activeElement === button)
+            glade.querySelector('button:not([aria-disabled="true"])')?.focus({preventScroll: true});
+          return;
+        }
+        solved = true;
+        // Let the current call continue through the two-second answer reveal.
+        if (player.paused || player.ended) play();
+        button.classList.add("calling-correct");
+        message.textContent = "That’s right! It’s the " + name + ".";
+        for (const choice of glade.querySelectorAll("button")) choice.setAttribute("aria-disabled", "true");
+        next.focus({preventScroll: true});
+        scheduleNext();
+      };
+      perch.append(button);
+      return perch;
+    }));
+    if (autoplay) play();
+    upcoming = prepareRound();
+  }
   function fullscreen() {
-    if (requestedFullscreen) return;
-    requestedFullscreen = true;
     const root = document.documentElement;
-    if (root.requestFullscreen && document.fullscreenEnabled) {
+    if (root.requestFullscreen && document.fullscreenEnabled && !document.fullscreenElement)
       root.requestFullscreen({navigationUI: "hide"}).catch(() => {});
-    } else if (document.webkitFullscreenEnabled && root.webkitRequestFullscreen) {
-      root.webkitRequestFullscreen();
-    }
   }
-
-  function depart(button) {
-    button.classList.add("leaving");
-    button.tabIndex = -1;
-    setTimeout(() => button.remove(), 280);
-  }
-
-  function finish() {
-    if (!singing) return;
-    depart(singing);
-    singing = null;
-    player.pause();
-  }
-
-  function sing(button, code) {
-    if (button === singing || button.classList.contains("leaving")) return;
-    finish();
-    singing = button;
-    button.classList.add("singing");
-    stalledAt = performance.now();
-    player.src = atlasRoot + "species/audio/" + code + ".mp3";
-    player.play().catch(() => { if (singing === button) finish(); });
-  }
-  player.addEventListener("ended", () => { if (player.ended) finish(); });
-  player.addEventListener("error", () => { if (player.error) finish(); });
-  player.addEventListener("timeupdate", () => { stalledAt = performance.now(); });
-
-  function nextBird() {
-    if (!deck.length) {
-      const visible = new Set(Array.from(glade.querySelectorAll("button"), b => b.dataset.code));
-      deck = birds.filter(([code]) => !visible.has(code));
-    }
-    const index = Math.floor(Math.random() * deck.length);
-    return deck.splice(index, 1)[0];
-  }
-
-  function arrive(perch) {
-    const [code, name, massGrams] = nextBird();
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "booper-bird";
-    button.dataset.code = code;
-    // Start at hummingbird size. Each doubling of mass adds four percentage points.
-    const headPercent = 30 + 4 * Math.log2(massGrams / 3);
-    button.style.setProperty("--head-size", Math.min(78, Math.max(30, headPercent)) + "%");
-    button.dataset.expires = performance.now() + 14000 + Math.random() * 8000;
-    button.style.setProperty("--x", (10 + Math.random() * 80) + "%");
-    button.style.setProperty("--y", (10 + Math.random() * 80) + "%");
-    button.setAttribute("aria-label", "Hear " + name);
-
-    const head = document.createElement("img");
-    head.alt = "";
-    head.draggable = false;
-    head.src = atlasRoot + "species/emoji/" + code + ".png";
-    head.addEventListener("error", () => { if (singing === button) finish(); else depart(button); });
-    const portrait = document.createElement("span");
-    portrait.className = "booper-portrait";
-    portrait.append(head);
-    const label = document.createElement("span");
-    label.className = "booper-name";
-    label.textContent = name;
-    button.append(portrait, label);
-    button.onclick = () => sing(button, code);
-    perch.append(button);
-  }
-
-  function visit() {
-    const now = performance.now();
-    if (singing && now - stalledAt > 15000) finish();
-    for (const bird of glade.querySelectorAll("button:not(.singing):not(.leaving)")) {
-      if (now > Number(bird.dataset.expires) && !bird.matches(":focus-visible")) depart(bird);
-    }
-    const free = perches.filter(perch => !perch.firstChild);
-    if (free.length > perches.length - 3) arrive(free[Math.floor(Math.random() * free.length)]);
-  }
-
-  function rest() {
-    clearInterval(timer);
-    timer = null;
-    singing = null;
-    player.pause();
-    player.removeAttribute("src");
-    player.load();
-    perches.forEach(perch => perch.replaceChildren());
-  }
-
-  function wake() {
-    if (!open || document.hidden || timer !== null) return;
-    visit();
-    timer = setInterval(visit, 850);
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (open) { if (document.hidden) rest(); else wake(); }
+  listen.onclick = play;
+  next.onclick = advance;
+  document.getElementById("calling-exit").onclick = () => { cancelNext(); location.hash = previousHash; };
+  player.addEventListener("ended", () => {
+    if (open && solved && !document.hidden) play();
+    else stop();
   });
-  window.addEventListener("pagehide", () => { if (open) rest(); });
-  window.addEventListener("pageshow", wake);
-  scene.addEventListener("click", fullscreen);
-  scene.addEventListener("contextmenu", event => event.preventDefault());
-
+  player.addEventListener("error", () => {
+    stop();
+    if (open) message.textContent = "This recording could not load. Try Listen again.";
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { stop(); cancelNext(); }
+    else scheduleNext();
+  });
+  window.addEventListener("pagehide", () => { stop(); cancelNext(); });
+  window.addEventListener("hashchange", event => {
+    const oldHash = new URL(event.oldURL).hash;
+    if (location.hash === "#booper" && oldHash && oldHash !== "#booper") previousHash = oldHash;
+  });
   return {
     fullscreen,
     open() {
       if (open) return;
       open = true;
       previousTitle = document.title;
-      document.title = "Booper! · Bird Atlas";
+      previousHash = typeof currentViewHash === "function" && station ? currentViewHash() :
+        document.body.dataset.source === "station" ? "#station/day" : "#chicago/day";
+      document.title = "Who’s Calling? · Bird Atlas";
       document.documentElement.classList.add("booper-open");
       scene.focus({preventScroll: true});
-      wake();
+      round(true);
     },
     close() {
       if (!open) return;
       open = false;
-      rest();
+      cancelNext();
+      stop();
+      player.removeAttribute("src");
+      player.load();
       document.title = previousTitle;
       document.documentElement.classList.remove("booper-open");
+      window.dispatchEvent(new Event("bird-atlas-game-closed"));
       if (document.fullscreenElement === document.documentElement) document.exitFullscreen().catch(() => {});
-      else if (document.webkitFullscreenElement === document.documentElement) document.webkitExitFullscreen();
-      requestedFullscreen = false;
-      document.getElementById("booper-nav").focus({preventScroll: true});
+      document.getElementById("booper-nav")?.focus({preventScroll: true});
     }
   };
 }

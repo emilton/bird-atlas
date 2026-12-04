@@ -13,10 +13,17 @@ from detector_settings import Handler, PORT, ThreadingHTTPServer
 import station_activity
 
 SITE = Path(__file__).resolve().with_name("site")
+if (SITE / "index.html").is_file():
+    os.environ.setdefault("BIRD_ATLAS_EMBEDDED", "1" if b"data-embedded" in (SITE / "index.html").read_bytes() else "0")
 LEGACY = {"/": "settings", "/detector.html": "settings", "/settings.html": "settings", "/status.html": "status"}
 
 
 class StationHandler(Handler):
+    def do_POST(self):
+        if self.path.startswith("/api/microphones/"):
+            return self.send_error(404)
+        return super().do_POST()
+
     def local_host(self):
         allowed = os.getenv("BIRD_ATLAS_HTTP_HOST")
         return super().local_host() or bool(allowed and self.headers.get("Host") == allowed)
@@ -31,6 +38,8 @@ class StationHandler(Handler):
         if not self.local_host():
             return self.send_error(403)
         url = urlsplit(self.path)
+        if url.path.startswith("/api/microphones/"):
+            return self.send_error(404)
         if url.path.startswith("/api/activity/"):
             if head and not url.path.startswith("/api/activity/recordings/"):
                 return self.send_error(405)

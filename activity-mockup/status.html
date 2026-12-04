@@ -3,7 +3,7 @@
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="mast-inner">
 <a class="brand" href="index.html"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></svg></span>Bird Atlas</a>
-<nav aria-label="Main navigation"><a class="atlas-nav" href="index.html#chicago/day">Activity</a><a class="atlas-nav" href="index.html#chicago/register">Register</a><a class="atlas-nav" href="../field-guide/dist/index-chicago.html">Index</a><a class="current" aria-current="page" href="status.html">Status</a><a href="settings.html">Settings</a><a class="atlas-nav" href="index.html#booper">Booper!</a></nav>
+<nav aria-label="Main navigation"><a class="atlas-nav" href="index.html#chicago/day">Activity</a><a class="atlas-nav" href="index.html#chicago/register">Register</a><a class="atlas-nav" href="../field-guide/dist/index-chicago.html">Index</a><a class="current" aria-current="page" href="status.html">Status</a><a href="settings.html">Settings</a><a class="atlas-nav" href="index.html#booper">Who’s Calling?</a></nav>
 </div></header>
 <main id="main" class="station-status"><header class="page-heading"><h1>Station status</h1><p id="model">Bird Atlas station</p></header>
 <div class="status-bar"><p id="connection" role="status">Connecting to the station…</p><button type="button" class="secondary" id="refresh">Refresh</button></div>
@@ -16,7 +16,7 @@
 </div>
 <div class="status-columns">
 <section class="card"><h2>Current workload</h2><dl class="facts"><div><dt>BirdNET-Go detector</dt><dd id="detector">—</dd></div></dl><div id="runs"></div></section>
-<section class="card"><h2>Saved detector settings</h2><p class="note">Used when the next station session starts.</p><dl class="facts" id="saved"></dl><a class="edit-settings" href="settings.html">Edit detector settings</a></section>
+<section class="card"><h2>Saved detector settings</h2><dl class="facts" id="saved"></dl><a class="edit-settings" href="settings.html">Edit detector settings</a></section>
 <section class="card"><h2>System resources</h2><dl class="facts" id="resources"></dl></section>
 <section class="card"><h2>Services</h2><dl class="facts" id="services"></dl></section>
 </div></div>
@@ -56,7 +56,7 @@
       } finally {
         clearTimeout(timeout);
         pending = false;
-        if (!document.hidden) timer = setTimeout(refreshScreen, 1000);
+        if (!document.hidden) timer = setTimeout(refreshScreen, window.birdAtlasMode?.read().embedded ? 5000 : 1000);
       }
     }
     document.addEventListener("visibilitychange", refreshScreen);
@@ -89,7 +89,7 @@
     $("runs").replaceChildren();
     const runs = s?.runs?.length ? s.runs : [{state:s ? "Idle" : "—"}];
     for (const r of runs) {
-      const rows=[["Benchmark",r.state]];
+      const rows=[["Session",r.state]];
       if (r.phase) rows.push(["Phase",r.phase==="replay" ? "Full-speed replay" : "Real-time feed"]);
       if (r.overlap_s!=null) rows.push(["Run overlap",r.overlap_s+" s"]);
       if (r.threshold!=null) rows.push(["Run confidence",fmt(r.threshold,2,"")]);
@@ -98,7 +98,7 @@
       const dl=document.createElement("dl"); dl.className="facts run"; facts(dl,rows); $("runs").append(dl);
     }
     const saved=s?.saved;
-    facts($("saved"),[["Window",fmt(saved?.window_s,0," s")],["Overlap",saved ? saved.overlap_s+" s" : "—"],["Global confidence",fmt(saved?.threshold,2,"")],["Per-bird cutoffs",saved?.override_count ?? "—"]]);
+    facts($("saved"),[["Analysis window",fmt(saved?.window_s,0," s")],["Window overlap",saved ? saved.overlap_s+" s" : "—"],["Default confidence",fmt(saved?.threshold,2,"")],["Bird confidence overrides",saved?.override_count ?? "—"]]);
     facts($("resources"),[["Total RAM",fmt(s?.mem_total_kib/1024,0," MiB")],["Free storage",fmt(s?.disk_free_bytes/2**30,1," GiB")],["Total storage",fmt(s?.disk_total_bytes/2**30,1," GiB")]]);
     facts($("services"),Object.entries(s?.services || {"SSH":"—","USB connection":"—","System journal":"—"}));
   }
@@ -114,7 +114,13 @@
       const s=await r.json();
       if (!Array.isArray(s.runs) || !s.saved) throw Error();
       display(s); $("connect").hidden=true;
-      $("connection").textContent="Live · Updated "+new Date().toLocaleTimeString()+" · Refreshes every 10 seconds";
+      const sampled = s.sampled_at ? "Sampled " + new Date(s.sampled_at).toLocaleTimeString() : "Collecting status…";
+      const sampleState = s.sample_state;
+      $("connection").textContent = sampleState ?
+        ((sampleState === "delayed" ? "Status collection delayed · " :
+          sampleState === "stale" || sampleState === "unavailable" ? "Status refresh unavailable · " :
+          sampleState === "refreshing" ? "Refreshing · " : "") + sampled + " · Refreshes every 10 seconds") :
+        "Live · Updated " + new Date().toLocaleTimeString() + " · Refreshes every 10 seconds";
     } catch {
       display(null); $("connect").hidden=local;
       $("connection").textContent=local ? "Station unavailable. Check the connection." : "Live readings are unavailable in this browser.";

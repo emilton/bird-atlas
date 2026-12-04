@@ -51,3 +51,16 @@ class ChecklistRarityTest(unittest.TestCase):
         ]:
             with self.subTest(code=code, station=station, day=day):
                 self.assertIsNone(rating_on(self.catalog, code, station, day))
+
+    def test_every_rarity_label_has_the_intended_numeric_order(self):
+        expected = {
+            "chicago": {"A": 0, "C": 1, "F": 2, "U": 3, "R": 4, "O": 5, "a": 6, "appendix": 6},
+            "boston": {"A": 0, "C": 1, "U": 3, "R": 4, "O": 5, "vagrant": 5},
+        }
+        for station, levels in expected.items():
+            region = self.catalog["regions"][station]
+            self.assertEqual({code: level["rank"] for code, level in region["levels"].items()}, levels)
+            for code, areas in self.catalog["species"].items():
+                with self.subTest(station=station, species=code):
+                    self.assertEqual(len(areas[station]), len(region["seasons"]))
+                    self.assertTrue(all(symbol is None or symbol in levels for symbol in areas[station]))

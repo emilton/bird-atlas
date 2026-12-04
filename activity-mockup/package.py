@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 from rarity_data import write_sample
-from site_assets import MAST, activity_script, control_page, guide_navigation
+from site_assets import MAST, activity_script, activity_styles, control_page, guide_navigation
 
 SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "output"
@@ -15,10 +15,11 @@ SITE.mkdir(exist_ok=True)
 entry = (SOURCE / "index.html").read_text().replace("<body>", '<body data-atlas="atlas/" data-calls="atlas/species/audio/">')
 for page in ("settings", "status"):
     entry = entry.replace(f'href="{page}.html"', f'href="atlas/{page}.html"')
-css = (SOURCE / "activity.css").read_text()
+css = activity_styles().removeprefix(MAST)
 mast = MAST
 entry = entry.replace('<link rel="stylesheet" href="../field-guide/assets/mast.css">', "<style>" + mast + "</style>")
 entry = entry.replace('<link rel="stylesheet" href="activity.css">', "<style>" + css + "</style>")
+entry = entry.replace('  <link rel="stylesheet" href="booper.css">\n', "")
 # The local web server also serves the individual dashboard assets.
 (SITE / "activity.css").write_text(mast + css)
 with zipfile.ZipFile(OUT / "bird-atlas.zip") as atlas:

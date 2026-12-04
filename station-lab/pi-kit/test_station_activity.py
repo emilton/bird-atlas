@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -76,6 +77,19 @@ class ActivityTests(unittest.TestCase):
         for name in ("../clip.wav", "linked.wav", "/outside.mp3", "observations.db", "missing.wav"):
             self.assertIsNone(media(self.root,name))
 
+    def test_archive_keeps_sightings_and_limits_audio_to_72_elapsed_hours(self):
+        writer = self.create_recorder()
+        cutoff = int(self.now.timestamp()) - 72 * 3600
+        (self.root / "clip.wav").write_bytes(b"audio")
+        writer.executemany("INSERT INTO detections VALUES(?,1,?,.91,'clip.wav')",
+                           [(1, cutoff), (2, cutoff + 1), (3, self.now.timestamp())])
+        writer.commit()
+        day = self.read("day", date="2026-10-29")
+        self.assertEqual((day["date"], day["today"], day["zone"]), ("2026-10-29", "2026-11-01", "CDT"))
+        self.assertEqual([(r[3], r[4]) for r in day["rows"]], [(2, True), (1, False)])
+        self.assertEqual(self.read("day", date="2026-10-28")["rows"], [])
+        self.assertRaises(ValueError, self.read, "day", date="2026-11-02")
+
     def test_register_confidence_uses_all_sightings_in_range(self):
         writer = self.create_recorder()
         now = self.now.timestamp()
@@ -88,3 +102,24 @@ class ActivityTests(unittest.TestCase):
         self.assertIsNone(today["Cyanocitta cristata"]["maxConfidence"])
         self.assertEqual(today["Out of guide"]["maxConfidence"], 0)
         self.assertEqual(dict(self.read("register")["entries"])["Turdus migratorius"]["maxConfidence"], .99)
+
+    def test_all_time_register_reads_the_detection_groups_once_and_keeps_date_bounds(self):
+        writer = self.create_recorder()
+        writer.executemany("INSERT INTO detections VALUES(?,?,?,.9,NULL)", [
+            (1, 1, self.now.timestamp() - 86400), (2, 2, self.now.timestamp()), (3, 1, self.now.timestamp())])
+        writer.commit()
+        queries = []
+        connect = sqlite3.connect
+        def traced(*args, **kwargs):
+            con = connect(*args, **kwargs)
+            con.set_trace_callback(queries.append)
+            return con
+        with patch("station_activity.sqlite3.connect", side_effect=traced):
+            result = self.read("register")
+        self.assertEqual((result["total"], result["first"], result["last"]), (3, "2026-10-31", "2026-11-01"))
+        self.assertEqual(sum("FROM detections d" in sql for sql in queries), 1)
+        queries.clear()
+        with patch("station_activity.sqlite3.connect", side_effect=traced):
+            ranged = self.read("register", **{"from": "2026-11-01", "to": "2026-11-01"})
+        self.assertEqual((ranged["total"], sum(entry["count"] for _, entry in ranged["entries"])), (3, 2))
+        self.assertEqual(sum("FROM detections d" in sql for sql in queries), 2)

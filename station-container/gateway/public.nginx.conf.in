@@ -10,6 +10,9 @@ http {
         ~^GET: 1;
         ~^HEAD: 1;
         "POST:/live/settings-save" 1;
+        "POST:/live/api/microphones/settings" 1;
+        "POST:/live/api/microphones/listen" 1;
+        "POST:/live/api/microphones/stop" 1;
     }
     include /etc/nginx/mime.types;
     default_type application/octet-stream;

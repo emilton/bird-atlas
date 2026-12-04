@@ -1,6 +1,8 @@
 const stationOrigin = "__STATION_ORIGIN__";
 const publicPaths = [
   /^\/(?:index\.html|activity\.css|activity\.js|station-feed\.js)?$/,
+  /^\/(?:push\.js|push-sw\.js|manifest\.json)$/,
+  /^\/api\/push\/(?:config|subscribe|unsubscribe|stars|test|status)$/,
   /^\/assets\/(?:[a-z0-9-]+\.png|artwork\.txt)$/,
   /^\/atlas\/(?:(?:index(?:-chicago|-boston)?|about|status|settings)\.html|(?:articles|credits)\.json|guide-[a-f0-9]{16}\.(?:js|css)|README\.txt)$/,
   /^\/atlas\/species\/[a-z0-9-]+\.html$/,
@@ -9,17 +11,21 @@ const publicPaths = [
   /^\/api\/activity\/(?:day|register|calls|recordings\/[0-9]{1,18})$/,
   /^\/api\/(?:status|display\/current\.png)$/,
   /^\/api\/detector(?:\/history)?$/,
+  /^\/api\/microphones\/(?:stations|settings|listen|stop|(?:primary|all|[a-f0-9]{16})\/(?:day|register|calls|recordings\/[0-9]{1,18})|live\/[A-Za-z0-9_-]{32})$/,
 ];
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     const save = request.method === "POST" && url.pathname === "/api/detector";
-    if (!save && request.method !== "GET" && request.method !== "HEAD") {
+    const control = request.method === "POST" && /^\/api\/microphones\/(?:settings|listen|stop)$/.test(url.pathname);
+    const push = request.method === "POST" && /^\/api\/push\/(?:subscribe|unsubscribe|stars|test|status)$/.test(url.pathname);
+    const write = save || control || push;
+    if (!write && request.method !== "GET" && request.method !== "HEAD") {
       return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     }
 
-    if (save && request.headers.get("Origin") !== url.origin) return new Response(null, {status: 403});
+    if (write && request.headers.get("Origin") !== url.origin) return new Response(null, {status: 403});
     const pathname = url.pathname.replace(/^\/birds(?:\/|$)/, "/").replace(/^\/atlas\/?$/, "/atlas/index.html");
     if (!publicPaths.some(pattern => pattern.test(pathname))) {
       return new Response("Page not found", { status: 404 });
@@ -30,25 +36,31 @@ export default {
     }
 
     const headers = new Headers();
-    if (save) {
+    headers.set("Cache-Control", "no-cache");
+    if (write) {
       for (const name of ["Origin", "Content-Type", "If-Match", "X-Bird-Atlas-Password"]) {
         if (request.headers.has(name)) headers.set(name, request.headers.get(name));
       }
     }
-    for (const name of ["Range", "If-Range", "If-None-Match", "If-Modified-Since"]) {
+    for (const name of ["Range", "If-Range", "If-None-Match", "If-Modified-Since", "Accept"]) {
       if (request.headers.has(name)) headers.set(name, request.headers.get(name));
     }
     try {
       const upstream = await fetch(stationOrigin + (save ? "/settings-save" : pathname + url.search), {
         method: request.method,
-        body: save ? request.body : undefined,
+        body: write ? request.body : undefined,
         headers,
         redirect: "manual",
       });
       if (upstream.status >= 300 && upstream.status < 400 && upstream.status !== 304) {
         return new Response("Bird Atlas is temporarily unavailable.", { status: 502 });
       }
-      return upstream;
+      const response = new Response(upstream.body, upstream);
+      if (upstream.status >= 400 || /^\/(?:push(?:-sw)?\.js|manifest\.json)$/.test(pathname)) {
+        response.headers.set("Cache-Control", "no-store");
+        response.headers.delete("Expires");
+      }
+      return response;
     } catch {
       return new Response("Bird Atlas is temporarily unavailable.", { status: 502 });
     }

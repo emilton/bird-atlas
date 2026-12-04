@@ -16,7 +16,7 @@ import sys
 import time
 from types import SimpleNamespace
 
-from reliability import command, foreign_detectors, read, record, snapshot, stop_owned_fixture, units
+from reliability import command, foreign_detectors, read, record, sd_fault_messages, snapshot, stop_owned_fixture, units
 
 
 def clip_inventory(state):
@@ -126,7 +126,9 @@ def run(args, state):
         service = subprocess.Popen([*journal_args, *selected], stdout=service_log, stderr=service_log)
         kernel = subprocess.Popen([*journal_args, "-k"], stdout=kernel_log, stderr=kernel_log)
         display = None
+        web_attached = False
         conflict = False
+        next_storage_check = 0
         try:
             worker = subprocess.Popen([sys.executable, __file__, "worker", "--out", args.out,
                                        "--kit", args.kit, "--until", str(args.until)], stdout=log, stderr=log)
@@ -139,7 +141,25 @@ def run(args, state):
                 if args.display and display is None and (segment / "api-port").is_file():
                     port = int((segment / "api-port").read_text())
                     display = start_display(args, state, port, frame, log)
-                record(samples, display=frame_info(frame) if args.display else None, **snapshot())
+                if args.web_window and not web_attached and (segment / "api-port").is_file():
+                    subprocess.run([sys.executable, args.web_window, "attach", (segment / "api-port").read_text()], check=True)
+                    web_attached = True
+                telemetry = snapshot()
+                record(samples, display=frame_info(frame) if args.display else None, **telemetry)
+                if check_storage and time.monotonic() >= next_storage_check:
+                    next_storage_check = time.monotonic() + 30
+                    kernel_text = command("journalctl", "-b", "-k", "-q", "--no-pager")
+                    faults = sd_fault_messages(kernel_text or "")
+                    if telemetry["root_readonly"] or str(telemetry["ext4_errors"]) not in ("", "0") or faults:
+                        record(samples, event="storage_fault", kernel=faults[-20:],
+                               root_readonly=telemetry["root_readonly"], ext4_errors=telemetry["ext4_errors"])
+                        try:
+                            (args.out / "reboot-injections-stopped.txt").write_text("SD-card fault detected; capture and reset injection stopped.\n")
+                        except OSError:
+                            pass
+                        conflict = True
+                        stop_owned_fixture(worker, state)
+                        break
                 time.sleep(5)
         finally:
             if display is not None:
@@ -192,6 +212,7 @@ if __name__ == "__main__":
                         help="Keep local recording and external Wi-Fi results separate")
     parser.add_argument("--check-storage", action="store_true", help="Use the field recorder storage checks")
     parser.add_argument("--display", type=Path, help="virtual OLED station.py from the display bundle")
+    parser.add_argument("--web-window", type=Path, help="dated bench helper that attaches the temporary local web data source")
     args = parser.parse_args()
     args.out = args.out.resolve()
     state = args.out / "state"

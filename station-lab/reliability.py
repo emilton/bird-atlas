@@ -8,6 +8,7 @@ import fcntl
 import getpass
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -57,6 +58,20 @@ def wifi_mode():
         return "unknown"
 
 
+def sd_fault_messages(text):
+    """Identify root SD-card failures without treating the Wi-Fi SDIO card as storage."""
+    faults = []
+    for line in text.splitlines():
+        low = line.lower()
+        if "does not support reading read-only switch, assuming write-enable" in low:
+            continue  # Normal SD host capability message on the Zero 2 W.
+        target = any(s in low for s in ("mmcblk0", "mmc0:", "buffer i/o error", "ext4-fs error"))
+        failure = re.search(r"error|timed? out|timeout|crc|corrupt|aborted?|read.only|resetting", low)
+        if target and failure:
+            faults.append(line)
+    return faults
+
+
 def snapshot():
     # Unit name identifies the Python services. comm keeps secrets in process arguments out of logs.
     fields = "Id,ActiveState,SubState,MainPID,NRestarts,ConditionResult"
@@ -72,7 +87,18 @@ def snapshot():
     cma_free = mem.get("CmaFree")
     zram = read("/sys/block/zram0/mm_stat").split()
     sd = read("/sys/block/mmcblk0/stat").split()
+    wireless = next((line.split(":",1)[1].split() for line in read("/proc/net/wireless").splitlines()
+                     if line.strip().startswith("wlan0:")), [])
     return dict(sd_sectors_written=int(sd[6]) if len(sd)>6 else None,
+                sd_sectors_read=int(sd[2]) if len(sd)>2 else None,
+                sd_reads_completed=int(sd[0]) if len(sd)>0 else None,
+                sd_writes_completed=int(sd[4]) if len(sd)>4 else None,
+                sd_read_time_ms=int(sd[3]) if len(sd)>3 else None,
+                sd_write_time_ms=int(sd[7]) if len(sd)>7 else None,
+                sd_io_ms=int(sd[9]) if len(sd)>9 else None,
+                sd_weighted_io_ms=int(sd[10]) if len(sd)>10 else None,
+                wifi_link_quality=float(wireless[1].rstrip(".")) if len(wireless)>2 else None,
+                wifi_signal_dbm=float(wireless[2].rstrip(".")) if len(wireless)>2 else None,
                 ext4_errors=read("/sys/fs/ext4/mmcblk0p2/errors_count"),
                 root_readonly=bool(os.statvfs("/").f_flag & os.ST_RDONLY), boot_id=read("/proc/sys/kernel/random/boot_id"), uptime=read("/proc/uptime").split()[0],
                 mode=wifi_mode(), carrier=read("/sys/class/net/wlan0/carrier"),

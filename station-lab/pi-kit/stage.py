@@ -110,7 +110,7 @@ def stage(target, dest, ffmpeg, build=None):
         for name in ("LICENSE", "ThirdPartyNotices.txt"):
             (dest / "licenses" / ("ONNXRuntime-" + name)).write_bytes(package.read(name))
     fixtures(dest / "fixtures", ffmpeg)
-    for name in ("station.py", "live.py", "retention.py", "graph.py", "detector_settings.py", "station_status.py", "screen_preview.py", "recorder_config.py", "bird-atlas-settings.service", "README.md"):
+    for name in ("station.py", "live.py", "retention.py", "graph.py", "detector_settings.py", "station_status.py", "station_mode.py", "screen_preview.py", "recorder_config.py", "bird-atlas-settings.service", "README.md"):
         copy(HERE / name, dest / name)
     copy(LAB.parent / "field-guide/assets/mast.css", dest / "mast.css")
     for name in ("detector.html", "settings.html", "status.html", "station.css", "detector-birds.json"):
