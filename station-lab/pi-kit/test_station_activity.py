@@ -8,7 +8,7 @@ from unittest.mock import patch
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from station_activity import media, read_activity, revision
+from station_activity import BIRDS, media, read_activity, read_clip, revision, serve
 
 
 class ActivityTests(unittest.TestCase):
@@ -123,3 +123,101 @@ class ActivityTests(unittest.TestCase):
             ranged = self.read("register", **{"from": "2026-11-01", "to": "2026-11-01"})
         self.assertEqual((ranged["total"], sum(entry["count"] for _, entry in ranged["entries"])), (3, 2))
         self.assertEqual(sum("FROM detections d" in sql for sql in queries), 2)
+
+    def test_exact_clip_metadata_keeps_local_time_and_pruned_sightings(self):
+        writer = self.create_recorder()
+        epoch = datetime.fromisoformat("2026-11-01T01:30:00-06:00").timestamp()
+        (self.root / "clip.wav").write_bytes(b"audio")
+        writer.executemany("INSERT INTO detections VALUES(?,?,?,?,?)", [
+            (42, 1, epoch, .93, "clip.wav"), (43, 3, epoch, None, "pruned.wav"),
+            (44, 4, epoch, .99, "clip.wav"), (45, 5, epoch, .99, "clip.wav")])
+        writer.commit()
+        result = read_clip(42, self.db, self.root, self.zone)
+        self.assertEqual((result["id"], result["source"], result["common_name"], result["guide_code"]),
+                         ("42", "station", "American Robin", "amerob"))
+        self.assertEqual((result["detected_at"], result["zone"], result["timezone"]),
+                         ("2026-11-01T01:30:00-06:00", "CST", "America/Chicago"))
+        self.assertEqual(result["audio_url"], "/api/activity/recordings/42")
+        self.assertEqual(result["download_url"], "/api/activity/recordings/42?download=1")
+        self.assertEqual(result["clip_url"], "/clip.html?clip=42")
+        self.assertTrue(result["available"])
+        self.assertNotIn(str(self.root), str(result))
+        pruned = read_clip(43, self.db, self.root, self.zone)
+        self.assertFalse(pruned["available"])
+        self.assertIsNone(pruned["audio_url"])
+        self.assertIsNone(pruned["download_url"])
+        self.assertIsNone(pruned["guide_code"])
+        for ident in (44, 45, 999):
+            self.assertIsNone(read_clip(ident, self.db, self.root, self.zone))
+        (self.root / "clip.wav").unlink()
+        self.assertFalse(read_clip(42, self.db, self.root, self.zone)["available"])
+
+    def test_clip_lookup_is_readonly_and_uses_the_detection_primary_key(self):
+        self.assertIsNone(read_clip(1, self.db, self.root, self.zone))
+        self.assertFalse(self.db.exists())
+        writer = self.create_recorder()
+        writer.execute("INSERT INTO detections VALUES(42,1,?,.9,NULL)", (self.now.timestamp(),))
+        writer.commit()
+        queries, connections = [], []
+        connect = sqlite3.connect
+        def traced(*args, **kwargs):
+            connections.append((args, kwargs))
+            con = connect(*args, **kwargs)
+            con.set_trace_callback(queries.append)
+            return con
+        with patch("station_activity.sqlite3.connect", side_effect=traced), \
+                patch("station_activity.read_activity", side_effect=AssertionError("No day scan")):
+            self.assertEqual(read_clip(42, self.db, self.root, self.zone)["id"], "42")
+        self.assertIn("?mode=ro", connections[0][0][0])
+        self.assertTrue(connections[0][1]["uri"])
+        self.assertIn("PRAGMA query_only=ON", queries)
+        selects = [sql for sql in queries if sql.startswith("SELECT")]
+        self.assertEqual(len(selects), 1)
+        self.assertIn("AND d.id=42", selects[0])
+        plan = writer.execute("EXPLAIN QUERY PLAN SELECT d.id " + BIRDS + " AND d.id=?", (42,)).fetchall()
+        self.assertTrue(any("SEARCH d USING INTEGER PRIMARY KEY" in row[3] for row in plan))
+
+    def test_clip_metadata_offers_original_spectrogram_only_with_audio_in_full_mode(self):
+        writer = self.create_recorder()
+        writer.execute("INSERT INTO detections VALUES(42,1,?,.9,'clip.wav')", (self.now.timestamp(),))
+        writer.commit()
+        (self.root / "clip.wav").write_bytes(b"audio")
+        with patch("station_activity.recording_transform", side_effect=AssertionError("Metadata must not generate images")):
+            for embedded in (True, False):
+                with patch("station_mode.read", return_value={"embedded": embedded, "microphone": "primary"}):
+                    result = read_clip(42, self.db, self.root, self.zone)
+                expected = None if embedded else "/api/activity/recordings/42?spectrogram=1&playback=original"
+                self.assertEqual(result["spectrogram_url"], expected)
+            (self.root / "clip.wav").unlink()
+            with patch("station_mode.read", side_effect=AssertionError("Pruned or unknown clips need no mode read")):
+                self.assertIsNone(read_clip(42, self.db, self.root, self.zone)["spectrogram_url"])
+                self.assertIsNone(read_clip(999, self.db, self.root, self.zone))
+
+    def test_clip_route_returns_json_and_rejects_unknown_or_parameterized_ids(self):
+        from io import BytesIO
+        import json
+        class Request:
+            command = "GET"
+            headers = {}
+            def __init__(self):
+                self.wfile = BytesIO()
+                self.response_headers = {}
+            def send_response(self, status): self.status = status
+            def send_header(self, name, value): self.response_headers[name] = value
+            def end_headers(self): pass
+            def send_error(self, status): self.status = status
+            def send(self, status, kind, body): self.status = status
+        writer = self.create_recorder()
+        writer.execute("INSERT INTO detections VALUES(42,1,?,.9,NULL)", (self.now.timestamp(),))
+        writer.commit()
+        with patch("station_activity.paths", return_value=(self.db, self.root)):
+            request = Request()
+            serve(request, urlsplit("/api/activity/clips/42"))
+            self.assertEqual(request.status, 200)
+            self.assertEqual(json.loads(request.wfile.getvalue())["id"], "42")
+            self.assertEqual(request.response_headers["Content-Type"], "application/json")
+            self.assertEqual(request.response_headers["Cache-Control"], "private, no-cache")
+            for path, status in (("/api/activity/clips/999", 404), ("/api/activity/clips/-1", 404),
+                                 ("/api/activity/clips/42?date=2026-11-01", 400)):
+                request = Request(); serve(request, urlsplit(path))
+                self.assertEqual(request.status, status)

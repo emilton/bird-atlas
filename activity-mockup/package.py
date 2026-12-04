@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 from rarity_data import write_sample
-from site_assets import MAST, activity_script, activity_styles, control_page, guide_navigation
+from site_assets import MAST, activity_script, activity_styles, clip_page, control_page, guide_navigation
 
 SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "output"
@@ -38,6 +38,13 @@ for name in ("sample.js", "activity.js"):
 shutil.copytree(SOURCE / "assets", SITE / "assets", dirs_exist_ok=True)
 # The atlas's distribution manifest already includes offline article navigation and media.
 files = [SITE / name for name in ("index.html", "activity.css", "sample.js", "activity.js")]
+clip_assets = {"activity.css": (SITE / "activity.css").read_bytes()}
+for name in ("clip.js", "clip.css"):
+    clip_assets[name] = (SOURCE / name).read_bytes()
+    (SITE / name).write_bytes(clip_assets[name])
+    files.append(SITE / name)
+(SITE / "clip.html").write_text(clip_page(clip_assets, region="chicago"))
+files.append(SITE / "clip.html")
 files.extend(sorted((SITE / "assets").iterdir()))
 (SITE / "atlas").mkdir(exist_ok=True)
 for name in ("settings", "status"):

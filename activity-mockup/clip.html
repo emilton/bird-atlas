@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183c34">
+  <title>Saved recording · Bird Atlas</title>
+  <link rel="icon" href="assets/norcar.png">
+  <link rel="stylesheet" href="../field-guide/assets/mast.css">
+  <link rel="stylesheet" href="activity.css">
+  <link rel="stylesheet" href="clip.css">
+  <script defer src="clip.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to recording</a>
+<header class="mast"><div class="mast-inner">
+  <a class="brand" href="index.html#chicago/day"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></svg></span>Bird Atlas</a>
+  <nav aria-label="Main navigation"><a href="index.html#chicago/day">Activity</a><a href="index.html#chicago/register">Register</a><a href="../field-guide/dist/index-chicago.html">Index</a><a href="status.html">Status</a><a href="settings.html">Settings</a><a href="index.html#booper">Who’s Calling?</a></nav>
+</div></header>
+<main id="main" class="clip-page">
+  <p class="clip-state" id="clip-state" role="status">Loading recording…</p>
+  <article class="card shared-recording no-photo" id="shared-recording" hidden>
+    <header class="shared-portrait" id="shared-portrait">
+      <img id="clip-photo" alt="" hidden><div class="shared-portrait-shade"></div>
+      <div class="clip-title"><p class="clip-eyebrow">Station recording</p>
+        <h1><a id="clip-bird"></a></h1>
+        <p class="clip-latin" id="clip-latin"></p>
+        <p class="clip-when" id="clip-when"></p>
+      </div>
+    </header>
+    <div class="clip-content">
+      <div class="clip-audio-summary"><div><p class="clip-station" id="clip-station"></p>
+        <p class="clip-confidence" id="clip-confidence" hidden></p></div>
+        <div id="clip-spectrum" class="clip-spectrum" hidden>
+          <img id="clip-spectrogram" class="clip-spectrogram" width="320" height="112" loading="lazy" decoding="async" alt="" hidden>
+          <span id="clip-playhead" class="clip-playhead" aria-hidden="true" hidden></span>
+        </div>
+      </div>
+      <audio id="clip-audio" controls preload="none" aria-label="Saved bird recording" hidden></audio>
+      <p id="clip-unavailable" class="clip-unavailable" role="status" hidden></p>
+      <div class="clip-actions"><a id="clip-save" class="save-clip" download hidden>Save clip</a><button id="clip-copy" type="button" hidden>Copy link</button></div>
+      <p id="copy-status" class="clip-copy-status" role="status"></p>
+      <label id="clip-link-label" class="clip-link-label" hidden>Recording link<input id="clip-link" type="url" readonly></label>
+      <p class="clip-credit" id="clip-credit" hidden></p>
+    </div>
+  </article>
+  <noscript>Enable JavaScript to load this saved station recording.</noscript>
+</main>
+</body>
+</html>

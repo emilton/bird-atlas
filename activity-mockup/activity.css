@@ -337,6 +337,7 @@ footer {padding: .85rem 0}
 .chart-head {flex-wrap:wrap; align-items:flex-start}
 .chart-sort {display:grid; gap:.2rem; font-size:.875rem; color:var(--muted); font-weight:600}
 .save-clip {display:inline-flex; align-items:center; min-height:44px; margin:.35rem 0; color:var(--green); font-weight:600}
+.clip-actions {display:flex; align-items:center; flex-wrap:wrap; gap:.25rem 1.25rem}
 .chart-sort select {appearance:none; padding:.35rem 1.8rem .35rem .55rem; min-height:44px; border:1px solid #becbbb; border-radius:6px; background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23204c3e' stroke-width='1.6'/%3E%3C/svg%3E") right .6rem center/.65rem no-repeat; color:var(--green); font:inherit}
 .species-list .bar-row {display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; border-top:1px solid #e9ede4}
 .species-list .bar {width:100%; border:0; grid-template-columns:minmax(0,1.8fr) minmax(2rem,1fr) 2.5rem; gap:.65rem; padding-block:.25rem}

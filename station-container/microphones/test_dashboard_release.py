@@ -96,6 +96,51 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('default_type audio/mpeg;', locations)
         self.assertIn('alias /release/site/atlas/species/audio/norcar.mp3;', locations)
 
+    def test_standalone_clip_owns_versioned_assets_without_dashboard_polling(self):
+        files, manifest = builder.dashboard_pair({}, origin="https://station.example")
+        self.assertEqual(files["public"], files["private"])
+        for edition, pages in files.items():
+            page = pages["clip.html"]
+            self.assertIn(b'data-atlas="atlas/"', page)
+            self.assertIn(b'data-microphones', page)
+            self.assertIn(b'data-public-origin="https://station.example"', page)
+            self.assertIn(b'data-public-origin="https://station.example"', pages["index.html"])
+            self.assertIn(b'href="index.html#station/day"', page)
+            self.assertIn(b'href="atlas/settings.html"', page)
+            self.assertIn(b'href="atlas/index.html"', page)
+            self.assertNotIn(b'../field-guide/', page)
+            self.assertNotIn(b'data-station-mode-support', page)
+            for name in ("activity.css", "clip.css", "clip.js"):
+                self.assertIn((name + '?v=' + manifest["editions"][edition][name][:16]).encode(), page)
+            for name in (b'src="activity.js', b'src="station-feed.js', b'src="push.js', b'src="booper.js'):
+                self.assertNotIn(name, page)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_pair(root, files, manifest)
+            release.validate_release(root)
+
+    def test_unconfigured_sharing_has_no_example_origin_or_injected_html(self):
+        for name in ("index.html", "clip.html"):
+            self.assertNotIn(b'data-public-origin=', self.files["private"][name])
+        rendered = builder.public_origin_attribute('<body></body>', 'https://safe.example" data-extra="no')
+        self.assertIn('data-public-origin="https://safe.example&quot; data-extra=&quot;no"', rendered)
+        self.assertNotIn('" data-extra="no"', rendered)
+
+    def test_clip_dependency_failure_does_not_break_legacy_rollback_validation(self):
+        for keep_clip in (True, False):
+            files = {edition: {name: release.REVISION.sub(b"", data) for name, data in pages.items()
+                              if name not in ({"clip.js"} if keep_clip else {"clip.html", "clip.js", "clip.css"})}
+                     for edition, pages in self.files.items()}
+            manifest = release.release_manifest(files)
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                write_pair(root, files, manifest)
+                if keep_clip:
+                    with self.assertRaisesRegex(ValueError, "Missing or unversioned clip asset"):
+                        release.validate_release(root)
+                else:
+                    release.validate_release(root)
+
     def test_complete_bundle_owns_game_guide_and_station_portrait_media(self):
         bird = {"emoji": "species/emoji/test.png", "photo": "species/images/test-aabb.jpg",
                 "recording": "species/audio/test.mp3", "nativeRange": {"path": "species/images/testrange-aabb.jpg"}}

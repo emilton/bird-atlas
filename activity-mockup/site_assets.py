@@ -1,11 +1,42 @@
 """Build the assets and navigation shared by the station and offline sample."""
 import json
+from hashlib import sha256
+from html import escape
 from pathlib import Path
 import re
 from rarity_data import seasonal_catalog
 
 SOURCE = Path(__file__).resolve().parent
 MAST = (SOURCE.parent / "field-guide/assets/mast.css").read_text()
+
+
+def public_origin_attribute(page, origin=None):
+    """Attach an already validated station origin without injecting HTML syntax."""
+    if not origin:
+        return page
+    if page.count("<body") != 1:
+        raise ValueError("Expected one page body")
+    return page.replace("<body", '<body data-public-origin="' + escape(origin, quote=True) + '"', 1)
+
+
+def clip_page(assets, *, embedded=False, hub=False, origin=None, region="station"):
+    """Package a self-contained player without dashboard scripts or polling."""
+    page = (SOURCE / "clip.html").read_text()
+    if page.count("<body>") != 1:
+        raise ValueError("The shared clip template has changed")
+    body = '<body data-atlas="atlas/"' + (' data-microphones' if hub else '') + (' data-embedded' if embedded else '') + '>'
+    page = page.replace("<body>", body)
+    page = page.replace('<link rel="stylesheet" href="../field-guide/assets/mast.css">', '')
+    page = page.replace("../field-guide/dist/index-chicago.html", "atlas/index.html")
+    for name in ("settings", "status"):
+        page = page.replace(f'href="{name}.html"', f'href="atlas/{name}.html"')
+    page = page.replace('href="#chicago/', f'href="#{region}/').replace('href="index.html#chicago/', f'href="index.html#{region}/')
+    for name in ("activity.css", "clip.css", "clip.js"):
+        reference = '"' + name + '"'
+        if page.count(reference) != 1:
+            raise ValueError("Expected one clip asset reference: " + name)
+        page = page.replace(reference, '"' + name + '?v=' + sha256(assets[name]).hexdigest()[:16] + '"')
+    return public_origin_attribute(page, origin)
 
 
 def station_mode_support(page, *, embedded=False, hub=False):

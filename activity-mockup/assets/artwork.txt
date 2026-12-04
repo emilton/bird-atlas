@@ -14,4 +14,6 @@ moudov — Mourning Dove, warm gray-tan plumage, rounded petite head, small dark
 
 booper-woodland.png was made with the built-in ImageGen tool using this prompt.
 
+The web background is optimized to 1024 × 576 pixels with a 64-color palette (257,438 bytes).
+
 A scenic woodland glade for a toddler's full-screen bird game. A lovingly hand-painted natural-history picture book landscape, layered gouache on softly grained paper. Tall deciduous trees frame a luminous clearing with a winding little brook, ferns and a few wildflowers. Warm morning sunlight, gentle greens and blue distance. Wide landscape, composed so a narrow center crop is a beautiful complete scene on a phone. No animals, people, lettering, borders, icons or interface.

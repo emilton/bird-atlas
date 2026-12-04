@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlencode
 from zoneinfo import ZoneInfo
 
 from retention import GRACE, clip_path
@@ -166,6 +166,38 @@ def recording_options(query):
     return options.get("playback") == ["enhanced"], "spectrogram" in options, "download" in options
 
 
+def read_clip(ident, db, clips, zone, *, source="station", microphone_name=None):
+    """Read one detection by primary key without loading a day or changing data."""
+    if not db.is_file():
+        return None
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=.6)) as con:
+        con.execute("PRAGMA query_only=ON")
+        row = con.execute("SELECT d.id,l.scientific_name,d.detected_at,d.confidence,d.clip_name " +
+                          BIRDS + " AND d.id=?", (ident,)).fetchone()
+    if not row:
+        return None
+    ident, name, epoch, score, clip = row
+    common, code = metadata([name])[name]
+    at = datetime.fromtimestamp(epoch, zone).astimezone(zone)
+    available = bool(media(clips, clip))
+    base = "/api/activity" if source == "station" else "/api/microphones/" + source
+    audio = base + "/recordings/" + str(ident) if available else None
+    spectrum = None
+    if audio:
+        import station_mode
+        if station_mode.read()["embedded"] is False:
+            spectrum = audio + "?spectrogram=1&playback=original"
+    shared_id = str(ident) if source == "station" else source + "/" + str(ident)
+    return {"id": str(ident), "source": source, "scientific_name": name, "common_name": common,
+            "guide_code": code, "detected_at": at.isoformat(timespec="seconds"), "date": at.date().isoformat(),
+            "time": at.strftime("%H:%M:%S"), "zone": at.tzname(), "timezone": getattr(zone, "key", str(at.tzinfo)),
+            "confidence": score, "station_name": os.environ.get("BIRD_ATLAS_STATION_NAME", "Bird Atlas station"),
+            "microphone_name": microphone_name, "available": available, "audio_url": audio,
+            "download_url": audio + "?download=1" if audio else None,
+            "spectrogram_url": spectrum,
+            "clip_url": "/clip.html?" + urlencode({"clip": shared_id})}
+
+
 def recording_transform(enhanced, spectrum):
     if not enhanced and not spectrum:
         return None
@@ -250,6 +282,17 @@ def send_activity(handler, status, tag, payload=None):
 def serve(handler, url):
     db, clips = paths()
     try:
+        clip = re.fullmatch(r"/api/activity/clips/([0-9]{1,18})", url.path)
+        if clip:
+            if url.query:
+                raise ValueError("Clip metadata does not take query parameters.")
+            region_zone = os.environ.get("BIRD_ATLAS_TIMEZONE")
+            zone = ZoneInfo(region_zone) if region_zone else None
+            result = read_clip(int(clip[1]), db, clips, zone)
+            if result is None:
+                return handler.send_error(404)
+            payload = json.dumps(result, allow_nan=False).encode()
+            return send_activity(handler, 200, revision(db, url, datetime.now(zone)), payload)
         match = re.fullmatch(r"/api/activity/recordings/([0-9]{1,18})",url.path)
         if match:
             enhanced, spectrum, download = recording_options(url.query)

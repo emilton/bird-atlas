@@ -8,6 +8,9 @@ location ^~ /api/microphones/ {
     proxy_read_timeout 70s;
 }
 location = /birds/ { rewrite ^ /birds/index.html last; }
+location = /clip.html { rewrite ^ /birds/clip.html last; }
+location = /clip.js { rewrite ^ /birds/clip.js last; }
+location = /clip.css { rewrite ^ /birds/clip.css last; }
 location ^~ /api/push/ {
     proxy_pass http://unix:__PUSH_SOCKET__:;
     proxy_set_header X-Atlas-Owner $atlas_allowed;

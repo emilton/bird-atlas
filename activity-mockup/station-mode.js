@@ -4,6 +4,7 @@
   const key = "bird-atlas-station-mode";
   const api = options.hub ? "/api/microphones/settings" : "/api/detector";
   let mode = {embedded: true, microphone: "primary"}, etag, pending, known = false;
+  const revisionTag = value => /^W\/"[a-f0-9]{64}"$/.test(value || "") ? value.slice(2) : value;
   function valid(value) {
     return value && typeof value.embedded === "boolean" && typeof value.microphone === "string"
       && /^(primary|[a-f0-9]{16})$/.test(value.microphone);
@@ -24,7 +25,7 @@
       if (!response.ok) throw Error("Could not read station mode.");
       const value = await response.json();
       if (!valid(value)) throw Error("The station returned an invalid mode.");
-      etag = response.headers.get("ETag");
+      etag = revisionTag(response.headers.get("ETag"));
       const changed = !known || JSON.stringify(value) !== JSON.stringify(mode);
       known = true;
       if (changed) apply(value);
@@ -40,7 +41,7 @@
     const result = await response.json();
     if (!response.ok) throw Error(result.error || "Could not save station mode.");
     if (!valid(result)) throw Error("The station did not confirm the saved mode.");
-    etag = response.headers.get("ETag"); known = true; apply(result);
+    etag = revisionTag(response.headers.get("ETag")); known = true; apply(result);
     try { localStorage.setItem(key, String(Date.now())); } catch {}
     window.dispatchEvent(new Event("bird-atlas-microphones-changed"));
     return result;

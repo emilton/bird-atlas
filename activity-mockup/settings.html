@@ -128,11 +128,14 @@
   const format = value => Number.isInteger(value * 100) ? value.toFixed(2) : String(value);
   const inRange = (n,max) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= max;
   let birds, common, etag, savedProfile;
+  // Compression proxies can weaken the HTTP validator without changing this
+  // application's canonical profile revision. Keep its exact hash for CAS.
+  const revisionTag = value => /^W\/"[a-f0-9]{64}"$/.test(value || "") ? value.slice(2) : value;
   window.birdAtlasSettings.register("Bird detection", {
     changed: () => !!savedProfile && profileKey(profile()) !== savedProfile,
     validate() { if (!validProfile(profile())) throw Error("Check the bird detection settings."); },
     async save() {
-      const data = JSON.stringify(profile());
+      const desired = profile(), data = JSON.stringify(desired);
       if (connected) {
         const headers = {"Content-Type":"application/json"};
         if (etag) headers["If-Match"] = etag;
@@ -140,8 +143,11 @@
         if (response.status === 429) throw Error("Too many save attempts. Wait a minute and try again.");
         if (!response.ok) throw Error((await response.json()).error || "Could not save bird detection settings.");
         const value = await response.json();
-        if (!validProfile(value)) throw Error("The station did not confirm the bird detection settings.");
-        etag = response.headers.get("ETag"); show(value);
+        if (!validProfile(value) || profileKey(value) !== profileKey(desired)) {
+          const error = Error("The station did not confirm the requested bird confidence and audio settings. Your changes are still here; try saving again.");
+          error.uncertain = true; throw error;
+        }
+        etag = revisionTag(response.headers.get("ETag")); show(value);
         savedProfile = profileKey(profile()); await historyList();
       } else {
         localStorage.setItem("bird-atlas-detector", data); savedProfile = profileKey(profile());
@@ -278,7 +284,7 @@
     if (connected) {
       const r = await fetch("/api/detector",{cache:"no-store"});
       if (!r.ok) throw Error();
-      current = await r.json(); etag = r.headers.get("ETag");
+      current = await r.json(); etag = revisionTag(r.headers.get("ETag"));
       if (!validProfile(current)) throw Error();
       savedProfile = profileKey(current);
       const fragment = new URLSearchParams(location.hash.slice(1));

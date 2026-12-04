@@ -1,5 +1,6 @@
 """Keep embedded activity independent of the full hub's microphone controller."""
 import importlib.util
+from hashlib import sha256
 from pathlib import Path
 import shutil
 import subprocess
@@ -12,6 +13,22 @@ spec.loader.exec_module(package)
 
 
 class EmbeddedModeTests(unittest.TestCase):
+    def test_clip_player_is_lightweight_in_both_modes(self):
+        assets = {"activity.css": b"shared styles", "clip.css": b"player styles", "clip.js": b"player script"}
+        for embedded in (True, False):
+            page = package.clip_page(assets, embedded=embedded)
+            self.assertIn('data-atlas="atlas/"', page)
+            self.assertEqual('data-embedded' in page, embedded)
+            self.assertNotIn('data-microphones', page)
+            self.assertNotIn('data-public-origin', page)
+            self.assertNotIn('data-station-mode-support', page)
+            self.assertIn('href="index.html#station/day"', page)
+            self.assertIn('href="atlas/index.html"', page)
+            for name, content in assets.items():
+                self.assertIn(name + '?v=' + sha256(content).hexdigest()[:16], page)
+            for script in ('activity.js', 'station-feed.js', 'booper.js'):
+                self.assertNotIn('src="' + script, page)
+
     def test_embedded_page_has_no_microphone_picker(self):
         page = package.station_home(package.DASHBOARD, {}, embedded=True)
         self.assertIn('<body data-embedded data-source="station"', page)

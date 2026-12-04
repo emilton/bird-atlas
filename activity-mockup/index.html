@@ -28,6 +28,12 @@
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-15v10m4-8v6"/></symbol>
 </defs></svg>
+<template id="bird-sort-options">
+  <option value="rarity">Rarity</option><option value="most">Most spotted</option>
+  <option value="least">Least spotted</option><option value="starred">Starred</option>
+  <option value="name">Name (A–Z)</option><option value="first">First spotted</option>
+  <option value="last">Last spotted</option><option value="confidence">Confidence</option>
+</template>
 <header class="mast"><div class="mast-inner">
   <a id="brand" class="brand" href="#chicago/day"><span class="brand-icon"><svg aria-hidden="true"><use href="#i-sound"/></svg></span>Bird Atlas</a>
   <nav aria-label="Main navigation"><a id="activity-nav" class="current" href="#chicago/day" aria-current="page"><svg class="icon"><use href="#i-bars"/></svg>Activity</a><a id="register-nav" href="#chicago/register">Register</a><a id="atlas-nav" href="../field-guide/dist/index-chicago.html"><svg class="icon"><use href="#i-book"/></svg>Index</a><a href="status.html">Status</a><a class="settings-nav" href="settings.html">Settings</a><a id="booper-nav" href="#booper">Who’s Calling?</a></nav>
@@ -57,7 +63,7 @@
   <div class="workspace">
     <section class="card chart-card" aria-labelledby="chart-title">
       <div class="chart-head"><div><h2 id="chart-title" tabindex="-1">Detected birds</h2><p id="chart-note"></p></div>
-        <label class="chart-sort">Sort by<select id="chart-sort"><option value="rarity" selected>Rarity</option><option value="most">Most spotted</option><option value="starred">Starred</option></select></label>
+        <label class="chart-sort">Sort by<select id="chart-sort"><option value="rarity" selected>Rarity</option></select></label>
       </div>
       <div id="plots" class="plots" role="group" aria-label="Counts by species"></div>
     </section>
@@ -75,7 +81,7 @@
             <span class="duration" id="duration"></span>
           </div>
           <audio id="audio" preload="none"></audio><p id="audio-error" role="status" hidden></p>
-          <a id="save-clip" class="save-clip" hidden download>Save clip</a>
+          <div class="clip-actions"><a id="save-clip" class="save-clip" hidden download>Save clip</a><a id="share-clip" class="save-clip" hidden>Share clip</a></div>
           <details><summary>Recording and photo credits</summary><div id="credits"></div></details>
         </div>
       </div>
@@ -85,10 +91,7 @@
     <div class="log-head"><div><div class="log-title"><h2 id="log-title" tabindex="-1">Detection log</h2><span id="log-count"></span></div>
       <p id="log-status" aria-live="polite"></p></div>
       <div class="log-actions"><label>Sort by<select id="log-sort">
-        <option value="rarity" selected>Rarity</option><option value="confidence">Confidence</option>
-        <option value="most">Most spotted</option><option value="least">Least spotted</option>
-        <option value="last">Newest first</option><option value="first">Oldest first</option>
-        <option value="name">Name (A–Z)</option>
+        <option value="rarity" selected>Rarity</option>
       </select></label><button type="button" id="log-clear" hidden>Clear bird filter</button>
       <a id="log-back" href="#chicago/day" hidden>View full day</a></div></div>
     <table><thead><tr><th scope="col">Time <span id="tz-short">CDT</span></th><th scope="col">Species</th><th scope="col">Recording</th><th scope="col" class="spectrum-column">Spectrogram</th></tr></thead><tbody id="log-body"></tbody></table>
@@ -109,9 +112,7 @@
         <label hidden>End date<input id="register-to" type="date" required></label>
       </div>
       <label>Sort by<select id="register-sort">
-        <option value="most">Most spotted</option><option value="least">Least spotted</option>
-        <option value="last" selected>Last spotted</option><option value="first">First spotted</option>
-        <option value="name">Name (A–Z)</option><option value="confidence">Highest confidence</option><option value="starred">Starred</option>
+        <option value="last" selected>Last spotted</option>
       </select></label></div></div>
     <ul id="species-register" aria-label="Recorded species"></ul>
     <p id="empty-register" class="empty-log" role="status" hidden></p>

@@ -198,6 +198,7 @@
       const names = new Set();
       const mode = window.birdAtlasModeDraft?.() || window.birdAtlasMode?.read();
       for (const [id, model] of models) {
+        if (!model.mic.saved && !changed(model)) continue;
         const desired = value(model), name = desired.name.toLocaleLowerCase();
         if (!desired.name || desired.name.length > 64 || /[\x00-\x1f\x7f]/.test(desired.name)) throw Error("Enter a microphone name of 1–64 characters.");
         if (name === "all" || (names.has(name) && (changed(model) || model.mic.saved))) throw Error("Choose a distinct name for each microphone.");

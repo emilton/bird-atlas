@@ -67,6 +67,13 @@ def validate_release(root):
         for name in ("activity.js", "activity.css", "station-feed.js"):
             if f'{name}?v={expected[name][:16]}'.encode() not in home:
                 raise ValueError("Unversioned dashboard asset: " + edition + "/" + name)
+        # Older verified releases remain valid rollback candidates. A release
+        # containing the new standalone player must own every player dependency.
+        if "clip.html" in expected:
+            clip = contents[edition]["clip.html"]
+            for name in ("activity.css", "clip.css", "clip.js"):
+                if name not in expected or f'{name}?v={expected[name][:16]}'.encode() not in clip:
+                    raise ValueError("Missing or unversioned clip asset: " + edition + "/" + name)
     revision = digest(json.dumps(before, sort_keys=True, separators=(",", ":")).encode())
     if revision != manifest["revision"]:
         raise ValueError("Dashboard pair was built from different revisions.")

@@ -1,6 +1,6 @@
 const stationOrigin = "__STATION_ORIGIN__";
 const publicPaths = [
-  /^\/(?:index\.html|activity\.css|activity\.js|station-feed\.js)?$/,
+  /^\/(?:index\.html|activity\.css|activity\.js|station-feed\.js|clip\.(?:html|js|css))?$/,
   /^\/(?:push\.js|push-sw\.js|manifest\.json)$/,
   /^\/api\/push\/(?:config|subscribe|unsubscribe|stars|test|status)$/,
   /^\/assets\/(?:[a-z0-9-]+\.png|artwork\.txt)$/,
@@ -9,9 +9,11 @@ const publicPaths = [
   /^\/atlas\/species\/emoji\/[a-z0-9]+(?:-32)?\.png$/,
   /^\/atlas\/species\/(?:audio\/[a-z0-9-]+\.mp3|images\/[a-z0-9-]+\.jpg)$/,
   /^\/api\/activity\/(?:day|register|calls|recordings\/[0-9]{1,18})$/,
+  /^\/api\/activity\/clips\/[0-9]{1,18}$/,
   /^\/api\/(?:status|display\/current\.png)$/,
   /^\/api\/detector(?:\/history)?$/,
   /^\/api\/microphones\/(?:stations|settings|listen|stop|(?:primary|all|[a-f0-9]{16})\/(?:day|register|calls|recordings\/[0-9]{1,18})|live\/[A-Za-z0-9_-]{32})$/,
+  /^\/api\/microphones\/(?:primary|[a-f0-9]{16})\/clips\/[0-9]{1,18}$/,
 ];
 
 export default {

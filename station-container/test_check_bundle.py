@@ -54,6 +54,18 @@ class BundlePrivacyTests(unittest.TestCase):
             with self.subTest(name=name):
                 check_site(BytesIO(self.website(name, b"")), {}, ())
 
+    def test_standalone_clip_assets_are_allowed_but_unlisted_files_are_not(self):
+        for name in ("site/clip.html", "site/clip.js", "site/clip.css"):
+            with self.subTest(name=name):
+                check_site(BytesIO(self.website(name, b"")), {}, ())
+        with self.assertRaisesRegex(ValueError, "unexpected website file"):
+            check_site(BytesIO(self.website("site/clip-private.json", b"")), {}, ())
+
+    def test_unreleased_native_portal_priority_payloads_remain_rejected(self):
+        for name in ("portal_presence.py", "portal_priority.py", "bird-atlas-portal-priority@.service", "site/portal-presence.js"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unexpected website file"):
+                check_site(BytesIO(self.website(name, b"")), {}, ())
+
     def test_catalogued_wiki_spectrogram_is_allowed_and_checked(self):
         record = json.loads((ROOT / "field-guide/data/spectrograms.json").read_text())["norcar"]
         name = "site/atlas/species/" + record["path"]

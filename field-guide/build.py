@@ -393,10 +393,6 @@ def article_page(b, article, audio, traits, cue, seasons, neighbors, catalog, ra
 
 def index(birds, catalog, region):
     scoped = [b for b in birds.values() if region == "all" or region in b["regions"]]
-    featured = []
-    for k in (["norcar","sancra","comeid"] if region == "all" else []):
-        b = birds[k]
-        featured.append(f'<a href="species/{k}.html"><img src="species/images/{b["articlePhoto"]["filename"]}" width="160" height="116" alt=""><span>{species_name(b, "species/")}<i>{esc(b["scientificName"])}</i></span></a>')
     groups = defaultdict(list)
     for b in scoped:
         groups[b["commonName"][0].upper()].append(b)
@@ -413,7 +409,16 @@ def index(birds, catalog, region):
         tabs.append(f'<a href="{filename}" data-region="{key}"{selected}>{labels[key]}</a>')
     heading = "Species index" if region == "all" else REGIONS[region] + " species index"
     area = "Greater Chicago and Greater Boston" if region == "all" else REGIONS[region]
-    cards = '<div class="featured">' + ''.join(featured) + '</div>' if featured else ''
+    cards = ''
+    if region == "all":
+        # Only the Index needs photo candidates. Keep article search catalogues
+        # small and let each browser visit choose its own three offline cards.
+        candidates = [dict(code=b["code"], photo="species/images/" + b["articlePhoto"]["filename"],
+                           credit="Photo: " + b["articlePhoto"]["authorName"] + " · " +
+                                  b["articlePhoto"]["licenseCode"] + ". Full credits in the species article.")
+                      for b in scoped]
+        data = esc(json.dumps(candidates, ensure_ascii=True, separators=(",", ":")))
+        cards = '<div class="featured" data-birds="' + data + '" hidden></div>'
     page=f'''<div class="index-title"><h1>{heading}</h1><p>An illustrated field guide to {len(scoped)} birds documented in {area}.</p></div>
 <div class="tools">{search_form(INDEX_FILES[region])}<nav class="regions" aria-label="Region">{"".join(tabs)}</nav></div>
 <noscript><p>Use your browser’s Find command to search the names on this page.</p></noscript>

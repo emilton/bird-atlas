@@ -38,6 +38,8 @@ class StationHandler(Handler):
         if not self.local_host():
             return self.send_error(403)
         url = urlsplit(self.path)
+        if url.path in ("/clip.html", "/clip.js", "/clip.css"):
+            url = url._replace(path="/birds" + url.path)
         if url.path.startswith("/api/microphones/"):
             return self.send_error(404)
         if url.path.startswith("/api/activity/"):

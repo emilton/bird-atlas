@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "activity-mockup"))
 sys.path.insert(0, str(ROOT / "station-lab/pi-kit/atlas-site"))
-from site_assets import activity_script, activity_styles, control_page, guide_navigation, station_mode_support
+from site_assets import activity_script, activity_styles, clip_page, control_page, guide_navigation, public_origin_attribute, station_mode_support
 from package import station_home, shared_assets
 from dashboard_release import EDITIONS, MANIFEST, REVISION, release_manifest, validate_release
 
@@ -94,6 +94,8 @@ def dashboard_pair(species, guide_pages=None, *, origin=None):
     shared = {"push.js": phone_template("push.js", origin), "push-sw.js": (HERE / "push-sw.js").read_bytes()}
     shared.update({"activity.js": version_media(activity_script(species)).encode(),
               "activity.css": version_media(activity_styles()).encode(),
+              "clip.js": (dashboard / "clip.js").read_bytes(),
+              "clip.css": (dashboard / "clip.css").read_bytes(),
               "station-feed.js": (ROOT / "station-lab/pi-kit/atlas-site/station-feed.js").read_bytes()})
     files = {}
     for edition in ("private",):
@@ -106,8 +108,11 @@ def dashboard_pair(species, guide_pages=None, *, origin=None):
         home = home.replace('<body ', '<body data-enhanced-playback ', 1)
         push_head = '<script defer src="/push.js?v=' + sha256(shared["push.js"]).hexdigest()[:16] + '"></script>'
         home = station_mode_support(home, hub=True).replace('</head>', push_head + '</head>')
+        share_origin = None if origin == UNCONFIGURED_ORIGIN else origin
+        home = public_origin_attribute(home, share_origin)
         home = home.replace('<main id="main">', '<main id="main"><p id="star-status" role="status" aria-live="polite"></p>')
-        pages = {**(guide_pages or {}), **media, **assets, "index.html": home.encode()}
+        pages = {**(guide_pages or {}), **media, **assets, "index.html": home.encode(),
+                 "clip.html": clip_page(assets, hub=True, origin=share_origin).encode()}
         for name in ("settings", "status"):
             page = control_page(name).replace('data-device="preview"', 'data-device="connected"')
             page = page.replace('[hidden],html[data-device=connected] .atlas-nav', '[hidden]')

@@ -78,6 +78,32 @@
       rows: Array.from(group.querySelectorAll("li[data-code]"), item => [item, byCode.get(item.dataset.code)])
     }));
 
+    function randomizeFeatured() {
+      if (!featured) return;
+      const pool = JSON.parse(featured.dataset.birds);
+      const cards = [];
+      // A partial Fisher-Yates shuffle samples without replacement. It runs
+      // locally on every visit, including an offline or cached copy.
+      for (let index = 0; index < Math.min(3, pool.length); index++) {
+        const pick = index + Math.floor(Math.random() * (pool.length - index));
+        [pool[index], pool[pick]] = [pool[pick], pool[index]];
+        const candidate = pool[index], bird = byCode.get(candidate.code);
+        const original = directory.querySelector('li[data-code="' + bird.code + '"] a');
+        const link = document.createElement("a");
+        link.href = articleURL(bird.code);
+        const image = document.createElement("img");
+        image.src = candidate.photo;
+        image.width = 160; image.height = 116;
+        image.alt = bird.name; image.title = candidate.credit;
+        const label = document.createElement("span");
+        for (const node of original.childNodes) label.append(node.cloneNode(true));
+        const latin = document.createElement("i");
+        latin.textContent = bird.latin;
+        label.append(latin); link.append(image, label); cards.push(link);
+      }
+      featured.replaceChildren(...cards);
+    }
+
     function filter(remember) {
       const value = field.value.trim();
       const terms = termsFor(value);
@@ -118,7 +144,11 @@
     field.addEventListener("input", () => filter(true));
     form.addEventListener("submit", event => { event.preventDefault(); filter(true); });
     window.addEventListener("hashchange", restore);
-    window.addEventListener("pageshow", restore);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) randomizeFeatured();
+      restore();
+    });
+    randomizeFeatured();
     restore();
     return;
   }

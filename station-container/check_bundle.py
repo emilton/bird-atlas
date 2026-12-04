@@ -46,6 +46,7 @@ def check_site(stream, species, markers):
         "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py",
         "station_mode.py", "playback.py",
         "detector-birds.json", "site/index.html", "site/activity.css", "site/activity.js",
+        "site/clip.html", "site/clip.js", "site/clip.css",
         "site/station-feed.js", "site/assets/artwork.txt", "site/assets/booper-woodland.png",
         "site/assets/oled-example.png",
     }

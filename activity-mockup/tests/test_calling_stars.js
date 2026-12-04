@@ -272,6 +272,107 @@ test("Activity groups stars alphabetically before counts while Register filters 
   } finally { page.close(); }
 });
 
+test("all bird sort menus share one catalog while keeping view and period defaults", () => {
+  const page = openPage();
+  const {win, doc} = page;
+  try {
+    const expected = [["rarity","Rarity"],["most","Most spotted"],["least","Least spotted"],["starred","Starred"],
+      ["name","Name (A–Z)"],["first","First spotted"],["last","Last spotted"],["confidence","Confidence"]];
+    for (const id of ["chart-sort", "log-sort", "register-sort"])
+      assert.deepEqual(Array.from(doc.getElementById(id).options, option => [option.value, option.textContent]), expected);
+    assert.equal(doc.getElementById("chart-sort").value, "rarity");
+    assert.equal(doc.getElementById("log-sort").value, "rarity");
+    win.setView("chicago", null, true);
+    assert.equal(doc.getElementById("register-sort").value, "last");
+    for (const period of ["day", "week", "month", "year", "custom", "all"]) {
+      doc.getElementById("register-period").value = period;
+      doc.getElementById("register-period").dispatchEvent(new win.Event("change"));
+      assert.equal(doc.getElementById("register-sort").value, period === "all" ? "last" : "most");
+    }
+  } finally { page.close(); }
+});
+
+function controlledSorts(win) {
+  win.evaluateForTest(`observations.rarity.chicago.ratings = {
+    amerob:{rank:0,label:"Abundant"}, blujay:{rank:4,label:"Rare"}, norcar:{rank:4,label:"Rare"}
+  };
+  observations.stations.chicago = [[300,"blujay",.75],[250,"norcar",.7],[250,"bkcchi",null],
+    [200,"amerob",.8],[90,"amerob",.9],[80,"amerob",.7],[50,"blujay",.95],[40,"norcar",.6]];
+  observations.register.chicago = {
+    amerob:{count:3,first:[observations.date,80],last:[observations.date,200],maxConfidence:.9,calls:[]},
+    blujay:{count:2,first:[observations.date,50],last:[observations.date,300],maxConfidence:.95,calls:[]},
+    norcar:{count:2,first:[observations.date,40],last:[observations.date,250],maxConfidence:.7,calls:[]},
+    bkcchi:{count:1,first:[observations.date,250],last:[observations.date,250],maxConfidence:null,calls:[]}
+  }; render("chicago",null,false,null,true);`);
+}
+
+test("every detected-bird sort orders its own count, time, confidence, rarity or star metric", () => {
+  const page = openPage(false, '["Cyanocitta cristata","Cardinalis cardinalis"]');
+  const {win, doc} = page;
+  try {
+    controlledSorts(win);
+    const expected = {rarity:["blujay","norcar","amerob","bkcchi"], most:["amerob","blujay","norcar","bkcchi"],
+      least:["bkcchi","blujay","norcar","amerob"], starred:["blujay","norcar","amerob","bkcchi"],
+      name:["amerob","bkcchi","blujay","norcar"], first:["norcar","blujay","amerob","bkcchi"],
+      last:["blujay","bkcchi","norcar","amerob"], confidence:["blujay","amerob","norcar","bkcchi"]};
+    for (const [sort, codes] of Object.entries(expected)) {
+      doc.getElementById("chart-sort").value = sort;
+      doc.getElementById("chart-sort").dispatchEvent(new win.Event("change"));
+      assert.deepEqual(Array.from(doc.querySelectorAll("#plots .bar"), bar => bar.dataset.species), codes, sort);
+    }
+    doc.getElementById("log-sort").value = "starred";
+    doc.getElementById("log-sort").dispatchEvent(new win.Event("change"));
+    assert.deepEqual(Array.from(win.logRows(), row => row[1]),
+      ["blujay","blujay","norcar","norcar","amerob","amerob","amerob","bkcchi"]);
+    assert.equal(win.logRows().length, 8);
+    win.setView("chicago", null, true);
+    for (const [sort, codes] of Object.entries(expected)) {
+      doc.getElementById("register-sort").value = sort;
+      doc.getElementById("register-sort").dispatchEvent(new win.Event("change"));
+      assert.deepEqual(Array.from(doc.querySelectorAll(".species-entry"), item => item.dataset.species),
+        sort === "starred" ? ["blujay","norcar"] : codes, "Register " + sort);
+    }
+  } finally { page.close(); }
+});
+
+test("detected-bird first/last sorts respect feed chronology through a repeated daylight-saving hour", async () => {
+  const page = openPage(true);
+  const {win, doc} = page;
+  try {
+    await Promise.resolve();
+    win.rememberSpecies({species:{"Turdus migratorius":["American Robin","amerob"],"Cardinalis cardinalis":["Northern Cardinal","norcar"]}});
+    const rows = [[4000,"Turdus migratorius","2026-11-01",2,true,.9], [7190,"Cardinalis cardinalis","2026-11-01",1,true,.9]];
+    doc.getElementById("chart-sort").value = "last";
+    assert.deepEqual(Array.from(win.rank(rows), ([code]) => code), ["Turdus migratorius","Cardinalis cardinalis"]);
+    doc.getElementById("chart-sort").value = "first";
+    assert.deepEqual(Array.from(win.rank(rows), ([code]) => code), ["Cardinalis cardinalis","Turdus migratorius"]);
+  } finally { page.close(); }
+});
+
+test("Register rarity uses the selected range end or latest sighting date and preserves rarity bookmarks", () => {
+  const catalog = {regions:{chicago:{label:"Greater Chicago",seasons:[{start:"01-01",label:"Winter"},{start:"06-01",label:"Summer"}],
+    levels:{A:{rank:0,label:"Abundant"},R:{rank:4,label:"Rare"}}}},species:{amerob:{chicago:["R","A"]},norcar:{chicago:["A","R"]}}};
+  const page = openPage(false, null, "", catalog);
+  const {win, doc} = page;
+  try {
+    win.evaluateForTest(`observations.register.chicago = Object.fromEntries(["amerob","norcar"].map(code => [code,{
+      count:2,first:["2026-01-15",40],last:["2026-06-15",80],maxConfidence:.9,calls:[],
+      days:{"2026-01-15":{count:1,first:40,last:40,maxConfidence:.9},"2026-06-15":{count:1,first:80,last:80,maxConfidence:.9}}
+    }]));`);
+    win.setView("chicago", null, true);
+    const sort = doc.getElementById("register-sort");
+    sort.value = "rarity"; sort.dispatchEvent(new win.Event("change"));
+    assert.equal(doc.querySelector(".species-entry").dataset.species, "norcar");
+    doc.getElementById("register-from").value = "2026-01-01";
+    doc.getElementById("register-to").value = "2026-01-31";
+    doc.getElementById("register-period").value = "custom";
+    doc.getElementById("register-period").dispatchEvent(new win.Event("change"));
+    sort.value = "rarity"; sort.dispatchEvent(new win.Event("change"));
+    assert.equal(doc.querySelector(".species-entry").dataset.species, "amerob");
+    assert.match(win.location.hash, /sort=rarity/);
+  } finally { page.close(); }
+});
+
 test("Rarity defaults to scarcer birds, then detections, with unrated birds last", () => {
   const page = openPage();
   const {win, doc} = page;
@@ -320,7 +421,8 @@ test("changing either Activity sort clears the bird filter while keeping the hou
     const hour = Math.floor(second / 3600);
     win.setView("chicago", hour);
     const total = win.logRows().length;
-    for (const [id, order] of [["chart-sort", "most"], ["log-sort", "last"], ["log-sort", "rarity"]]) {
+    const choices = ["chart-sort", "log-sort"].flatMap(id => Array.from(doc.getElementById(id).options, option => [id, option.value]));
+    for (const [id, order] of choices) {
       doc.querySelector("#plots .bar").click();
       assert.equal(doc.getElementById("log-clear").hidden, false);
       const select = doc.getElementById(id);
@@ -371,23 +473,45 @@ test("the detection log expands by 25 and resets pagination after sorting", () =
   } finally { page.close(); }
 });
 
-test("Save clip downloads the original selected station recording and hides when absent", async () => {
+test("Save clip and Share clip keep the exact selected station recording and hide when absent", async () => {
   const page = openPage(true);
   const {win, doc} = page;
   try {
     await Promise.resolve();
     win.rememberSpecies({species: {"Turdus migratorius": ["American Robin", "amerob"]}});
     const row = [36000, "Turdus migratorius", "2026-12-03", 42, true, .91];
-    win.setStationRecording(row);
-    const save = doc.getElementById("save-clip");
+    win.setRecording(row);
+    const save = doc.getElementById("save-clip"), share = doc.getElementById("share-clip");
     assert.equal(save.hidden, false);
     assert.equal(save.getAttribute("href"), "/api/activity/recordings/42?download=1");
     assert.match(save.getAttribute("aria-label"), /American Robin/);
-    win.setStationRecording([...row.slice(0, 4), false, .91]);
+    assert.equal(share.hidden, false);
+    assert.equal(share.href, "http://bird-atlas/birds/clip.html?clip=42");
+    win.setRecording([...row.slice(0, 4), false, .91]);
     assert.equal(save.hidden, true);
     assert.equal(save.hasAttribute("href"), false);
-    win.setStationRecording(null);
+    assert.equal(share.hidden, true);
+    assert.equal(share.hasAttribute("href"), false);
+    win.setRecording(null);
     assert.equal(save.hidden, true);
+  } finally { page.close(); }
+});
+
+test("Share clip uses the public home origin and preserves primary or combined microphone IDs", async () => {
+  const page = openPage(true);
+  const {win, doc} = page;
+  try {
+    await Promise.resolve();
+    win.rememberSpecies({species: {"Turdus migratorius": ["American Robin", "amerob"]}});
+    win.birdAtlasMicrophones = {};
+    doc.body.dataset.publicOrigin = "https://station.example";
+    for (const [id, key] of [[42, "primary/42"], ["0123456789abcdef/42", "0123456789abcdef/42"]]) {
+      win.setRecording([36000, "Turdus migratorius", "2026-12-03", id, true, .91]);
+      assert.equal(doc.getElementById("share-clip").href, "https://station.example/clip.html?clip=" + encodeURIComponent(key));
+    }
+    doc.body.dataset.publicOrigin = "https://example.invalid";
+    win.setRecording([36000, "Turdus migratorius", "2026-12-03", 42, true, .91]);
+    assert.equal(doc.getElementById("share-clip").href, "http://bird-atlas/birds/clip.html?clip=primary%2F42");
   } finally { page.close(); }
 });
 

@@ -7,6 +7,7 @@ const { JSDOM, VirtualConsole, ResourceLoader } = require("jsdom");
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, "../dist"));
 const records = JSON.parse(fs.readFileSync(path.join(root, "articles.json"), "utf8")).species;
+const credits = JSON.parse(fs.readFileSync(path.join(root, "credits.json"), "utf8"));
 const errors = [];
 const consoleCapture = new VirtualConsole().on("jsdomError", error => errors.push(error.message));
 
@@ -17,18 +18,64 @@ class LocalFiles extends ResourceLoader {
   }
 }
 
-async function open(file, suffix = "", scripts = true) {
+async function open(file, suffix = "", scripts = true, random) {
   const filename = path.join(root, file);
   const dom = await JSDOM.fromFile(filename, {
     url: pathToFileURL(filename).href + suffix,
     runScripts: scripts ? "dangerously" : undefined,
     resources: new LocalFiles(),
-    virtualConsole: consoleCapture
+    virtualConsole: consoleCapture,
+    ...(random ? {beforeParse: win => { win.Math.random = random; }} : {})
   });
   if (dom.window.document.readyState !== "complete") {
     await new Promise(resolve => dom.window.addEventListener("load", resolve, { once: true }));
   }
   return dom.window;
+}
+
+async function checkFeatured() {
+  const win = await open("index.html", "", true, () => .05);
+  const featured = win.document.querySelector(".featured");
+  const candidates = JSON.parse(featured.dataset.birds);
+  assert.deepEqual(candidates.map(bird => bird.code), Object.keys(records));
+  for (const candidate of candidates) {
+    assert(fs.existsSync(fileURLToPath(new URL(candidate.photo, win.location.href))), candidate.code);
+    assert(candidate.credit.includes(credits[candidate.code].photo.photographer), candidate.code);
+    assert(candidate.credit.includes(credits[candidate.code].photo.licenseAsListed), candidate.code);
+  }
+  function selected(window) {
+    const links = Array.from(window.document.querySelectorAll(".featured > a"));
+    assert.equal(links.length, 3);
+    const codes = links.map(link => path.basename(fileURLToPath(link.href), ".html"));
+    assert.equal(new Set(codes).size, 3, "Each visit needs three distinct species");
+    links.forEach((link, index) => {
+      const bird = records[codes[index]], image = link.querySelector(":scope > img");
+      assert(bird, codes[index]);
+      assert(fs.existsSync(fileURLToPath(link.href)), link.href);
+      assert.equal(image.alt, bird.commonName);
+      assert.equal(path.basename(fileURLToPath(image.src)), path.basename(bird.photo));
+      assert(image.title.includes(credits[codes[index]].photo.photographer));
+      assert.equal(link.querySelector("i").textContent, bird.scientificName);
+      assert(link.querySelector('.species-emoji').src.endsWith(codes[index] + "-32.png"));
+    });
+    return codes;
+  }
+  const first = selected(win);
+  const fresh = await open("index.html", "", true, () => .85);
+  assert.notDeepEqual(selected(fresh), first, "The same built page must sample in the browser on each load");
+  fresh.close();
+  type(win, "Cardinalis cardinalis");
+  assert(featured.hidden);
+  win.Math.random = () => .5;
+  const restored = new win.Event("pageshow");
+  Object.defineProperty(restored, "persisted", {value:true});
+  win.dispatchEvent(restored);
+  assert.notDeepEqual(selected(win), first, "A restored back/forward visit gets a fresh selection");
+  assert(featured.hidden, "Restoring a visit keeps its search filter");
+  assert.deepEqual(visible(win), ["norcar"]);
+  type(win, "");
+  assert.equal(featured.hidden, false);
+  win.close();
 }
 
 function type(win, value) {
@@ -82,6 +129,7 @@ async function checkRegion(region, file) {
 }
 
 async function main() {
+  await checkFeatured();
   let searches = 0;
   for (const [key, file] of Object.entries({ all: "index.html", chicago: "index-chicago.html", boston: "index-boston.html" })) {
     searches += await checkRegion(key, file);

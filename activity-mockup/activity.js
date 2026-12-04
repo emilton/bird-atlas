@@ -123,6 +123,11 @@ function node(tag, text, className) {
   if (className) element.className = className;
   return element;
 }
+for (const id of ["chart-sort", "log-sort", "register-sort"]) {
+  const menu = $(id), selected = menu.value;
+  menu.replaceChildren($("bird-sort-options").content.cloneNode(true));
+  menu.value = selected;
+}
 const starsKey = "bird-atlas-starred";
 function readStars() {
   try {
@@ -286,13 +291,13 @@ function speciesCounts(rows) {
   for (const [, code] of rows) counts.set(code, (counts.get(code) || 0) + 1);
   return counts;
 }
-function raritySeason() {
+function raritySeason(date = observations.date) {
   if (typeof birdAtlasRarity === "undefined") return null;
   // The home station uses the Chicago checklist; the standalone sample has two regions.
   const key = onPi ? (document.body.dataset.rarityRegion || "chicago") : station;
   const region = birdAtlasRarity.regions[key];
   if (!region) return null;
-  const monthDay = observations.date.slice(5);
+  const monthDay = date.slice(5);
   const starts = region.seasons.map((season, index) => ({...season, index})).sort((a, b) => a.start.localeCompare(b.start));
   const season = starts.filter(item => item.start <= monthDay).at(-1) || starts.at(-1);
   return {key, region, season};
@@ -307,21 +312,45 @@ function birdRarity(code, context = raritySeason()) {
 function rarityDifference(a, b, context) {
   return (birdRarity(b, context)?.rank ?? -1) - (birdRarity(a, context)?.rank ?? -1);
 }
+function birdNameDifference(a, b) {
+  return observations.species[a].name.localeCompare(observations.species[b].name, "en") || a.localeCompare(b, "en");
+}
+function starredDifference(a, b) {
+  return Number(isStarred(b)) - Number(isStarred(a)) || (isStarred(a) ? birdNameDifference(a, b) : 0);
+}
 function rank(rows) {
   const order = $("chart-sort").value;
   const context = raritySeason();
-  return [...speciesCounts(rows)].sort(([a, n], [b, m]) => {
+  const summary = new Map();
+  let position = 0, previous;
+  for (const row of rows) {
+    // Feed order also distinguishes the repeated hour when daylight saving ends.
+    // Adjacent detections at the same time share a position so names break ties.
+    if (previous && (row[0] !== previous[0] || row[2] !== previous[2])) position++;
+    const code = row[1], bird = summary.get(code) || {count:0, first:position, last:position, confidence:-1};
+    bird.count++;
+    bird.first = position;
+    if (Number.isFinite(row[5])) bird.confidence = Math.max(bird.confidence, row[5]);
+    summary.set(code, bird);
+    previous = row;
+  }
+  return [...summary].sort(([a, x], [b, y]) => {
     if (order === "rarity") {
       const rarity = rarityDifference(a, b, context);
       if (rarity) return rarity;
     }
     if (order === "starred") {
-      const first = Number(isStarred(b)) - Number(isStarred(a));
+      const first = starredDifference(a, b);
       if (first) return first;
-      if (isStarred(a)) return observations.species[a].name.localeCompare(observations.species[b].name, "en");
     }
-    return m - n || observations.species[a].name.localeCompare(observations.species[b].name, "en");
-  });
+    let diff = 0;
+    if (order === "most" || order === "rarity" || order === "starred") diff = y.count - x.count;
+    if (order === "least") diff = x.count - y.count;
+    if (order === "first") diff = y.first - x.first;
+    if (order === "last") diff = x.last - y.last;
+    if (order === "confidence") diff = y.confidence - x.confidence;
+    return diff || birdNameDifference(a, b);
+  }).map(([code, bird]) => [code, bird.count]);
 }
 
 function buildTimeline() {
@@ -469,7 +498,26 @@ function featuredRecording(rows) {
   return onPi ? rows[0] : rarestDetection(rows, observations.rarity[station].ratings);
 }
 function setRecording(row, featured = false) {
-  if (onPi) return setStationRecording(row, featured);
+  if (onPi) {
+    const share = $("share-clip");
+    if (share) {
+      share.hidden = !row?.[4];
+      if (row?.[4]) {
+        let url = new URL("clip.html", location.href);
+        try {
+          const origin = new URL(document.body.dataset.publicOrigin);
+          if (origin.protocol === "https:" && !origin.username && !origin.password &&
+              origin.pathname === "/" && !origin.search && !origin.hash && origin.hostname !== "example.invalid")
+            url = new URL("/clip.html", origin);
+        } catch {}
+        const key = String(row[3]);
+        url.searchParams.set("clip", window.birdAtlasMicrophones && !key.includes("/") ? "primary/" + key : key);
+        share.href = url;
+        share.setAttribute("aria-label", "Share " + observations.species[row[1]].name + " audio clip");
+      } else share.removeAttribute("href");
+    }
+    return setStationRecording(row, featured);
+  }
   const previous = selected;
   selected = row || null;
   if (selected) {
@@ -592,7 +640,8 @@ function logRows() {
   const order = $("log-sort").value;
   if (order === "last") return rows;
   if (order === "first") return rows.reverse();
-  if (order === "confidence") return rows.sort((a, b) => (b[5] ?? -1) - (a[5] ?? -1));
+  if (order === "confidence") return rows.sort((a, b) =>
+    (Number.isFinite(b[5]) ? b[5] : -1) - (Number.isFinite(a[5]) ? a[5] : -1));
   const counts = speciesCounts(rows);
   const context = raritySeason();
   return rows.sort(([, a], [, b]) => {
@@ -600,10 +649,14 @@ function logRows() {
       const rarity = rarityDifference(a, b, context);
       if (rarity) return rarity;
     }
+    if (order === "starred") {
+      const first = starredDifference(a, b);
+      if (first) return first;
+    }
     const diff = counts.get(b) - counts.get(a);
-    if ((order === "most" || order === "rarity") && diff) return diff;
+    if ((order === "most" || order === "rarity" || order === "starred") && diff) return diff;
     if (order === "least" && diff) return -diff;
-    return observations.species[a].name.localeCompare(observations.species[b].name, "en");
+    return birdNameDifference(a, b);
   });
 }
 function filterLog(code, focus = true) {
@@ -805,16 +858,19 @@ function drawRegister(result, preservePanels = false) {
     .filter(([code]) => order !== "starred" || isStarred(code));
   const count = entries.reduce((sum, [, bird]) => sum + bird.count, 0);
   const lifetime = onPi ? result.total : allBirds.reduce((sum, [, bird]) => sum + bird.count, 0);
+  const rarityDate = period.to || entries.reduce((latest, [, bird]) => bird.last[0] > latest ? bird.last[0] : latest, "") || observations.date;
+  const rarityContext = raritySeason(rarityDate);
   $("page-title").textContent = count.toLocaleString("en-US") + (period.includes ? " " : " total ") + (count === 1 ? "sighting" : "sightings");
   $("date-label").textContent = period.label + (period.includes ? " · " + lifetime.toLocaleString("en-US") + " all-time sightings" : "");
   entries.sort(([a, x], [b, y]) => {
     let diff = 0;
+    if (order === "rarity") diff = rarityDifference(a, b, rarityContext) || y.count - x.count;
     if (order === "most") diff = y.count - x.count;
     if (order === "least") diff = x.count - y.count;
     if (order === "first") diff = compareTime(x.first, y.first);
     if (order === "last") diff = compareTime(y.last, x.last);
-    if (order === "confidence") diff = (y.maxConfidence ?? -1) - (x.maxConfidence ?? -1);
-    return diff || observations.species[a].name.localeCompare(observations.species[b].name, "en");
+    if (order === "confidence") diff = (Number.isFinite(y.maxConfidence) ? y.maxConfidence : -1) - (Number.isFinite(x.maxConfidence) ? x.maxConfidence : -1);
+    return diff || birdNameDifference(a, b);
   });
   $("register-count").textContent = entries.length + " species";
   empty.textContent = order === "starred" ? (starredBirds.size ? "No starred birds spotted in this date range." :

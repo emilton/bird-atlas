@@ -19,6 +19,7 @@ from urllib.request import urlopen
 import threading
 import time
 from urllib.parse import parse_qs, urlsplit
+from zoneinfo import ZoneInfo
 
 from inputs import BASE, PRIMARY, discover, display_devices, load, reconcile, save, stop_worker, workers
 from activity import query, root_for
@@ -26,7 +27,7 @@ import matches
 import playback
 import station_mode
 import detector_settings
-from station_activity import revision, serve_audio, recording_options, recording_transform
+from station_activity import revision, serve_audio, recording_options, recording_transform, read_clip
 from datetime import datetime
 from hashlib import blake2s
 
@@ -345,6 +346,19 @@ class Handler(BaseHTTPRequestHandler):
             live = re.fullmatch(PREFIX_URL + r"/live/([A-Za-z0-9_-]{32})", url.path)
             if live:
                 return self.stream(live[1])
+            clip = re.fullmatch(PREFIX_URL + r"/(primary|[a-f0-9]{16})/clips/([0-9]{1,18})", url.path)
+            if clip:
+                config = load()
+                ident = clip[1]
+                if ident not in config:
+                    return self.send_error(404)
+                if url.query:
+                    return self.json(400, {"error": "Clip metadata does not take query parameters."})
+                root = root_for(ident)
+                zone = ZoneInfo(os.getenv("TZ", "America/Chicago"))
+                result = read_clip(int(clip[2]), root / "observations.db", root / "clips", zone,
+                                   source=ident, microphone_name=config[ident]["name"])
+                return self.json(200, result) if result is not None else self.send_error(404)
             match = re.fullmatch(PREFIX_URL + r"/(primary|all|[a-f0-9]{16})/(day|register|calls|recordings/(\d{1,18}))", url.path)
             config = load()
             if not match or (match[1] != "all" and match[1] not in config):

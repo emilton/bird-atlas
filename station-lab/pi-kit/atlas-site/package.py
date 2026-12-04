@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 HERE = Path(__file__).resolve().parent
 DASHBOARD = HERE.parents[2] / "activity-mockup"
 sys.path.insert(0, str(DASHBOARD))
-from site_assets import activity_script, activity_styles, control_page, dashboard_features, guide_navigation, station_mode_support
+from site_assets import activity_script, activity_styles, clip_page, control_page, dashboard_features, guide_navigation, station_mode_support
 
 OUT = HERE.parents[2] / "output"
 BUNDLE = OUT / "bird-atlas-pi.pyz"
@@ -78,10 +78,13 @@ def package(bundle, *, embedded=True):
             assets = {
                 "activity.js": activity_script(species).encode(),
                 "activity.css": activity_styles().encode(),
+                "clip.js": (DASHBOARD / "clip.js").read_bytes(),
+                "clip.css": (DASHBOARD / "clip.css").read_bytes(),
                 "station-feed.js": (HERE / "station-feed.js").read_bytes(),
             }
             home = station_home(DASHBOARD, assets, embedded=embedded).replace('<body ', '<body data-enhanced-playback ', 1)
             target.writestr("site/index.html", station_mode_support(home, embedded=embedded))
+            target.writestr("site/clip.html", clip_page(assets, embedded=embedded))
             for name, content in assets.items():
                 target.writestr("site/" + name, content)
             for name in ("station_activity.py", "activity-species.json", "detector_settings.py", "screen_preview.py", "station_status.py", "retention.py", "station_mode.py"):

@@ -8,16 +8,18 @@ const activity = path.join(__dirname, "../../activity-mockup");
 const read = name => fs.readFileSync(name, "utf8");
 const flush = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 
-async function settings({persistMic = true, failDetector = false, monitorDelay = false, hash = ""} = {}) {
+async function settings({persistMic = true, failDetector = false, monitorDelay = false, hash = "", inputs, intercept, initialProfile, catalog} = {}) {
   const html = read(activity + "/settings.html").replace('data-device="preview"', 'data-device="connected"')
     .replace('<!--microphone-settings-->', read(__dirname + "/settings.html"))
     .replace('<!--phone-alert-settings-->', read(__dirname + "/push-settings.html").replaceAll("__PUBLIC_ORIGIN__", "https://station.example"));
   const dom = new JSDOM(html, {url:"https://station.example/atlas/settings.html" + hash, runScripts:"outside-only", pretendToBeVisual:true});
   const win = dom.window, doc = win.document, calls = [];
   const state = {mode:{embedded:false, microphone:"primary"}, mic:{name:"Garden", enabled:true},
-    profile:{window_s:3, overlap_s:.75, threshold:.6, species_thresholds:{}}, failDetector, checks:0};
+    profile:initialProfile || {window_s:3, overlap_s:.75, threshold:.6, species_thresholds:{}}, failDetector, checks:0,
+    inputs:inputs && JSON.parse(JSON.stringify(inputs))};
   win.setInterval = () => 0;
   win.AbortSignal = AbortSignal;
+  win.TextEncoder = TextEncoder;
   win.matchMedia = () => ({matches:true});
   Object.defineProperty(win, "isSecureContext", {value:true});
   win.PushManager = function() {};
@@ -31,13 +33,21 @@ async function settings({persistMic = true, failDetector = false, monitorDelay =
   win.fetch = async (url, options = {}) => {
     const body = options.body && JSON.parse(options.body);
     calls.push([url, options.method || "GET", body]);
+    const intercepted = await intercept?.(url, options, state, response);
+    if (intercepted) return intercepted;
     if (url.endsWith("?station-mode=1")) return response(state.mode);
     if (url === "/api/microphones/settings" && body?.id === "station-mode") { state.mode = body.mode; return response(state.mode); }
     if (url === "/api/microphones/settings" && body) {
+      if (state.inputs) {
+        const input = state.inputs.find(input => input.id === body.id);
+        Object.assign(input, {name:body.name, enabled:body.enabled, saved:{name:body.name, enabled:body.enabled}});
+        return response({saved:true});
+      }
       if (persistMic) state.mic = {name:body.name, enabled:body.enabled};
       return response({saved:true});
     }
-    if (url === "/api/microphones/settings") return response([{id:"primary", ...state.mic, saved:{...state.mic}, connected:true, detail:"Camera audio", restricted:false}]);
+    if (url === "/api/microphones/settings") return response(state.inputs || [{id:"primary", ...state.mic, saved:{...state.mic}, connected:true, detail:"Camera audio", restricted:false}]);
+    if (url === "/api/microphones/stations" && state.inputs) return response(state.inputs.map(input => ({...input,running:input.enabled})));
     if (url === "/api/microphones/stations") return response([{id:"primary", ...state.mic, running:monitorDelay && state.checks++ === 0 ? !state.mic.enabled : state.mic.enabled}]);
     if (url === "/api/detector/history") return response([]);
     if (url === "/api/detector" && body) {
@@ -50,7 +60,7 @@ async function settings({persistMic = true, failDetector = false, monitorDelay =
     if (url === "/api/push/status") return response({subscribed:false});
     throw Error("Unexpected request " + url);
   };
-  doc.getElementById("catalog").textContent = '[["Cardinalis cardinalis","Northern Cardinal"]]';
+  doc.getElementById("catalog").textContent = JSON.stringify(catalog || [["Cardinalis cardinalis","Northern Cardinal"]]);
   const evaluate = text => vm.runInContext(text, dom.getInternalVMContext());
   evaluate(read(activity + "/station-mode.js").replace("/*STATION_MODE_OPTIONS*/", '{"hub":true}'));
   evaluate([...doc.scripts].find(script => !script.type).textContent);
@@ -60,7 +70,8 @@ async function settings({persistMic = true, failDetector = false, monitorDelay =
   await flush();
   const set = (id, value) => { const el = doc.getElementById(id); if (el.type === "checkbox") el.checked = value; else el.value = value; el.dispatchEvent(new win.Event("change")); };
   const save = () => doc.getElementById("profile").onsubmit({preventDefault(){}});
-  return {win, doc, state, calls, set, save, close:()=>win.close()};
+  const clickSave = async () => { doc.getElementById("save").click(); await flush(); };
+  return {win, doc, state, calls, set, save, clickSave, close:()=>win.close()};
 }
 
 test("Settings has one final Save changes action and stages mode, playback, microphone and alerts", async () => {
@@ -149,4 +160,141 @@ test("imported profiles and legacy overlap links compare against the saved serve
       assert.equal(page.doc.getElementById("status").textContent, "Changes saved.");
     } finally { page.close(); }
   }
+});
+
+test("a real Save click can configure the later of two identical unconfigured microphones", async () => {
+  const ids = ["a123456789abcdef", "b123456789abcdef"];
+  const inputs = [{id:"primary",name:"Garden",enabled:true,saved:{name:"Garden",enabled:true},connected:true},
+    ...ids.map(id => ({id,name:"USB microphone",enabled:false,saved:null,connected:true}))];
+  const page = await settings({inputs});
+  try {
+    const checkbox = page.doc.querySelector('[data-microphone="' + ids[1] + '"] input[type=checkbox]');
+    checkbox.checked = true;
+    await page.clickSave();
+    assert.equal(page.state.inputs[1].saved, null, "An untouched discovered input must remain unconfigured");
+    assert.deepEqual(page.state.inputs[2].saved, {name:"USB microphone",enabled:true});
+    assert.equal(page.doc.getElementById("status").textContent, "Changes saved.");
+  } finally { page.close(); }
+});
+
+test("Save still rejects names duplicated by two microphones being configured", async () => {
+  const inputs = ["a123456789abcdef", "b123456789abcdef"].map(id =>
+    ({id,name:"USB microphone",enabled:false,saved:null,connected:true}));
+  const page = await settings({inputs});
+  try {
+    for (const checkbox of page.doc.querySelectorAll('.mic-row input[type=checkbox]')) checkbox.checked = true;
+    await page.clickSave();
+    assert.match(page.doc.getElementById("status").textContent, /distinct name/);
+    assert.equal(page.calls.some(([,method])=>method==="POST"), false);
+  } finally { page.close(); }
+});
+
+test("an existing bird confidence slider saves through a real submit with all other cutoffs preserved", async () => {
+  const catalog = [["Bubo virginianus","Great Horned Owl"],["Columba livia","Rock Pigeon"]];
+  const initialProfile = {window_s:3,overlap_s:1.5,threshold:.85,species_thresholds:{"Bubo virginianus":.5,"Columba livia":1}};
+  const page = await settings({catalog,initialProfile});
+  let saved;
+  try {
+    const input = page.doc.getElementById("cutoff-" + encodeURIComponent("Bubo virginianus"));
+    input.value = ".62";
+    input.dispatchEvent(new page.win.Event("input", {bubbles:true}));
+    await page.clickSave();
+    assert.equal(page.doc.getElementById("status").textContent, "Changes saved.");
+    assert.deepEqual(page.state.profile, {...initialProfile,species_thresholds:{"Bubo virginianus":.62,"Columba livia":1}});
+    saved = JSON.parse(JSON.stringify(page.state.profile));
+    assert.equal(page.calls.filter(([url,method])=>url==="/api/detector" && method==="POST").length, 1);
+  } finally { page.close(); }
+  const reopened = await settings({catalog,initialProfile:saved});
+  try {
+    assert.equal(reopened.doc.getElementById("cutoff-" + encodeURIComponent("Bubo virginianus")).valueAsNumber,.62);
+    assert.equal(reopened.doc.getElementById("cutoff-" + encodeURIComponent("Columba livia")).valueAsNumber,1);
+  } finally { reopened.close(); }
+});
+
+test("an old valid profile response cannot falsely confirm a bird confidence save", async () => {
+  const page = await settings({catalog:[["Bubo virginianus","Great Horned Owl"]],
+    initialProfile:{window_s:3,overlap_s:1.5,threshold:.85,species_thresholds:{"Bubo virginianus":.5}},
+    intercept:(url,options,state,response) => url==="/api/detector" && options.method==="POST" ? response(state.profile) : undefined});
+  try {
+    const input = page.doc.getElementById("cutoff-" + encodeURIComponent("Bubo virginianus"));
+    input.value = ".62";
+    await page.clickSave();
+    assert.match(page.doc.getElementById("status").textContent, /did not confirm the requested bird confidence/);
+    assert.doesNotMatch(page.doc.getElementById("status").textContent, /^Changes saved/);
+    assert.equal(input.valueAsNumber,.62,"Keep the requested cutoff available for retry");
+    assert.equal(page.state.profile.species_thresholds["Bubo virginianus"],.5);
+  } finally { page.close(); }
+});
+
+test("bird confidence changes survive password retry and only persist after authentication", async () => {
+  const password = "fixture station password", expected = Buffer.from(password).toString("base64");
+  const page = await settings({intercept:(url,options,state,response) => {
+    if (url==="/api/detector" && options.method==="POST" && options.headers.get("X-Bird-Atlas-Password")!==expected)
+      return response({error:"The settings password is required."},false,401);
+  }});
+  try {
+    const dialog = page.doc.getElementById("password-dialog");
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = value => { dialog.returnValue=value; dialog.open=false; dialog.dispatchEvent(new page.win.Event("close")); };
+    page.set("global",".82");
+    await page.clickSave();
+    assert(dialog.open); assert.equal(page.state.profile.threshold,.6);
+    page.doc.getElementById("settings-password").value="incorrect fixture password";
+    dialog.close("save"); await flush();
+    assert(dialog.open); assert.match(page.doc.getElementById("password-error").textContent,/Incorrect password/);
+    assert.equal(page.doc.getElementById("global").valueAsNumber,.82);
+    page.doc.getElementById("settings-password").value=password;
+    dialog.close("save"); await flush();
+    assert.equal(page.state.profile.threshold,.82);
+    assert.equal(page.doc.getElementById("status").textContent,"Changes saved.");
+    assert.equal(page.doc.getElementById("settings-password").value,"");
+  } finally { page.close(); }
+});
+
+test("a failed profile load never saves server defaults when another section changes", async () => {
+  const page = await settings({intercept:(url,options,state,response) => {
+    if (url==="/api/detector" && !options.method) return response({error:"Unavailable"},false,503);
+  }});
+  try {
+    assert.equal(page.doc.getElementById("global").disabled,true);
+    page.set("settings-playback","original");
+    await page.clickSave();
+    assert.equal(page.win.localStorage.getItem("bird-atlas-playback"),"original");
+    assert.equal(page.calls.filter(([url,method])=>url==="/api/detector" && method==="POST").length,0);
+  } finally { page.close(); }
+});
+
+test("public compressed-profile revisions allow consecutive bird saves while stale hashes still conflict", async () => {
+  const catalog = [["Bubo virginianus","Great Horned Owl"],["Columba livia","Rock Pigeon"]];
+  const original = {window_s:3,overlap_s:1.5,threshold:.85,species_thresholds:{"Bubo virginianus":.5,"Columba livia":1}};
+  const tagA = '"' + "a".repeat(64) + '"', tagB = '"' + "b".repeat(64) + '"', tagC = '"' + "c".repeat(64) + '"';
+  let serverTag = tagA;
+  const sent = [];
+  const page = await settings({catalog,initialProfile:original,intercept:(url,options,state,response) => {
+    if (url!=="/api/detector") return;
+    if (!options.method) return response(state.profile,true,200,"W/" + serverTag);
+    sent.push(options.headers.get("If-Match"));
+    if (options.headers.get("If-Match")!==serverTag)
+      return response({error:"The profile changed in another window. Reload before saving."},false,412);
+    state.profile=JSON.parse(options.body);
+    serverTag=tagB;
+    return response(state.profile,true,200,"W/" + serverTag);
+  }});
+  try {
+    const slider = () => page.doc.getElementById("cutoff-" + encodeURIComponent("Bubo virginianus"));
+    slider().value=".62"; await page.clickSave();
+    assert.equal(page.doc.getElementById("status").textContent,"Changes saved.");
+    assert.equal(page.state.profile.species_thresholds["Bubo virginianus"],.62);
+    slider().value=".73"; await page.clickSave();
+    assert.equal(page.doc.getElementById("status").textContent,"Changes saved.");
+    assert.deepEqual(sent,[tagA,tagB],"Both GET and POST weak validators retain their exact canonical hash");
+    assert.equal(page.state.profile.species_thresholds["Columba livia"],1);
+    assert.equal(page.state.profile.threshold,.85);
+    serverTag=tagC; // A separate browser changed the profile after this page loaded.
+    slider().value=".81"; await page.clickSave();
+    assert.match(page.doc.getElementById("status").textContent,/profile changed in another window/);
+    assert.equal(page.state.profile.species_thresholds["Bubo virginianus"],.73);
+    assert.equal(slider().valueAsNumber,.81,"A conflict keeps the unsaved slider draft");
+    assert.equal(sent.at(-1),tagB,"A real conflict must not strip or retry away the old revision");
+  } finally { page.close(); }
 });
